@@ -735,20 +735,61 @@ if ('comments' === $sub && null !== $id) {
         if ($commentLength > 500) jsonError('Comment too long');
         assertContentAllowed($dbh, $comment, (int)$uid, 'comment', 'item', (int)$id);
 
+        $stmt = $dbh->prepare('SELECT username FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1');
+        $stmt->execute([':id' => $uid]);
+        $username = (string)($stmt->fetchColumn() ?: 'משתתף/ת');
+
+        $emailPayload = null;
+        if ((int)$item['created_by'] !== (int)$uid) {
+            $stmt = $dbh->prepare(
+                'SELECT username, email
+                   FROM users
+                  WHERE id = :id
+                    AND deleted_at IS NULL
+                  LIMIT 1'
+            );
+            $stmt->execute([':id' => (int)$item['created_by']]);
+            $owner = $stmt->fetch();
+            if ($owner) {
+                $emailPayload = [
+                    'to' => (string)$owner['email'],
+                    'recipient_name' => (string)$owner['username'],
+                ];
+            }
+        }
+
         $stmt = $dbh->prepare(
             'INSERT INTO item_comments (item_id, user_id, body)
              VALUES (:i, :u, :b)'
         );
         $stmt->execute([':i' => $id, ':u' => $uid, ':b' => $comment]);
+        $commentId = (int)$dbh->lastInsertId();
 
-        $stmt = $dbh->prepare('SELECT username FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1');
-        $stmt->execute([':id' => $uid]);
-        $username = (string)($stmt->fetchColumn() ?: '');
+        $emailNotification = 'not_requested';
+        if ($emailPayload && '' !== trim($emailPayload['to'])) {
+            try {
+                $emailNotification = sendCommentNotificationEmail(
+                    (string)$emailPayload['to'],
+                    (string)$emailPayload['recipient_name'],
+                    $username,
+                    (string)$item['name'],
+                    (string)$item['group_name'],
+                    $comment
+                ) ? 'sent' : 'failed';
+                if ('failed' === $emailNotification) {
+                    error_log('Comment notification email failed for item ' . $id);
+                }
+            } catch (Throwable $e) {
+                $emailNotification = 'failed';
+                error_log('Comment notification email failed for item ' . $id . ': ' . $e->getMessage());
+            }
+        }
 
         jsonOut([
             'message' => 'Comment added',
+            'email_notification' => $emailNotification,
             'comment' => [
-                'id' => (int)$dbh->lastInsertId(),
+                'id' => $commentId,
                 'body' => $comment,
                 'created_at' => gmdate('Y-m-d H:i:s'),
                 'created_ts' => time(),
