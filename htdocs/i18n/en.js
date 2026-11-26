@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.en = {
+        bundleVersion: '20261126-3',
         name: 'English', dir: 'ltr', locale: 'en-US',
         kitchenAreas: { fridge_inside: 'Inside the fridge', fridge_door: 'Fridge door', vegetable_drawers: 'Vegetable drawers', freezer: 'Freezer', pantry: 'Pantry' },
         activityLabels: { added: 'added', contribution_added: 'added quantity', contribution_removed: 'removed quantity', completed: 'took', deleted: 'deleted' },

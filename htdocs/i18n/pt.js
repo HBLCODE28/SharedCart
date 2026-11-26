@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.pt = {
+        bundleVersion: '20261126-3',
         name: 'Português', dir: 'ltr', locale: 'pt-BR',
         main: {
             siteTitle: 'Carrinho compartilhado', language: 'Idioma', chooseLanguage: 'Escolher idioma', skip: 'Ir para o conteúdo', back: 'Voltar', login: 'Entrar', registerLink: 'Criar uma conta',

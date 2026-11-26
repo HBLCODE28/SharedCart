@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.bn = {
+        bundleVersion: '20261126-3',
         name: 'বাংলা', dir: 'ltr', locale: 'bn-BD',
         main: {
             siteTitle: 'শেয়ার্ড কার্ট', language: 'ভাষা', chooseLanguage: 'ভাষা বেছে নিন', skip: 'মূল অংশে যান', back: 'ফিরে যান', login: 'সাইন ইন', registerLink: 'অ্যাকাউন্ট তৈরি করুন',

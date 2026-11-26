@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.hi = {
+        bundleVersion: '20261126-3',
         name: 'हिन्दी', dir: 'ltr', locale: 'hi-IN',
         main: {
             siteTitle: 'साझा कार्ट', language: 'भाषा', chooseLanguage: 'भाषा चुनें', skip: 'सामग्री पर जाएँ', back: 'वापस', login: 'साइन इन', registerLink: 'खाता बनाएँ',
