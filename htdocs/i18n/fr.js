@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.fr = {
+        bundleVersion: '20261126-3',
         name: 'Français', dir: 'ltr', locale: 'fr-FR',
         main: {
             siteTitle: 'Panier partagé', language: 'Langue', chooseLanguage: 'Choisir la langue', skip: 'Aller au contenu', back: 'Retour', login: 'Se connecter', registerLink: 'Créer un compte',

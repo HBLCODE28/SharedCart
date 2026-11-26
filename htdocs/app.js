@@ -39,12 +39,14 @@ function renderNewItemImageButton(hasImage) {
 }
 
 const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'];
+const LANGUAGE_BUNDLE_VERSION = '20261126-3';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
 
 function normalizeLanguage(language) {
     const code = String(language || '').trim().toLowerCase().split('-')[0];
-    return SUPPORTED_LANGUAGE_CODES.includes(code) && window.SharedCartLanguages?.[code] ? code : 'he';
+    const pack = window.SharedCartLanguages?.[code];
+    return SUPPORTED_LANGUAGE_CODES.includes(code) && pack?.bundleVersion === LANGUAGE_BUNDLE_VERSION ? code : 'he';
 }
 
 function getLanguagePack(language = currentLanguage) {

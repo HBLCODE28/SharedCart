@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.ru = {
+        bundleVersion: '20261126-3',
         name: 'Русский', dir: 'ltr', locale: 'ru-RU',
         main: {
             siteTitle: 'Общая корзина', language: 'Язык', chooseLanguage: 'Выберите язык', skip: 'Перейти к содержимому', back: 'Назад', login: 'Войти', registerLink: 'Создать аккаунт',

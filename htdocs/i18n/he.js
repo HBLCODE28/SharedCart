@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.he = {
+        bundleVersion: '20261126-3',
         name: 'עברית', dir: 'rtl', locale: 'he-IL',
         kitchenAreas: { fridge_inside: 'פנים המקרר', fridge_door: 'דלת המקרר', vegetable_drawers: 'מגירות הירקות', freezer: 'המקפיא', pantry: 'המזווה' },
         activityLabels: { added: 'הוסיף/ה', contribution_added: 'הוסיף/ה כמות', contribution_removed: 'הסיר/ה כמות', completed: 'לקח/ה', deleted: 'מחק/ה' },

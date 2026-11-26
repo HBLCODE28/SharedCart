@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.ur = {
+        bundleVersion: '20261126-3',
         name: 'اردو', dir: 'rtl', locale: 'ur-PK',
         main: {
             siteTitle: 'مشترکہ کارٹ', language: 'زبان', chooseLanguage: 'زبان منتخب کریں', skip: 'مواد پر جائیں', back: 'واپس', login: 'سائن اِن', registerLink: 'اکاؤنٹ بنائیں',

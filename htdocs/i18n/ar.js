@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.ar = {
+        bundleVersion: '20261126-3',
         name: 'العربية', dir: 'rtl', locale: 'ar',
         main: {
             siteTitle: 'سلة مشتركة', language: 'اللغة', chooseLanguage: 'اختيار اللغة', skip: 'انتقل إلى المحتوى', back: 'رجوع', login: 'تسجيل الدخول', registerLink: 'إنشاء حساب',

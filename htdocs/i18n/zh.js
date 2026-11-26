@@ -1,6 +1,7 @@
 (function () {
     window.SharedCartLanguages = window.SharedCartLanguages || {};
     window.SharedCartLanguages.zh = {
+        bundleVersion: '20261126-3',
         name: '中文', dir: 'ltr', locale: 'zh-CN',
         main: {
             siteTitle: '共享购物车', language: '语言', chooseLanguage: '选择语言', skip: '跳到内容', back: '返回', login: '登录', registerLink: '创建账户',
