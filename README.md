@@ -1,5 +1,9 @@
 # SharedCart
 
+## Third-party assets
+
+The interface uses [Tabler Icons](https://tabler.io/icons), licensed under the MIT License.
+
 **Shared shopping lists for households, flatmates, and teams.**
 
 SharedCart is a mobile-friendly PHP web application for keeping a group shopping list in sync. Create a group, invite people, add what is needed, and let everyone see when an item has been picked up.

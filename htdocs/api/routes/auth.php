@@ -338,7 +338,9 @@ if ('register' === $sub) {
     $email = strtolower(trim((string)($body['email'] ?? '')));
     $password = (string)($body['password'] ?? '');
     $passwordConfirmation = (string)($body['password_confirmation'] ?? $body['passwordConfirmation'] ?? '');
-    $preferredLanguage = 'he';
+    $preferredLanguage = in_array(($body['language'] ?? 'he'), ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'], true)
+        ? (string)$body['language']
+        : 'he';
 
     $missing = [];
     if ('' === $username) $missing[] = 'שם משתמש';
