@@ -431,9 +431,44 @@ function smtpSendMessage(
     return 250 === $code;
 }
 
+function emailDomainCanReceiveMail(string $email): bool {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return false;
+
+    $separator = strrpos($email, '@');
+    $domain = false === $separator ? '' : strtolower(rtrim(substr($email, $separator + 1), '.'));
+    if ('' === $domain || strlen($domain) > 253) return false;
+
+    if (function_exists('idn_to_ascii')) {
+        $asciiDomain = idn_to_ascii($domain, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
+        if (false === $asciiDomain || '' === $asciiDomain) return false;
+        $domain = strtolower($asciiDomain);
+    }
+
+    if (!preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i', $domain)) {
+        return false;
+    }
+
+    if (!function_exists('getmxrr') || !function_exists('checkdnsrr')) {
+        error_log('Email DNS validation is unavailable on this server');
+        return false;
+    }
+
+    $mxHosts = [];
+    if (@getmxrr($domain, $mxHosts)) {
+        foreach ($mxHosts as $mxHost) {
+            $mxHost = trim((string)$mxHost);
+            if ('' !== $mxHost && '.' !== $mxHost) return true;
+        }
+        return false;
+    }
+
+    // RFC 5321 permits delivery to the domain's address record when no MX exists.
+    return @checkdnsrr($domain, 'A') || @checkdnsrr($domain, 'AAAA');
+}
+
 function sendAppEmail(string $to, string $subject, string $textBody, string $htmlBody): bool {
     $to = trim($to);
-    if (!filter_var($to, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $to . $subject)) {
+    if (preg_match('/[\r\n]/', $to . $subject) || !emailDomainCanReceiveMail($to)) {
         error_log('Invalid email recipient or subject');
         return false;
     }

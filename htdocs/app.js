@@ -14,11 +14,11 @@ const KITCHEN_CAPTURE_QUALITY = .76;
 
 const TABLER_SPRITE_URL = '/img/tabler-icons.svg';
 const KITCHEN_AREAS = [
-    { code: 'fridge_inside', he: 'פנים המקרר', en: 'Inside the fridge' },
-    { code: 'fridge_door', he: 'דלת המקרר', en: 'Fridge door' },
-    { code: 'vegetable_drawers', he: 'מגירות הירקות', en: 'Vegetable drawers' },
-    { code: 'freezer', he: 'המקפיא', en: 'Freezer' },
-    { code: 'pantry', he: 'המזווה', en: 'Pantry' }
+    { code: 'fridge_inside' },
+    { code: 'fridge_door' },
+    { code: 'vegetable_drawers' },
+    { code: 'freezer' },
+    { code: 'pantry' }
 ];
 let pendingKitchenArea = null;
 
@@ -35,63 +35,59 @@ function renderNewItemImageButton(hasImage) {
         $button.append(tablerIcon('check', 'tabler-icon image-picker-check'));
     }
     $button.toggleClass('has-image', !!hasImage)
-        .attr('aria-label', hasImage ? uiText('נבחרה תמונה - החלף תמונה', 'Image selected - replace image') : uiText('הוסף תמונה', 'Add image'));
+        .attr('aria-label', hasImage ? uiText('message001') : uiText('message002'));
 }
 
-const MAIN_LANGUAGE_TEXT = {
-    he: {
-        siteTitle: 'סל שיתופי', skip: 'דלג לתוכן', back: 'חזור', login: 'כניסה', registerLink: 'אין לי חשבון - הרשמה',
-        forgot: 'שכחתי סיסמה', register: 'הרשמה', loginLink: 'יש לי חשבון - כניסה', profile: 'פרופיל', logout: 'יציאה',
-        rename: 'שנה שם', groupsTitle: 'הקבוצות שלי', newGroup: 'קבוצה חדשה', joinGroup: 'הצטרף לקבוצה קיימת', create: 'צור', join: 'הצטרף',
-        addItem: 'הוסף פריט', itemPlaceholder: 'שם פריט (לא חובה עם תמונה)', list: 'רשימה', history: 'היסטוריה', members: 'חברים', share: 'שתף',
-        email: 'אימייל', loginIdentifier: 'שם משתמש או אימייל', password: 'סיסמה', username: 'שם משתמש', confirmPassword: 'אימות סיסמה', authSub: 'קניות משותפות, בקלות',
-        groupName: 'שם הקבוצה', invitePlaceholder: 'הדבק קישור הצטרפות...', profileDescription: 'כאן אפשר לשנות את שם המשתמש ואת סיסמת החשבון.',
-        saveChanges: 'שמור שינויים', cancel: 'ביטול', addImage: 'הוסף תמונה', notifications: 'התראות', admin: 'לוח ניהול',
-        minPassword: 'לפחות 8 תווים', yourName: 'השם שלך', passwordAgain: 'יש להזין את הסיסמה שוב', sendCode: 'שלח קוד אימות',
-        backToLogin: 'חזרה לכניסה', verificationCode: 'קוד אימות', verifyCode: 'אמת קוד', changePassword: 'שינוי סיסמה', newPassword: 'סיסמה חדשה',
-        changePasswordButton: 'שנה סיסמה', codeVerified: 'הקוד אומת. אפשר להגדיר סיסמה חדשה.', copy: 'העתק', close: 'סגור',
-        existingItem: 'הפריט כבר קיים', addExisting: 'הוסף לכמות הקיימת', emptyList: 'ריק לי מידי...', quantity: 'כמות', leaveGroup: 'עזוב קבוצה',
-        clearHistory: 'מחק היסטוריה', noActivity: 'אין פעילות עדיין', groupMembers: 'חברי הקבוצה', noMembers: 'אין חברים בקבוצה',
-        deleteGroup: 'מחק קבוצה', moreActions: 'פעולות נוספות', message: 'הודעה', ok: 'אישור', itemActions: 'פעולות לפריט',
-        addComment: 'הוסף הערה', reportItem: 'דווח על הפריט', deleteItem: 'מחק פריט', commentsTitle: 'הערות', noComments: 'אין הערות לפריט הזה.',
-        commentTitle: 'הוספת הערה', commentLabel: 'תוכן ההערה', commentPlaceholder: 'כתבו הערה...', saveComment: 'הוסף הערה', backToGroups: 'חזרה לקבוצות',
-        groupManagement: 'ניהול קבוצה', groupAdminTitle: 'הגדרות והרשאות', backToList: 'חזרה לרשימה', emailNotifications: 'התראות במייל',
-        emailNotificationsDescription: 'שליחת מייל ליוצר הקבוצה בכל פעם שמשתתף אחר מסמן פריט כנלקח.', emailNotificationsLabel: 'קבלת התראות במייל',
-        manageMembers: 'ניהול משתתפים', manageContent: 'ניהול תוכן', manageContentDescription: 'אפשר למחוק פריטים שנוספו על ידי כל משתתף. מחיקת פריט מסתירה גם את ההערות המשויכות אליו.',
-        deleteComment: 'מחק הערה', report: 'דיווח', reportReason: 'סיבת הדיווח', reportPlaceholder: 'תארו בקצרה מה הבעיה', sendReport: 'שלח דיווח', imageClose: 'סגור תמונה'
-    },
-    en: {
-        siteTitle: 'SharedCart', skip: 'Skip to content', back: 'Back', login: 'Sign in', registerLink: 'Create an account',
-        forgot: 'Forgot password', register: 'Register', loginLink: 'I already have an account', profile: 'Profile', logout: 'Sign out',
-        rename: 'Rename', groupsTitle: 'My groups', newGroup: 'New group', joinGroup: 'Join an existing group', create: 'Create', join: 'Join',
-        addItem: 'Add item', itemPlaceholder: 'Item name (optional with image)', list: 'List', history: 'History', members: 'Members', share: 'Share',
-        email: 'Email', loginIdentifier: 'Username or email', password: 'Password', username: 'Username', confirmPassword: 'Password confirmation', authSub: 'Shared shopping, made simple',
-        groupName: 'Group name', invitePlaceholder: 'Paste an invitation link...', profileDescription: 'Change your display name and account password.',
-        saveChanges: 'Save changes', cancel: 'Cancel', addImage: 'Add image', notifications: 'Notifications', admin: 'Admin dashboard',
-        minPassword: 'At least 8 characters', yourName: 'Your name', passwordAgain: 'Enter the password again', sendCode: 'Send verification code',
-        backToLogin: 'Back to sign in', verificationCode: 'Verification code', verifyCode: 'Verify code', changePassword: 'Change password', newPassword: 'New password',
-        changePasswordButton: 'Change password', codeVerified: 'The code was verified. You can set a new password.', copy: 'Copy', close: 'Close',
-        existingItem: 'The item already exists', addExisting: 'Add to existing quantity', emptyList: 'A little too empty here...', quantity: 'Quantity', leaveGroup: 'Leave group',
-        clearHistory: 'Clear history', noActivity: 'No activity yet', groupMembers: 'Group members', noMembers: 'No members in this group',
-        deleteGroup: 'Delete group', moreActions: 'More actions', message: 'Message', ok: 'OK', itemActions: 'Item actions',
-        addComment: 'Add comment', reportItem: 'Report item', deleteItem: 'Delete item', commentsTitle: 'Comments', noComments: 'No comments for this item.',
-        commentTitle: 'Add comment', commentLabel: 'Comment', commentPlaceholder: 'Write a comment...', saveComment: 'Add comment', backToGroups: 'Back to groups',
-        groupManagement: 'Group management', groupAdminTitle: 'Settings and permissions', backToList: 'Back to list', emailNotifications: 'Email notifications',
-        emailNotificationsDescription: 'Email the group creator whenever another member marks an item as taken.', emailNotificationsLabel: 'Receive email notifications',
-        manageMembers: 'Manage members', manageContent: 'Manage content', manageContentDescription: 'Delete items added by any member. Deleting an item also hides its associated comments.',
-        deleteComment: 'Delete comment', report: 'Report', reportReason: 'Report reason', reportPlaceholder: 'Briefly describe the problem', sendReport: 'Send report', imageClose: 'Close image'
-    }
-};
+const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'];
+const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
+const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
 
-function uiText(he, en) {
-    return currentLanguage === 'he' ? he : en;
+function normalizeLanguage(language) {
+    const code = String(language || '').trim().toLowerCase().split('-')[0];
+    return SUPPORTED_LANGUAGE_CODES.includes(code) && window.SharedCartLanguages?.[code] ? code : 'he';
+}
+
+function getLanguagePack(language = currentLanguage) {
+    const english = window.SharedCartLanguages?.en || { main: {}, phrases: {}, dir: 'ltr', locale: 'en-US' };
+    const selected = window.SharedCartLanguages?.[normalizeLanguage(language)] || english;
+    return {
+        ...english,
+        ...selected,
+        main: { ...english.main, ...(selected.main || {}) },
+        phrases: { ...english.phrases, ...(selected.phrases || {}) }
+    };
+}
+
+function mainText(key, variables = {}) {
+    let value = String(getLanguagePack().main[key] || getLanguagePack('en').main[key] || key);
+    Object.entries(variables).forEach(([name, replacement]) => {
+        value = value.replaceAll(`{${name}}`, String(replacement));
+    });
+    return value;
+}
+
+function uiText(key, heVariables = [], otherVariables = heVariables) {
+    const language = currentLanguage === 'he' ? 'he' : currentLanguage;
+    const pack = getLanguagePack(language);
+    let message = String(pack.phrases[key] || getLanguagePack('en').phrases[key] || key);
+    const variables = currentLanguage === 'he' ? heVariables : otherVariables;
+    variables.forEach((value, index) => { message = message.replaceAll(`{${index}}`, String(value)); });
+    return message;
 }
 
 function applyMainLanguage() {
-    const text = MAIN_LANGUAGE_TEXT[currentLanguage];
+    const pack = getLanguagePack();
+    const text = pack.main;
     document.documentElement.lang = currentLanguage;
-    document.documentElement.dir = currentLanguage === 'he' ? 'rtl' : 'ltr';
+    document.documentElement.dir = pack.dir === 'rtl' ? 'rtl' : 'ltr';
     document.title = text.siteTitle;
+
+    $('#btnLanguage, #btnLanguageAuth').attr('aria-label', text.chooseLanguage).attr('title', text.chooseLanguage);
+    $('.language-trigger-label').text(text.language);
+    $('#languageTitle').text(text.chooseLanguage);
+    $('#languageClose').attr('aria-label', text.close);
+    $('.language-option').attr('aria-pressed', 'false').removeClass('is-selected')
+        .filter(`[data-language="${currentLanguage}"]`).attr('aria-pressed', 'true').addClass('is-selected');
 
     $('.skip-link').text(text.skip);
     $('#btnBack').attr('aria-label', text.back);
@@ -103,61 +99,61 @@ function applyMainLanguage() {
     $('#btnShowLogin').text(text.loginLink);
     $('#btnProfile, #btnHomeProfileLabel, #mobileMenuProfile span:last-child').text(text.profile);
     $('#btnLogout, #mobileMenuLogout span:last-child').text(text.logout);
-    $('#btnGroupsLogout span').text(uiText('יציאה מהחשבון', 'Sign out of account'));
+    $('#btnGroupsLogout span').text(uiText('message003'));
     $('#mobileMenuLeave span:last-child').text(text.leaveGroup);
     $('#mobileMenuBack span:last-child').text(text.backToGroups);
     $('#btnRenameGroup').text(text.rename);
-    $('#btnRenameGroup').attr('aria-label', currentLanguage === 'he' ? 'שנה את שם הקבוצה' : 'Rename group');
+    $('#btnRenameGroup').attr('aria-label', text.rename);
     $('#btnGroupManage, #mobileMenuManage span:last-child, #groupAdminEyebrow').text(text.groupManagement);
-    $('#btnGroupManage').attr('aria-label', currentLanguage === 'he' ? 'פתח ניהול קבוצה' : 'Open group management');
-    $('#mobileMenuRename span:last-child').text(currentLanguage === 'he' ? 'שנה שם קבוצה' : 'Rename group');
+    $('#btnGroupManage').attr('aria-label', text.groupManagement);
+    $('#mobileMenuRename span:last-child').text(text.rename);
     $('#groupsListTitle').text(text.groupsTitle);
     $('#joinGroupTitle').text(text.joinGroup);
     $('#btnOpenCreateGroupLabel, #createGroupTitle').text(text.newGroup);
-    $('#btnOpenCreateGroupHint').text(uiText('צרו קבוצה או התחילו מרשימה מוכנה', 'Create a group or start with a ready-made list'));
-    $('#btnOpenCreateGroup').attr('aria-label', currentLanguage === 'he' ? 'פתח יצירת קבוצה חדשה' : 'Open new group creation');
-    $('#createGroupClose').attr('aria-label', currentLanguage === 'he' ? 'סגור יצירת קבוצה' : 'Close group creation');
-    $('#createGroupDescription').text(uiText('התחילו קבוצה ריקה או בחרו רשימה מוכנה.', 'Start an empty group or choose a ready-made list.'));
+    $('#btnOpenCreateGroupHint').text(uiText('message004'));
+    $('#btnOpenCreateGroup').attr('aria-label', text.newGroup);
+    $('#createGroupClose').attr('aria-label', text.close);
+    $('#createGroupDescription').text(uiText('message005'));
     $('#newGroupNameLabel').text(text.groupName);
     $('#btnCreateGroup').text(text.create);
     $('#btnJoinGroup').text(text.join);
-    $('#quickStartTitle').text(uiText('להתחלה מהירה — קבוצה עם רשימה מוכנה', 'Quick start — a group with a ready-made list'));
-    $('.quick-start').attr('aria-label', uiText('התחלות מהירות', 'Quick starts'));
-    $('.quick-start-template[data-group-template="weekly"]').text(uiText('קניות שבועיות', 'Weekly shopping'));
-    $('.quick-start-template[data-group-template="roommates"]').text(uiText('דירת שותפים', 'Roommates'));
-    $('.quick-start-template[data-group-template="friday"]').text(uiText('ארוחת שישי', 'Friday dinner'));
-    $('#btnScanJoinQr').attr('aria-label', uiText('סרוק QR קוד להצטרפות', 'Scan a QR code to join')).find('span').text(uiText('סרוק QR', 'Scan QR'));
-    $('#joinQrClose').attr('aria-label', uiText('סגור סריקת QR', 'Close QR scanner'));
-    $('#joinQrTitle').text(uiText('סריקת QR להצטרפות', 'Scan QR to join'));
-    $('#joinQrStatus').text(uiText('אפשרו גישה למצלמה וכַוונו את הקוד למרכז המסך.', 'Allow camera access and point the code at the center of the screen.'));
-    $('#joinPendingTitle').text(uiText('מחכה לאישור מנהל', 'Waiting for manager approval'));
-    $('#btnPendingBack').text(uiText('חזרה לקבוצות שלי', 'Back to my groups'));
+    $('#quickStartTitle').text(uiText('message006'));
+    $('.quick-start').attr('aria-label', uiText('message007'));
+    $('.quick-start-template[data-group-template="weekly"]').text(uiText('message008'));
+    $('.quick-start-template[data-group-template="roommates"]').text(uiText('message009'));
+    $('.quick-start-template[data-group-template="friday"]').text(uiText('message010'));
+    $('#btnScanJoinQr').attr('aria-label', uiText('message011')).find('span').text(uiText('message012'));
+    $('#joinQrClose').attr('aria-label', uiText('message013'));
+    $('#joinQrTitle').text(uiText('message014'));
+    $('#joinQrStatus').text(uiText('message015'));
+    $('#joinPendingTitle').text(uiText('message016'));
+    $('#btnPendingBack').text(uiText('message017'));
     $('#newItemName').attr({placeholder: text.itemPlaceholder, 'aria-label': text.itemPlaceholder});
     $('#newItemQty').attr('aria-label', text.quantity);
     $('#addItemForm .add-btn').text(text.addItem).attr('aria-label', text.addItem);
     $('.nav-btn[data-tab="items"] span:last-child').text(text.list);
     $('.nav-btn[data-tab="activity"] span:last-child').text(text.history);
-    $('.nav-btn[data-tab="kitchen"] span:last-child').text(uiText('מצב מטבח', 'Kitchen status'));
+    $('.nav-btn[data-tab="kitchen"] span:last-child').text(uiText('message018'));
     $('.nav-btn[data-tab="members"] span:last-child').text(text.members);
     $('.nav-btn[data-tab="share"] span:last-child').text(text.share);
-    $('.staple-toggle span').text(uiText('מוצר ברזל', 'Staple item'));
-    $('#newItemStaple').attr('aria-label', uiText('מוצר ברזל; הסימון מתאפס אחרי יום', 'Staple item; completion resets after one day'));
+    $('.staple-toggle span').text(uiText('message019'));
+    $('#newItemStaple').attr('aria-label', uiText('message020'));
     $('.auth-title').text(text.siteTitle);
     $('.auth-sub').first().text(text.authSub);
-    $('.auth-benefits').attr('aria-label', uiText('מה אפשר לעשות בסל שיתופי', 'What you can do with SharedCart'));
-    $('.auth-benefits span').eq(0).text(uiText('מוסיפים יחד', 'Add together'));
-    $('.auth-benefits span').eq(1).text(uiText('מסמנים כשנקנה', 'Mark items as bought'));
-    $('.auth-benefits span').eq(2).text(uiText('פחות הודעות', 'Fewer messages'));
-    $('.auth-demo').attr('aria-label', uiText('דוגמה: נועה מוסיפה חלב, דן מסמן אותו כנקנה, והרשימה מתעדכנת', 'Example: Noa adds milk, Dan marks it as bought, and the list updates'));
-    $('.auth-demo-step-add span').eq(1).text(uiText('נועה הוסיפה חלב', 'Noa added milk'));
-    $('.auth-demo-step-check span').eq(1).text(uiText('דן קנה חלב', 'Dan bought milk'));
-    $('.auth-demo-step-next span').eq(1).text(uiText('נשארו ביצים ולחם', 'Eggs and bread remain'));
-    $('#btnAbout').text(uiText('מי אנחנו', 'About us'));
-    $('.auth-legal-links a').eq(0).text(uiText('מדיניות פרטיות', 'Privacy policy'));
-    $('.auth-legal-links a').eq(1).text(uiText('תנאי שימוש', 'Terms of use'));
+    $('.auth-benefits').attr('aria-label', uiText('message021'));
+    $('.auth-benefits span').eq(0).text(uiText('message022'));
+    $('.auth-benefits span').eq(1).text(uiText('message023'));
+    $('.auth-benefits span').eq(2).text(uiText('message024'));
+    $('.auth-demo').attr('aria-label', uiText('message025'));
+    $('.auth-demo-step-add span').eq(1).text(uiText('message026'));
+    $('.auth-demo-step-check span').eq(1).text(uiText('message027'));
+    $('.auth-demo-step-next span').eq(1).text(uiText('message028'));
+    $('#btnAbout').text(uiText('message029'));
+    $('.auth-legal-links a').eq(0).text(uiText('message030'));
+    $('.auth-legal-links a').eq(1).text(uiText('message031'));
     $('label[for="loginEmail"]').text(text.loginIdentifier);
     $('label[for="regEmail"], label[for="forgotEmail"], label[for="resetEmail"]').text(text.email);
-    $('#loginEmail').attr('placeholder', currentLanguage === 'he' ? 'שם משתמש או your@email.com' : 'Username or your@email.com');
+    $('#loginEmail').attr('placeholder', text.loginIdentifier);
     $('label[for="loginPassword"], label[for="regPassword"]').text(text.password);
     $('label[for="newPassword"]').text(text.newPassword);
     $('label[for="regUsername"], label[for="profileUsername"]').text(text.username);
@@ -198,18 +194,19 @@ function applyMainLanguage() {
     $('.mobile-menu-secondary').attr('aria-label', text.moreActions);
     $('#uiAlertTitle').text(text.message);
     $('#uiAlertOk').text(text.ok);
+    $('#uiAlertCancel').text(text.cancel);
     $('#profileTitle').text(text.profile);
     $('.profile-description').text(text.profileDescription);
-    $('#profileUsername').attr('placeholder', currentLanguage === 'he' ? 'שם המשתמש שלך' : 'Your username');
+    $('#profileUsername').attr('placeholder', text.username);
     $('#btnSaveProfile').text(text.saveChanges);
     $('#btnCancelProfile').text(text.cancel);
     $('#profilePasswordTitle').text(text.changePassword);
-    $('#profileCurrentPasswordLabel').text(currentLanguage === 'he' ? 'סיסמה נוכחית' : 'Current password');
+    $('#profileCurrentPasswordLabel').text(text.currentPassword);
     $('#profileNewPasswordLabel').text(text.newPassword);
-    $('#profilePasswordConfirmLabel').text(currentLanguage === 'he' ? 'אימות סיסמה חדשה' : 'Confirm new password');
-    $('#profileCurrentPassword').attr('placeholder', currentLanguage === 'he' ? 'הסיסמה הנוכחית' : 'Current password');
+    $('#profilePasswordConfirmLabel').text(text.confirmNewPassword);
+    $('#profileCurrentPassword').attr('placeholder', text.currentPassword);
     $('#profileNewPassword').attr('placeholder', text.minPassword);
-    $('#profilePasswordConfirm').attr('placeholder', currentLanguage === 'he' ? 'יש להזין שוב את הסיסמה החדשה' : 'Enter the new password again');
+    $('#profilePasswordConfirm').attr('placeholder', text.newPasswordAgain);
     $('#btnChangeProfilePassword').text(text.changePasswordButton);
     $('#itemActionsTitle').text(text.itemActions);
     $('#itemActionCommentsText, #btnAddCommentFromModal').text(text.addComment);
@@ -229,56 +226,56 @@ function applyMainLanguage() {
     $('#btnCancelReport').text(text.cancel);
     $('#btnPickItemImage').attr('aria-label', text.addImage);
     $('#btnNotifications').attr('aria-label', text.notifications);
-    $('#btnHomeProfile').attr('aria-label', currentLanguage === 'he' ? 'פתח פרופיל' : 'Open profile');
-    $('#btnProfile').attr('aria-label', currentLanguage === 'he' ? 'פתח פרופיל' : 'Open profile');
+    $('#btnHomeProfile').attr('aria-label', text.profile);
+    $('#btnProfile').attr('aria-label', text.profile);
     $('#btnLogout').attr('aria-label', text.logout);
-    $('#btnGroupMenu').attr('aria-label', currentLanguage === 'he' ? 'פתח תפריט קבוצה' : 'Open group menu');
-    $('#profilePasswordTitle').text(currentLanguage === 'he' ? 'אבטחת החשבון' : 'Account security');
-    $('#profilePasswordIntro').text(currentLanguage === 'he' ? 'שינוי סיסמה מחייב קוד אימות שיישלח לאימייל של החשבון.' : 'Changing the password requires a verification code sent to the account email.');
+    $('#btnGroupMenu').attr('aria-label', text.moreActions);
+    $('#profilePasswordTitle').text(text.accountSecurity);
+    $('#profilePasswordIntro').text(text.passwordEmailIntro);
     $('#btnStartProfilePasswordChange').text(text.changePassword);
     $('#profilePasswordCodeLabel').text(text.verificationCode);
     $('#btnVerifyProfilePasswordCode').text(text.verifyCode);
-    $('#btnResendProfilePasswordCode').text(currentLanguage === 'he' ? 'שלח שוב' : 'Send again');
+    $('#btnResendProfilePasswordCode').text(text.resend);
     $('#profileNewPasswordLabel').text(text.newPassword);
-    $('#profilePasswordConfirmLabel').text(currentLanguage === 'he' ? 'אימות סיסמה חדשה' : 'Confirm new password');
-    $('#btnConfirmProfilePasswordChange').text(currentLanguage === 'he' ? 'שמור סיסמה חדשה' : 'Save new password');
+    $('#profilePasswordConfirmLabel').text(text.confirmNewPassword);
+    $('#btnConfirmProfilePasswordChange').text(text.saveNewPassword);
     $('#btnAdminDashboard').attr({'aria-label': text.admin, title: text.admin});
     $('#adminDashboardLabel').text(text.admin);
-    $('#kitchenTitle').text(uiText('עדכון לפי אזור', 'Update by area'));
-    $('.kitchen-eyebrow span').text(uiText('מצב מטבח', 'Kitchen status'));
-    $('#kitchenCameraClose').attr('aria-label', uiText('סגור מצלמה', 'Close camera'));
-    $('#btnKitchenCameraCapture').text(uiText('צלם תמונה', 'Take photo'));
-    $('#btnKitchenChooseImage').text(uiText('בחר תמונה', 'Choose image'));
+    $('#kitchenTitle').text(uiText('message032'));
+    $('.kitchen-eyebrow span').text(uiText('message018'));
+    $('#kitchenCameraClose').attr('aria-label', uiText('message033'));
+    $('#btnKitchenCameraCapture').text(uiText('message034'));
+    $('#btnKitchenChooseImage').text(uiText('message035'));
     updateItemListTabs();
     $('#addItemForm').attr('aria-label', text.addItem);
-    $('#bottomNav').attr('aria-label', uiText('ניווט', 'Navigation'));
-    $('#memberJoinRequestList').attr('aria-label', uiText('בקשות הצטרפות', 'Join requests'));
-    $('#memberJoinRequestList').prev().find('h3').text(uiText('בקשות הצטרפות', 'Join requests'));
-    $('#memberJoinRequestsEmpty').text(uiText('אין בקשות הצטרפות ממתינות.', 'There are no pending join requests.'));
-    $('#groupMemberLimit').closest('.group-admin-card').find('h3').text(uiText('מגבלת משתתפים', 'Member limit'));
-    $('#groupMemberLimit').closest('.group-admin-card').find('p').text(uiText('השאירו 0 כדי לאפשר הצטרפות ללא הגבלה. קישורי ההזמנה נשארים פשוטים כמו ב־WhatsApp.', 'Use 0 to allow unlimited members. Invitation links stay as simple as WhatsApp links.'));
-$('#groupMemberLimit').closest('label').contents().filter(function () { return this.nodeType === Node.TEXT_NODE; }).first().replaceWith(uiText('מקסימום חברי קבוצה ', 'Maximum members '));
+    $('#bottomNav').attr('aria-label', uiText('message036'));
+    $('#memberJoinRequestList').attr('aria-label', uiText('message037'));
+    $('#memberJoinRequestList').prev().find('h3').text(uiText('message037'));
+    $('#memberJoinRequestsEmpty').text(uiText('message038'));
+    $('#groupMemberLimit').closest('.group-admin-card').find('h3').text(uiText('message039'));
+    $('#groupMemberLimit').closest('.group-admin-card').find('p').text(uiText('message040'));
+$('#groupMemberLimit').closest('label').contents().filter(function () { return this.nodeType === Node.TEXT_NODE; }).first().replaceWith(uiText('message041'));
     $('#groupAdminMemberList').attr('aria-label', text.manageMembers);
-    $('#groupAdminMembersEmpty').text(uiText('אין משתתפים נוספים בקבוצה.', 'There are no additional group members.'));
+    $('#groupAdminMembersEmpty').text(uiText('message042'));
     $('#groupAdminContentList').attr('aria-label', text.manageContent);
-    $('#groupAdminContentEmpty').text(uiText('אין תוכן פעיל בקבוצה.', 'There is no active content in this group.'));
-    $('#btnDeleteMyAccount').text(uiText('מחיקת חשבון', 'Delete account'));
-    $('#itemActionImageText').text(uiText('הוסף תמונה', 'Add image'));
-    $('#itemListTabs').attr('aria-label', uiText('בחירת רשימה', 'Choose a list'));
-    $('#btnItemActionStapleInfo .item-action-text').text(uiText('הסבר על מוצר ברזל', 'About staple items'));
-    $('#shareChoiceClose').attr('aria-label', uiText('סגור שיתוף', 'Close sharing'));
-    $('#shareChoiceTitle').text(uiText('שתף קבוצה', 'Share group'));
-    $('#btnShareLinkMode span').text(uiText('קישור', 'Link'));
-    $('#btnShareQrMode span').text(uiText('QR קוד', 'QR code'));
-    $('#btnCopyInviteMessage').text(uiText('העתק הודעה וקישור', 'Copy message and link'));
-    $('.share-qr-help').text(uiText('סרקו את הקוד במצלמת הטלפון כדי להצטרף לקבוצה.', 'Scan the code with your phone camera to join the group.'));
-    $('#shareQrCode').attr('aria-label', uiText('QR קוד להצטרפות לקבוצה', 'QR code for joining the group'));
+    $('#groupAdminContentEmpty').text(uiText('message043'));
+    $('#btnDeleteMyAccount').text(uiText('message044'));
+    $('#itemActionImageText').text(uiText('message002'));
+    $('#itemListTabs').attr('aria-label', uiText('message045'));
+    $('#btnItemActionStapleInfo .item-action-text').text(uiText('message046'));
+    $('#shareChoiceClose').attr('aria-label', uiText('message047'));
+    $('#shareChoiceTitle').text(uiText('message048'));
+    $('#btnShareLinkMode span').text(uiText('message049'));
+    $('#btnShareQrMode span').text(uiText('message050'));
+    $('#btnCopyInviteMessage').text(uiText('message051'));
+    $('.share-qr-help').text(uiText('message052'));
+    $('#shareQrCode').attr('aria-label', uiText('message053'));
     $('#aboutClose').attr('aria-label', text.close);
-    $('#aboutTitle').text(uiText('מי אנחנו', 'About us'));
-    $('.about-copy p').eq(0).text(uiText('לא פעם ולא פעמיים רשימת הקניות נשלחת בקבוצת WhatsApp, נעלמת בין ההודעות, או ששיחת טלפון קצרה קוטעת בדיוק כשמנסים להיזכר מה חסר בבית.', 'Shopping lists often end up in a WhatsApp group, disappear among messages, or get interrupted by a quick call just when you are trying to remember what is missing at home.'));
-    $('.about-copy p').eq(1).text(uiText('סל שיתופי נותן לכל קבוצה מקום אחד ברור ונוח: מוסיפים פריטים, מסמנים מה כבר נקנה, ורואים היסטוריה כדי שלא יהיה ספק מי עדכן ומתי.', 'SharedCart gives every group one clear, convenient place to add items, mark what was bought, and see a history of who updated what and when.'));
-    $('.about-copy p').eq(2).text(uiText('אפשר לשתף קבוצה בקישור או ב־QR, לאשר חברים חדשים, להבליט מוצרי ברזל שתמיד צריכים בבית, ולהשתמש במצב מטבח כדי לעדכן בתמונות מה באמת נשאר במקרר ובמזווה.', 'You can share a group by link or QR code, approve new members, highlight household staples, and use Kitchen status to update the group with photos of what is actually left in the fridge and pantry.'));
-    $('.about-copy p').eq(3).text(uiText('המטרה פשוטה: פחות הודעות, פחות בלבול, ויותר קניות משותפות שעובדות.', 'The goal is simple: fewer messages, less confusion, and shared shopping that works.'));
+    $('#aboutTitle').text(uiText('message029'));
+    $('.about-copy p').eq(0).text(uiText('message054'));
+    $('.about-copy p').eq(1).text(uiText('message055'));
+    $('.about-copy p').eq(2).text(uiText('message056'));
+    $('.about-copy p').eq(3).text(uiText('message057'));
     updateHomeProfileName();
     $('#profileClose, #itemActionsClose, #commentsClose, #commentComposerClose, #reportClose, #imagePreviewClose').attr('aria-label', text.close);
 }
@@ -302,7 +299,13 @@ function loadCurrentProfile() {
             currentUserRole = String(profile.role || 'user');
             currentAdminPath = currentUserRole === 'admin' ? String(profile.admin_path || '') : '';
             updateAdminDashboardButton();
-            applyMainLanguage();
+            let pendingLanguage = '';
+            try { pendingLanguage = localStorage.getItem(LANGUAGE_PENDING_KEY) || ''; } catch (error) {}
+            if (pendingLanguage && SUPPORTED_LANGUAGE_CODES.includes(pendingLanguage)) {
+                setLanguage(pendingLanguage, { persistRemote: true });
+            } else {
+                setLanguage(profile.preferred_language || currentLanguage, { persistRemote: false });
+            }
         })
         .fail(() => {
             if (profileStateVersion !== authStateVersion) return;
@@ -331,7 +334,9 @@ let currentUserEmail      = '';
 let currentUserRole       = 'user';
 let currentAdminPath      = '';
 let aboutReturnFocus      = null;
-let currentLanguage       = 'he';
+let storedLanguage        = 'he';
+try { storedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) || 'he'; } catch (error) {}
+let currentLanguage       = normalizeLanguage(storedLanguage);
 let pollTimer             = null;
 let serverClockOffsetMs   = 0;
 let resetSessionToken     = sessionStorage.getItem('cg_reset_token') || '';
@@ -357,6 +362,7 @@ let kitchenCameraStream = null;
 let shareChoiceReturnFocus = null;
 let joinQrCameraStream = null;
 let joinQrScanFrame = null;
+let languageReturnFocus = null;
 const shareLinkCache = new Map();
 const shareLinkRequests = new Map();
 
@@ -385,6 +391,56 @@ function apiUpload(method, endpoint, formData) {
         if (xhr.status === 401 && hasAuthenticatedSession) handleUnauthorized();
     });
 }
+
+function setLanguage(language, { persistRemote = true } = {}) {
+    const selectedLanguage = normalizeLanguage(language);
+    currentLanguage = selectedLanguage;
+
+    try {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, selectedLanguage);
+        if (persistRemote) localStorage.setItem(LANGUAGE_PENDING_KEY, selectedLanguage);
+        else localStorage.removeItem(LANGUAGE_PENDING_KEY);
+    } catch (error) {}
+
+    applyMainLanguage();
+    if (cachedGroupItems.length) renderVisibleItems();
+    refreshRelativeTimes();
+    updateOfflineStatus();
+
+    if (persistRemote && hasAuthenticatedSession) {
+        apiCall('PATCH', '/profile/language', { language: selectedLanguage })
+            .done(() => {
+                try { localStorage.removeItem(LANGUAGE_PENDING_KEY); } catch (error) {}
+            });
+    }
+}
+
+function showLanguageModal(trigger) {
+    languageReturnFocus = trigger || document.activeElement;
+    $('#languageModal').removeClass('hidden');
+    $('body').addClass('language-modal-open');
+    const $selected = $('.language-option.is-selected').first();
+    ($selected.length ? $selected : $('.language-option').first()).trigger('focus');
+}
+
+function hideLanguageModal() {
+    const $modal = $('#languageModal');
+    if ($modal.hasClass('hidden')) return;
+    $modal.addClass('hidden');
+    $('body').removeClass('language-modal-open');
+    if (languageReturnFocus && document.contains(languageReturnFocus)) languageReturnFocus.focus();
+    languageReturnFocus = null;
+}
+
+$('#btnLanguage, #btnLanguageAuth').on('click', function () { showLanguageModal(this); });
+$('#languageClose').on('click', hideLanguageModal);
+$('#languageModal').on('click', event => {
+    if (event.target && event.target.id === 'languageModal') hideLanguageModal();
+});
+$('.language-option').on('click', function () {
+    setLanguage($(this).attr('data-language'));
+    hideLanguageModal();
+});
 
 
 // Offline shopping state. The authentication token remains in the HttpOnly cookie.
@@ -449,8 +505,7 @@ function writeOfflineStore(store) {
         localStorage.setItem(key, JSON.stringify(store));
         return true;
     } catch (err) {
-        alert(uiText('לא ניתן לשמור פעולות במכשיר (ייתכן שהאחסון מלא). נסו לפנות מקום.',
-            'Cannot save changes on this device (storage may be full). Free up some space.'));
+        alert(uiText('message058'));
         return false;
     }
 }
@@ -506,7 +561,7 @@ function visibleItemsWithPending() {
         const isFailed = action.state === 'failed';
         // Normal online requests are optimistic and do not need a sync warning.
         const warnSync = isFailed || !navigator.onLine || offlineLoadFailed;
-        const statusLabel = !warnSync ? '' : isFailed ? uiText('שגיאת סנכרון', 'Sync failed') : uiText('ממתין לסנכרון', 'Waiting to sync');
+        const statusLabel = !warnSync ? '' : isFailed ? uiText('message059') : uiText('message060');
         if (action.type === 'add') {
             const payload = action.payload || {};
             const temp = {
@@ -541,8 +596,7 @@ function visibleItemsWithPending() {
 }
 function queueOfflineAction(action) {
     if (!currentUserId || !currentGroupId) {
-        alert(uiText('כדי לשמור פעולות ללא אינטרנט, התחברו תחילה כשיש חיבור.',
-            'Sign in while online before using offline changes.'));
+        alert(uiText('message061'));
         return false;
     }
     const store = readOfflineStore();
@@ -572,12 +626,12 @@ function updateOfflineStatus() {
     const disconnected = !navigator.onLine || offlineLoadFailed;
     // Do not flash a warning for every normally connected, in-flight request.
     if (!disconnected && !failed) { $bar.addClass('hidden'); return; }
-    let message = disconnected ? uiText('אין חיבור לשרת. מוצגת הרשימה האחרונה.', 'Offline: showing your last saved list.') : '';
-    if (pending) message += (message ? ' ' : '') + uiText(`${pending} פעולות ממתינות לסנכרון.`, `${pending} changes waiting to sync.`);
+    let message = disconnected ? mainText('networkUnavailable') : '';
+    if (pending) message += (message ? ' ' : '') + uiText('message062', [pending], [pending]);
     if (failed) {
-        message += (message ? ' ' : '') + uiText(`${failed} פעולות דורשות טיפול.`, `${failed} changes need attention.`);
+        message += (message ? ' ' : '') + uiText('message063', [failed], [failed]);
         const detail = all.find(a => a.state === 'failed')?.error;
-        if (detail) message += ' (' + String(detail).slice(0, 120) + ')';
+        if (detail && !disconnected) message += ' (' + String(detail).slice(0, 120) + ')';
     }
     $('#offlineSyncMessage').text(message);
     $('#btnOfflineSyncRetry').toggleClass('hidden', !failed && !pending);
@@ -615,8 +669,7 @@ async function syncOfflineQueue() {
                 const response = await request;
                 removeOfflineEntry(action.id);
                 if (action.type === 'complete' && response?.email_notification === 'failed') {
-                    alert(uiText('הפריט סומן כנלקח, אך שליחת ההתראה במייל נכשלה.',
-                        'The item was marked as taken, but the email notification failed.'));
+                    alert(uiText('message064'));
                 }
                 offlineLoadFailed = false;
             } catch (xhr) {
@@ -628,7 +681,7 @@ async function syncOfflineQueue() {
                 const entry = store.queue.find(item => item.id === action.id);
                 if (entry) {
                     entry.state = 'failed';
-                    entry.error = xhr.responseJSON?.error || apiErr(xhr);
+                    entry.error = mainText('networkUnavailable');
                     writeOfflineStore(store);
                 }
             }
@@ -650,12 +703,11 @@ $('#btnOfflineSyncRetry').on('click', function () {
     store.queue.filter(a => Number(a.groupId) === Number(currentGroupId)).forEach(a => { a.state = 'pending'; delete a.error; });
     if (writeOfflineStore(store)) { updateOfflineStatus(); syncOfflineQueue(); }
 });
-$('#btnOfflineSyncDiscard').on('click', function () {
+$('#btnOfflineSyncDiscard').on('click', async function () {
     const store = readOfflineStore();
     const failures = store.queue.filter(a => Number(a.groupId) === Number(currentGroupId) && a.state === 'failed');
     if (!failures.length) return;
-    if (!confirm(uiText('לבטל פעולות שנכשלו בסנכרון? לא ניתן לשחזר אותן.',
-        'Discard unsynced changes that failed? This cannot be undone.'))) return;
+    if (!(await showStyledConfirm(uiText('message065')))) return;
     store.queue = store.queue.filter(a => !failures.some(f => f.id === a.id));
     if (writeOfflineStore(store)) { renderVisibleItems(); updateOfflineStatus(); }
 });
@@ -678,6 +730,8 @@ window.addEventListener('storage', event => {
 });
 
 const nativeAlert = window.alert.bind(window);
+let styledDialogResolve = null;
+let styledDialogReturnFocus = null;
 function setStyledAlertIcon(type = 'warning') {
     const isSuccess = type === 'success';
     const iconName = isSuccess ? 'check' : 'alert-triangle';
@@ -689,26 +743,71 @@ function setStyledAlertIcon(type = 'warning') {
     $svg.find('use').attr('href', `/img/tabler-icons.svg#tabler-${iconName}`);
 }
 
-function showStyledAlert(message, title = uiText('הודעה', 'Message'), type = 'warning') {
+function showStyledAlert(message, title = uiText('message066'), type = 'warning') {
     const $modal = $('#uiAlertModal');
     if (!$modal.length) {
         nativeAlert(String(message ?? ''));
         return;
     }
+    if (styledDialogResolve) {
+        styledDialogResolve(false);
+        styledDialogResolve = null;
+    }
+    styledDialogReturnFocus = document.activeElement;
     setStyledAlertIcon(type);
     $('#uiAlertTitle').text(title);
     $('#uiAlertText').text(String(message ?? ''));
+    $('#uiAlertCancel').addClass('hidden');
+    $('#uiAlertOk').text(mainText('ok'));
     $modal.removeClass('hidden');
     $('#uiAlertOk').trigger('focus');
 }
 window.alert = showStyledAlert;
 
-function hideStyledAlert() {
-    $('#uiAlertModal').addClass('hidden');
+function showStyledConfirm(message, title = mainText('areYouSure'), confirmLabel = mainText('confirm')) {
+    const $modal = $('#uiAlertModal');
+    if (!$modal.length) {
+        nativeAlert(String(message ?? ''));
+        return Promise.resolve(false);
+    }
+
+    if (styledDialogResolve) styledDialogResolve(false);
+    styledDialogReturnFocus = document.activeElement;
+    setStyledAlertIcon('warning');
+    $('#uiAlertTitle').text(title);
+    $('#uiAlertText').text(String(message ?? ''));
+    $('#uiAlertCancel').removeClass('hidden').text(mainText('cancel'));
+    $('#uiAlertOk').text(confirmLabel);
+    $modal.removeClass('hidden');
+    $('#uiAlertCancel').trigger('focus');
+
+    return new Promise(resolve => { styledDialogResolve = resolve; });
+}
+
+function hideStyledAlert(confirmed = false) {
+    const $modal = $('#uiAlertModal');
+    if ($modal.hasClass('hidden')) return;
+    $modal.addClass('hidden');
+    $('#uiAlertCancel').addClass('hidden');
+    if (styledDialogResolve) {
+        const resolve = styledDialogResolve;
+        styledDialogResolve = null;
+        resolve(!!confirmed);
+    }
+    if (styledDialogReturnFocus && document.contains(styledDialogReturnFocus)) styledDialogReturnFocus.focus();
+    styledDialogReturnFocus = null;
 }
 
 $(document).on('keydown', event => {
     if (event.key === 'Escape') {
+        if (!$('#languageModal').hasClass('hidden')) {
+            hideLanguageModal();
+            return;
+        }
+        if (!$('#uiAlertModal').hasClass('hidden')) {
+            hideStyledAlert(false);
+            return;
+        }
         if (!$('#itemNoteReminderModal').hasClass('hidden')) {
             closeNoteReminder();
             return;
@@ -731,11 +830,38 @@ $(document).on('keydown', event => {
         hideCreateGroupModal();
         closeMobileGroupMenu();
     }
+
+    if (event.key === 'Tab' && !$('#languageModal').hasClass('hidden')) {
+        const focusable = $('#languageModal').find('button:visible').toArray();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    } else if (event.key === 'Tab' && !$('#uiAlertModal').hasClass('hidden')) {
+        const focusable = $('#uiAlertModal').find('button:visible').toArray();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
 });
 
-$('#uiAlertOk').on('click', hideStyledAlert);
+$('#uiAlertOk').on('click', () => hideStyledAlert(true));
+$('#uiAlertCancel').on('click', () => hideStyledAlert(false));
 $('#uiAlertModal').on('click', event => {
-    if (event.target && event.target.id === 'uiAlertModal') hideStyledAlert();
+    if (event.target && event.target.id === 'uiAlertModal') hideStyledAlert(false);
 });
 
 function showImagePreview(src, itemName, trigger) {
@@ -746,7 +872,7 @@ function showImagePreview(src, itemName, trigger) {
     imagePreviewReturnFocus = trigger || document.activeElement;
     $('#imagePreviewImage')
         .attr('src', cleanSrc)
-        .attr('alt', cleanName ? uiText(`תמונה מוגדלת של ${cleanName}`, `Enlarged image of ${cleanName}`) : uiText('תמונה מוגדלת של פריט', 'Enlarged item image'));
+        .attr('alt', cleanName ? uiText('message067', [cleanName], [cleanName]) : uiText('message068'));
     $('#imagePreviewTitle')
         .text(cleanName)
         .toggleClass('hidden', !cleanName);
@@ -788,8 +914,8 @@ function maskEmail(email) {
 
 function updateHomeProfileName() {
     const label = currentUsername
-        ? uiText(`מחובר/ת כ-${currentUsername}`, `Signed in as ${currentUsername}`)
-        : uiText('הגדרות החשבון ושינוי סיסמה', 'Account settings and password');
+        ? uiText('message069', [currentUsername], [currentUsername])
+        : uiText('message070');
     $('#homeProfileName').text(label);
 }
 
@@ -798,7 +924,7 @@ function resetProfilePasswordFlow() {
     profilePasswordCodeSent = false;
     $('#profilePasswordCode, #profileNewPassword, #profilePasswordConfirm').val('');
     $('#profilePasswordVerification, #profilePasswordNewFields').addClass('hidden');
-    $('#btnStartProfilePasswordChange').removeClass('hidden').prop('disabled', false).text(uiText('שינוי סיסמה', 'Change password'));
+    $('#btnStartProfilePasswordChange').removeClass('hidden').prop('disabled', false).text(uiText('message071'));
     clearProfileFeedback();
 }
 
@@ -849,44 +975,44 @@ function saveProfileUsername() {
 
     if (!username) {
         $('#profileUsername').attr('aria-invalid', 'true').trigger('focus');
-        $('#profileError').text(uiText('יש להזין שם משתמש', 'Enter a username')).removeClass('hidden');
+        $('#profileError').text(uiText('message072')).removeClass('hidden');
         return;
     }
     if (Array.from(username).length > 50) {
         $('#profileUsername').attr('aria-invalid', 'true').trigger('focus');
-        $('#profileError').text(uiText('שם המשתמש יכול להכיל עד 50 תווים', 'The username can contain up to 50 characters')).removeClass('hidden');
+        $('#profileError').text(uiText('message073')).removeClass('hidden');
         return;
     }
     if (/[\x00-\x1F\x7F]/u.test(username)) {
         $('#profileUsername').attr('aria-invalid', 'true').trigger('focus');
-        $('#profileError').text(uiText('שם המשתמש מכיל תווים שאינם נתמכים', 'The username contains unsupported characters')).removeClass('hidden');
+        $('#profileError').text(uiText('message074')).removeClass('hidden');
         return;
     }
 
-    const $button = $('#btnSaveProfile').prop('disabled', true).text(uiText('שומר...', 'Saving...'));
+    const $button = $('#btnSaveProfile').prop('disabled', true).text(uiText('message075'));
     apiCall('PATCH', '/profile/username', { username })
         .done(response => {
             currentUsername = String(response.username || username);
             $('#profileUsername').val(currentUsername);
             updateHomeProfileName();
-            $('#profileMessage').text(uiText('שם המשתמש עודכן בהצלחה', 'Username updated successfully')).removeClass('hidden');
+            $('#profileMessage').text(uiText('message076')).removeClass('hidden');
             if (currentGroupId) loadMembers();
         })
         .fail(xhr => {
             $('#profileError').text(apiErr(xhr)).removeClass('hidden');
         })
-        .always(() => $button.prop('disabled', false).text(uiText('שמור שינויים', 'Save changes')));
+        .always(() => $button.prop('disabled', false).text(uiText('message077')));
 }
 
 function requestProfilePasswordCode() {
     clearProfileFeedback();
     const send = () => {
         if (!currentUserEmail) {
-            $('#profilePasswordError').text(uiText('לא נמצאה כתובת אימייל בחשבון', 'No email address was found for this account')).removeClass('hidden');
+            $('#profilePasswordError').text(uiText('message078')).removeClass('hidden');
             return;
         }
         const $buttons = $('#btnStartProfilePasswordChange, #btnResendProfilePasswordCode').prop('disabled', true);
-        $('#btnStartProfilePasswordChange').text(uiText('שולח קוד...', 'Sending code...'));
+        $('#btnStartProfilePasswordChange').text(uiText('message079'));
         apiCall('POST', '/auth/forgot-password', { email: currentUserEmail })
             .done(() => {
                 profilePasswordResetToken = '';
@@ -894,14 +1020,14 @@ function requestProfilePasswordCode() {
                 $('#btnStartProfilePasswordChange').addClass('hidden');
                 $('#profilePasswordNewFields').addClass('hidden');
                 $('#profilePasswordVerification').removeClass('hidden');
-                $('#profilePasswordEmailHint').text(uiText(`קוד אימות נשלח אל ${maskEmail(currentUserEmail)}`, `A verification code was sent to ${maskEmail(currentUserEmail)}`));
-                $('#profilePasswordMessage').text(uiText('בדקי את האימייל והזיני את הקוד בן 6 הספרות.', 'Check your email and enter the 6-digit code.')).removeClass('hidden');
+                $('#profilePasswordEmailHint').text(uiText('message080', [maskEmail(currentUserEmail)], [maskEmail(currentUserEmail)]));
+                $('#profilePasswordMessage').text(uiText('message081')).removeClass('hidden');
                 $('#profilePasswordCode').val('').trigger('focus');
             })
             .fail(xhr => $('#profilePasswordError').text(apiErr(xhr)).removeClass('hidden'))
             .always(() => {
                 $buttons.prop('disabled', false);
-                $('#btnStartProfilePasswordChange').text(uiText('שינוי סיסמה', 'Change password'));
+                $('#btnStartProfilePasswordChange').text(uiText('message071'));
             });
     };
 
@@ -909,7 +1035,7 @@ function requestProfilePasswordCode() {
         send();
     } else {
         loadCurrentProfile().done(send).fail(() => {
-            $('#profilePasswordError').text(uiText('לא ניתן לטעון את פרטי החשבון', 'Could not load the account details')).removeClass('hidden');
+            $('#profilePasswordError').text(uiText('message082')).removeClass('hidden');
         });
     }
 }
@@ -919,25 +1045,25 @@ function verifyProfilePasswordCode() {
     const code = $('#profilePasswordCode').val().trim();
     if (!/^\d{6}$/.test(code)) {
         $('#profilePasswordCode').attr('aria-invalid', 'true').trigger('focus');
-        $('#profilePasswordError').text(uiText('יש להזין קוד אימות בן 6 ספרות', 'Enter the 6-digit verification code')).removeClass('hidden');
+        $('#profilePasswordError').text(uiText('message083')).removeClass('hidden');
         return;
     }
 
-    const $button = $('#btnVerifyProfilePasswordCode').prop('disabled', true).text(uiText('מאמת...', 'Verifying...'));
+    const $button = $('#btnVerifyProfilePasswordCode').prop('disabled', true).text(uiText('message084'));
     apiCall('POST', '/auth/verify-reset-code', { email: currentUserEmail, code })
         .done(response => {
             profilePasswordResetToken = String(response.reset_token || '');
             if (!profilePasswordResetToken) {
-                $('#profilePasswordError').text(uiText('אימות הקוד נכשל', 'Code verification failed')).removeClass('hidden');
+                $('#profilePasswordError').text(uiText('message085')).removeClass('hidden');
                 return;
             }
             $('#profilePasswordVerification').addClass('hidden');
             $('#profilePasswordNewFields').removeClass('hidden');
-            $('#profilePasswordMessage').text(uiText('האימייל אומת. עכשיו אפשר לבחור סיסמה חדשה.', 'The email was verified. You can now choose a new password.')).removeClass('hidden');
+            $('#profilePasswordMessage').text(uiText('message086')).removeClass('hidden');
             $('#profileNewPassword').trigger('focus');
         })
         .fail(xhr => $('#profilePasswordError').text(apiErr(xhr)).removeClass('hidden'))
-        .always(() => $button.prop('disabled', false).text(uiText('אמת קוד', 'Verify code')));
+        .always(() => $button.prop('disabled', false).text(uiText('message087')));
 }
 
 function confirmProfilePasswordChange() {
@@ -946,30 +1072,30 @@ function confirmProfilePasswordChange() {
     const confirmation = $('#profilePasswordConfirm').val();
 
     if (!profilePasswordResetToken) {
-        $('#profilePasswordError').text(uiText('יש לאמת קודם את הקוד שנשלח לאימייל', 'Verify the code sent to your email first')).removeClass('hidden');
+        $('#profilePasswordError').text(uiText('message088')).removeClass('hidden');
         return;
     }
     if (!newPassword || !confirmation) {
-        $('#profilePasswordError').text(uiText('יש למלא את שני שדות הסיסמה', 'Complete both password fields')).removeClass('hidden');
+        $('#profilePasswordError').text(uiText('message089')).removeClass('hidden');
         return;
     }
     if (Array.from(newPassword).length < 8) {
         $('#profileNewPassword').attr('aria-invalid', 'true').trigger('focus');
-        $('#profilePasswordError').text(uiText('הסיסמה חייבת להכיל לפחות 8 תווים', 'The password must contain at least 8 characters')).removeClass('hidden');
+        $('#profilePasswordError').text(uiText('message090')).removeClass('hidden');
         return;
     }
     if (Array.from(newPassword).length > 256) {
         $('#profileNewPassword').attr('aria-invalid', 'true').trigger('focus');
-        $('#profilePasswordError').text(uiText('הסיסמה יכולה להכיל עד 256 תווים', 'The password can contain up to 256 characters')).removeClass('hidden');
+        $('#profilePasswordError').text(uiText('message091')).removeClass('hidden');
         return;
     }
     if (newPassword !== confirmation) {
         $('#profilePasswordConfirm').attr('aria-invalid', 'true').trigger('focus');
-        $('#profilePasswordError').text(uiText('הסיסמאות אינן תואמות', 'The passwords do not match')).removeClass('hidden');
+        $('#profilePasswordError').text(uiText('message092')).removeClass('hidden');
         return;
     }
 
-    const $button = $('#btnConfirmProfilePasswordChange').prop('disabled', true).text(uiText('שומר...', 'Saving...'));
+    const $button = $('#btnConfirmProfilePasswordChange').prop('disabled', true).text(uiText('message075'));
     apiCall('POST', '/auth/reset-password', {
         email: currentUserEmail,
         reset_token: profilePasswordResetToken,
@@ -992,10 +1118,10 @@ function confirmProfilePasswordChange() {
             showScreen('screenAuth');
             $('#loginEmail').val(loginEmail || '');
             $('#loginPassword').val('');
-            authErr(uiText('הסיסמה שונתה בהצלחה. יש להתחבר מחדש.', 'The password was changed successfully. Sign in again.'));
+            authErr(uiText('message093'));
         })
         .fail(xhr => $('#profilePasswordError').text(apiErr(xhr)).removeClass('hidden'))
-        .always(() => $button.prop('disabled', false).text(uiText('שמור סיסמה חדשה', 'Save new password')));
+        .always(() => $button.prop('disabled', false).text(uiText('message094')));
 }
 
 $('#profileClose, #btnCancelProfile').on('click', hideProfileModal);
@@ -1006,9 +1132,9 @@ $('#btnSaveProfile').on('click', saveProfileUsername);
 $('#btnStartProfilePasswordChange, #btnResendProfilePasswordCode').on('click', requestProfilePasswordCode);
 $('#btnVerifyProfilePasswordCode').on('click', verifyProfilePasswordCode);
 $('#btnConfirmProfilePasswordChange').on('click', confirmProfilePasswordChange);
-$('#btnDeleteMyAccount').on('click', () => {
-    const warning = uiText('למחוק את החשבון? גם קבוצות שיצרת יימחקו ולא יהיה אפשר לשחזר אותן.', 'Delete your account? Groups you created will also be deleted and cannot be restored.');
-    if (!confirm(warning)) return;
+$('#btnDeleteMyAccount').on('click', async () => {
+    const warning = uiText('message095');
+    if (!(await showStyledConfirm(warning))) return;
     apiCall('DELETE', '/profile/me')
         .done(() => {
             clearOfflineUserStorage();
@@ -1016,7 +1142,7 @@ $('#btnDeleteMyAccount').on('click', () => {
             stopPoll();
             hideProfileModal();
             showScreen('screenAuth');
-            showStyledAlert(uiText('החשבון נמחק', 'Your account was deleted'), uiText('בוצע', 'Done'), 'success');
+            showStyledAlert(uiText('message096'), uiText('message097'), 'success');
         })
         .fail(xhr => $('#profileError').text(apiErr(xhr)).removeClass('hidden'));
 });
@@ -1058,9 +1184,9 @@ function openReportModal(targetType, targetId, label, trigger) {
 
     reportReturnFocus = trigger || document.activeElement;
     const titleByType = {
-        item: uiText('דיווח על פריט', 'Report item'),
-        comment: uiText('דיווח על הערה', 'Report comment'),
-        user: uiText('דיווח על משתמש', 'Report user')
+        item: uiText('message098'),
+        comment: uiText('message099'),
+        user: uiText('message100')
     };
     $('#reportTitle').text(titleByType[reportContext.targetType]);
     $('#reportTarget').text(reportContext.label);
@@ -1089,17 +1215,17 @@ function submitReport() {
     const reason = $('#reportReason').val().trim();
     if (!reason) {
         $('#reportReason').attr('aria-invalid', 'true').trigger('focus');
-        $('#reportError').text(uiText('יש לכתוב סיבה לדיווח', 'Enter a reason for the report')).removeClass('hidden');
+        $('#reportError').text(uiText('message101')).removeClass('hidden');
         return;
     }
     if (Array.from(reason).length > 500) {
         $('#reportReason').attr('aria-invalid', 'true').trigger('focus');
-        $('#reportError').text(uiText('סיבת הדיווח יכולה להכיל עד 500 תווים', 'The report reason can contain up to 500 characters')).removeClass('hidden');
+        $('#reportError').text(uiText('message102')).removeClass('hidden');
         return;
     }
 
     const context = {...reportContext};
-    const $button = $('#btnSubmitReport').prop('disabled', true).text(uiText('שולח...', 'Sending...'));
+    const $button = $('#btnSubmitReport').prop('disabled', true).text(uiText('message103'));
     apiCall('POST', '/reports', {
         target_type: context.targetType,
         target_id: context.targetId,
@@ -1108,10 +1234,10 @@ function submitReport() {
         .done(() => {
             hideReportModal(false);
             reportReturnFocus = null;
-            showStyledAlert(uiText('הדיווח נשלח למנהל', 'The report was sent to an administrator'), uiText('הדיווח נשלח', 'Report sent'), 'success');
+            showStyledAlert(uiText('message104'), uiText('message105'), 'success');
         })
         .fail(xhr => $('#reportError').text(apiErr(xhr)).removeClass('hidden'))
-        .always(() => $button.prop('disabled', false).text(uiText('שלח דיווח', 'Send report')));
+        .always(() => $button.prop('disabled', false).text(uiText('message106')));
 }
 
 $('#reportClose, #btnCancelReport').on('click', () => hideReportModal());
@@ -1131,11 +1257,11 @@ function renderCommentsModal(items) {
     $('#commentsEmpty').toggleClass('hidden', comments.length > 0);
 
     comments.forEach(comment => {
-        const username = String(comment.username || uiText('משתמש/ת', 'User'));
+        const username = String(comment.username || uiText('message107'));
         const body = String(comment.body || '');
         const timeValue = comment.created_ts || comment.created_at || '';
         const $reportButton = $('<button type="button" class="comments-entry-report">')
-            .attr('aria-label', uiText(`דווח על ההערה של ${username}`, `Report ${username}'s comment`))
+            .attr('aria-label', uiText('message108', [username], [username]))
             .append(tablerIcon('flag'))
             .on('click', function () {
                 openReportModal('comment', comment.id, `${username}: ${body}`, this);
@@ -1149,7 +1275,7 @@ function renderCommentsModal(items) {
         if (Number(comment.can_delete)) {
             $metaActions.append(
                 $('<button type="button" class="comments-entry-delete">')
-                    .attr('aria-label', uiText(`מחק את ההערה של ${username}`, `Delete ${username}'s comment`))
+                    .attr('aria-label', uiText('message109', [username], [username]))
                     .append(tablerIcon('trash'))
                     .on('click', () => deleteComment(comment.id, username))
             );
@@ -1167,9 +1293,9 @@ function renderCommentsModal(items) {
     refreshRelativeTimes();
 }
 
-function deleteComment(commentId, username) {
+async function deleteComment(commentId, username) {
     if (!commentsModalItemId || !commentId) return;
-    if (!confirm(uiText(`למחוק את ההערה של "${username}"?`, `Delete ${username}'s comment?`))) return;
+    if (!(await showStyledConfirm(uiText('message110', [username], [username])))) return;
     apiCall('DELETE', `/items/${commentsModalItemId}/comments?comment_id=${encodeURIComponent(commentId)}`)
         .done(() => {
             loadCommentsModal();
@@ -1184,7 +1310,7 @@ function loadCommentsModal() {
 
     $('#commentsList').empty();
     $('#commentsEmpty').addClass('hidden');
-    $('#commentsStatus').text(uiText('טוען הערות...', 'Loading comments...')).removeClass('hidden');
+    $('#commentsStatus').text(uiText('message111')).removeClass('hidden');
 
     apiCall('GET', `/items/${commentsModalItemId}/comments`)
         .done(response => {
@@ -1202,7 +1328,7 @@ function openCommentsModal(itemId, itemName, trigger) {
     commentsModalItemName = String(itemName || '').trim();
     if (!commentsModalItemId) return;
 
-    $('#commentsTitle').text(commentsModalItemName ? uiText(`הערות - ${commentsModalItemName}`, `Comments - ${commentsModalItemName}`) : uiText('הערות', 'Comments'));
+    $('#commentsTitle').text(commentsModalItemName ? uiText('message112', [commentsModalItemName], [commentsModalItemName]) : uiText('message113'));
     $('#commentsModal').removeClass('hidden');
     $('body').addClass('comments-modal-open');
     loadCommentsModal();
@@ -1233,7 +1359,7 @@ $('#commentsModal').on('click', event => {
 });
 $('#btnAddCommentFromModal').on('click', function () {
     if (!commentsModalItemId) return;
-    addComment(commentsModalItemId, commentsModalItemName || uiText('הפריט', 'the item'), loadCommentsModal, this);
+    addComment(commentsModalItemId, commentsModalItemName || uiText('message114'), loadCommentsModal, this);
 });
 
 function openItemActionsModal(context, trigger) {
@@ -1243,11 +1369,11 @@ function openItemActionsModal(context, trigger) {
     itemActionsReturnFocus = trigger || document.activeElement;
     const name = String(itemActionsContext.name || '').trim();
     const commentCount = Math.max(0, Number(itemActionsContext.commentCount) || 0);
-    $('#itemActionsTitle').text(name ? uiText(`פעולות - ${name}`, `Actions - ${name}`) : uiText('פעולות לפריט', 'Item actions'));
-    $('#itemActionCommentsText').text(commentCount > 0 ? uiText('הצג הערות', 'View comments') : uiText('הוסף הערה', 'Add comment'));
+    $('#itemActionsTitle').text(name ? uiText('message115', [name], [name]) : uiText('message116'));
+    $('#itemActionCommentsText').text(commentCount > 0 ? uiText('message117') : uiText('message118'));
     $('#itemActionCommentsCount').text(commentCount).toggleClass('hidden', !itemActionsContext.showCommentCount);
-    $('#itemActionImageText').text(itemActionsContext.hasImage ? uiText('החלף תמונה', 'Replace image') : uiText('הוסף תמונה', 'Add image'));
-    $('#itemActionMoveText').text(itemActionsContext.isNotNeeded ? uiText('העבר לקניות', 'Move to shopping') : uiText('העבר ללא צריך', 'Move to not needed'));
+    $('#itemActionImageText').text(itemActionsContext.hasImage ? uiText('message119') : uiText('message002'));
+    $('#itemActionMoveText').text(itemActionsContext.isNotNeeded ? uiText('message120') : uiText('message121'));
     const isStaple = !!itemActionsContext.isStaple;
     $('#btnItemActionDelete').toggleClass('hidden', !itemActionsContext.canDelete || (isStaple && !currentGroupCanRename));
     $('#btnItemActionStapleInfo').toggleClass('hidden', !isStaple);
@@ -1317,8 +1443,8 @@ $('#btnItemActionStapleInfo').on('click', () => {
     hideItemActionsModal(false);
     itemActionsReturnFocus = null;
     showStyledAlert(
-        uiText('מוצר ברזל נשאר תמיד ברשימה. אפשר לסמן אותו, והסימון יתאפס אוטומטית אחרי יום.', 'A staple item always stays on the list. You can mark it, and the mark resets automatically after one day.'),
-        uiText('הסבר על מוצר ברזל', 'About staple items')
+        uiText('message122'),
+        uiText('message046')
     );
 });
 
@@ -1429,7 +1555,7 @@ function handleUnauthorized() {
     $('#appHeader, #bottomNav, #btnNotifications, #notifBadge, #notifPanel').addClass('hidden');
     $('#notifBadge').text('');
     showScreen('screenAuth');
-    authErr(uiText('פג תוקף ההתחברות. יש להתחבר מחדש.', 'Your session has expired. Please sign in again.'));
+    authErr(uiText('message123'));
 }
 
 // Screens
@@ -1452,12 +1578,12 @@ function setHeader(title, showBack, canRename = false) {
 
 // Auth
 const authFieldConfig = {
-    loginEmail: { errorId: 'loginEmailError', label: uiText('שם משתמש או אימייל', 'Username or email') },
-    loginPassword: { errorId: 'loginPasswordError', label: uiText('סיסמה', 'Password') },
-    regUsername: { errorId: 'regUsernameError', label: uiText('שם משתמש', 'Username') },
-    regEmail: { errorId: 'regEmailError', label: uiText('אימייל', 'Email') },
-    regPassword: { errorId: 'regPasswordError', label: uiText('סיסמה', 'Password') },
-    regPasswordConfirm: { errorId: 'regPasswordConfirmError', label: uiText('אימות סיסמה', 'Password confirmation') }
+    loginEmail: { errorId: 'loginEmailError', label: uiText('message124') },
+    loginPassword: { errorId: 'loginPasswordError', label: uiText('message125') },
+    regUsername: { errorId: 'regUsernameError', label: uiText('message126') },
+    regEmail: { errorId: 'regEmailError', label: uiText('message127') },
+    regPassword: { errorId: 'regPasswordError', label: uiText('message125') },
+    regPasswordConfirm: { errorId: 'regPasswordConfirmError', label: uiText('message128') }
 };
 
 function setAuthFieldError(inputId, message) {
@@ -1493,7 +1619,7 @@ function unicodeLength(value) {
 }
 
 function missingFieldsMessage(labels) {
-    return uiText(`חסרים הפרטים הבאים: ${labels.join(', ')}`, `Missing fields: ${labels.join(', ')}`);
+    return uiText('message129', [labels.join(', ')], [labels.join(', ')]);
 }
 
 function showAuthForm(formId) {
@@ -1550,14 +1676,14 @@ $('#formLogin').on('submit', event => {
     const invalidFields = [];
 
     if (!identifier) {
-        missing.push(uiText('שם משתמש או אימייל', 'Username or email'));
+        missing.push(uiText('message124'));
         invalidFields.push('loginEmail');
-        setAuthFieldError('loginEmail', uiText('יש להזין שם משתמש או אימייל', 'Enter a username or email'));
+        setAuthFieldError('loginEmail', uiText('message130'));
     }
     if (!password) {
-        missing.push(uiText('סיסמה', 'Password'));
+        missing.push(uiText('message125'));
         invalidFields.push('loginPassword');
-        setAuthFieldError('loginPassword', uiText('יש להזין סיסמה', 'Enter a password'));
+        setAuthFieldError('loginPassword', uiText('message131'));
     }
     if (missing.length) {
         authErr(missingFieldsMessage(missing));
@@ -1565,8 +1691,8 @@ $('#formLogin').on('submit', event => {
         return;
     }
     if (unicodeLength(identifier) > 254 || /[\x00-\x1F\x7F]/u.test(identifier)) {
-        setAuthFieldError('loginEmail', uiText('שם המשתמש או האימייל אינם תקינים', 'The username or email is invalid'));
-        authErr(uiText('שם המשתמש או האימייל אינם תקינים', 'The username or email is invalid'));
+        setAuthFieldError('loginEmail', uiText('message132'));
+        authErr(uiText('message132'));
         focusFirstInvalid(['loginEmail']);
         return;
     }
@@ -1598,24 +1724,24 @@ $('#btnRegister').on('click', () => {
     const invalidFields = [];
 
     if (!username) {
-        missing.push(uiText('שם משתמש', 'Username'));
+        missing.push(uiText('message126'));
         invalidFields.push('regUsername');
-        setAuthFieldError('regUsername', uiText('יש להזין שם משתמש', 'Enter a username'));
+        setAuthFieldError('regUsername', uiText('message072'));
     }
     if (!email) {
-        missing.push(uiText('אימייל', 'Email'));
+        missing.push(uiText('message127'));
         invalidFields.push('regEmail');
-        setAuthFieldError('regEmail', uiText('יש להזין כתובת אימייל', 'Enter an email address'));
+        setAuthFieldError('regEmail', uiText('message133'));
     }
     if (!password) {
-        missing.push(uiText('סיסמה', 'Password'));
+        missing.push(uiText('message125'));
         invalidFields.push('regPassword');
-        setAuthFieldError('regPassword', uiText('יש להזין סיסמה', 'Enter a password'));
+        setAuthFieldError('regPassword', uiText('message131'));
     }
     if (!passwordConfirmation) {
-        missing.push(uiText('אימות סיסמה', 'Password confirmation'));
+        missing.push(uiText('message128'));
         invalidFields.push('regPasswordConfirm');
-        setAuthFieldError('regPasswordConfirm', uiText('יש להזין שוב את הסיסמה', 'Enter the password again'));
+        setAuthFieldError('regPasswordConfirm', uiText('message134'));
     }
 
     if (missing.length) {
@@ -1625,49 +1751,49 @@ $('#btnRegister').on('click', () => {
     }
 
     if (unicodeLength(username) > 50) {
-        setAuthFieldError('regUsername', uiText('שם המשתמש יכול להכיל עד 50 תווים', 'The username can contain up to 50 characters'));
-        authErr(uiText('שם המשתמש יכול להכיל עד 50 תווים', 'The username can contain up to 50 characters'));
+        setAuthFieldError('regUsername', uiText('message073'));
+        authErr(uiText('message073'));
         focusFirstInvalid(['regUsername']);
         return;
     }
     if (/[\x00-\x1F\x7F]/u.test(username)) {
-        setAuthFieldError('regUsername', uiText('שם המשתמש מכיל תווים שאינם נתמכים', 'The username contains unsupported characters'));
-        authErr(uiText('שם המשתמש מכיל תווים שאינם נתמכים', 'The username contains unsupported characters'));
+        setAuthFieldError('regUsername', uiText('message074'));
+        authErr(uiText('message074'));
         focusFirstInvalid(['regUsername']);
         return;
     }
     if (email.length > 254) {
-        setAuthFieldError('regEmail', uiText('כתובת האימייל ארוכה מדי', 'The email address is too long'));
-        authErr(uiText('כתובת האימייל ארוכה מדי', 'The email address is too long'));
+        setAuthFieldError('regEmail', uiText('message135'));
+        authErr(uiText('message135'));
         focusFirstInvalid(['regEmail']);
         return;
     }
     if (!validEmail(email)) {
-        setAuthFieldError('regEmail', uiText('כתובת האימייל אינה תקינה', 'The email address is invalid'));
-        authErr(uiText('כתובת האימייל אינה תקינה', 'The email address is invalid'));
+        setAuthFieldError('regEmail', uiText('message136'));
+        authErr(uiText('message136'));
         focusFirstInvalid(['regEmail']);
         return;
     }
     if (unicodeLength(password) < 8) {
-        setAuthFieldError('regPassword', uiText('הסיסמה חייבת להכיל לפחות 8 תווים', 'The password must contain at least 8 characters'));
-        authErr(uiText('הסיסמה חייבת להכיל לפחות 8 תווים', 'The password must contain at least 8 characters'));
+        setAuthFieldError('regPassword', uiText('message090'));
+        authErr(uiText('message090'));
         focusFirstInvalid(['regPassword']);
         return;
     }
     if (unicodeLength(password) > 256) {
-        setAuthFieldError('regPassword', uiText('הסיסמה יכולה להכיל עד 256 תווים', 'The password can contain up to 256 characters'));
-        authErr(uiText('הסיסמה יכולה להכיל עד 256 תווים', 'The password can contain up to 256 characters'));
+        setAuthFieldError('regPassword', uiText('message091'));
+        authErr(uiText('message091'));
         focusFirstInvalid(['regPassword']);
         return;
     }
     if (password !== passwordConfirmation) {
-        setAuthFieldError('regPasswordConfirm', uiText('הסיסמאות אינן תואמות', 'The passwords do not match'));
-        authErr(uiText('הסיסמאות אינן תואמות', 'The passwords do not match'));
+        setAuthFieldError('regPasswordConfirm', uiText('message092'));
+        authErr(uiText('message092'));
         focusFirstInvalid(['regPasswordConfirm']);
         return;
     }
 
-    const $button = $('#btnRegister').prop('disabled', true).text(uiText('נרשם...', 'Registering...'));
+    const $button = $('#btnRegister').prop('disabled', true).text(uiText('message137'));
     apiCall('POST', '/auth/register', {
         username,
         email,
@@ -1683,7 +1809,7 @@ $('#btnRegister').on('click', () => {
                 .done(() => redeemPendingInvite() || loadGroups());
         })
         .fail(xhr => authErr(apiErr(xhr)))
-        .always(() => $button.prop('disabled', false).text(uiText('הרשמה', 'Register')));
+        .always(() => $button.prop('disabled', false).text(uiText('message138')));
 });
 
 $('#btnSendResetCode').on('click', () => {
@@ -1691,15 +1817,15 @@ $('#btnSendResetCode').on('click', () => {
 
     const email = $('#forgotEmail').val().trim().toLowerCase();
     if (!email) {
-        authErr(uiText('יש להזין כתובת אימייל', 'Enter an email address'));
+        authErr(uiText('message133'));
         return;
     }
     if (email.length > 254) {
-        authErr(uiText('כתובת האימייל ארוכה מדי', 'The email address is too long'));
+        authErr(uiText('message135'));
         return;
     }
     if (!validEmail(email)) {
-        authErr(uiText('כתובת האימייל אינה תקינה', 'The email address is invalid'));
+        authErr(uiText('message136'));
         return;
     }
 
@@ -1711,7 +1837,7 @@ $('#btnSendResetCode').on('click', () => {
             $('#resetEmail').val(email);
             $('#resetCode').val('');
             showAuthForm('formResetPassword');
-            authErr(res.message || uiText('אם הכתובת קיימת, נשלח קוד אימות לאימייל', 'If the address exists, a verification code was sent by email'));
+            authErr(res.message || uiText('message139'));
         })
         .fail(xhr => authErr(apiErr(xhr)))
         .always(() => $button.prop('disabled', false));
@@ -1724,7 +1850,7 @@ $('#btnVerifyResetCode').on('click', () => {
     const code = $('#resetCode').val().trim();
 
     if (!email || !code) {
-        authErr(uiText('חסרים הפרטים הבאים: אימייל, קוד אימות', 'Missing fields: email, verification code'));
+        authErr(uiText('message140'));
         return;
     }
 
@@ -1733,14 +1859,14 @@ $('#btnVerifyResetCode').on('click', () => {
         .done(res => {
             if (res.code_resent) {
                 $('#resetCode').val('').trigger('focus');
-                authErr(res.message || uiText('נשלח קוד חדש לאימייל', 'A new code was sent by email'));
+                authErr(res.message || uiText('message141'));
                 return;
             }
             resetSessionToken = res.reset_token || '';
             resetSessionEmail = res.email || email;
             sessionStorage.setItem('cg_reset_token', resetSessionToken);
             sessionStorage.setItem('cg_reset_email', resetSessionEmail);
-            $('#newPasswordHint').text(uiText('הקוד אומת. אפשר להגדיר סיסמה חדשה.', 'The code was verified. You can set a new password.'));
+            $('#newPasswordHint').text(uiText('message142'));
             showAuthForm('formNewPassword');
             $('#newPassword').trigger('focus');
         })
@@ -1757,19 +1883,19 @@ $('#btnResetPassword').on('click', () => {
     const passwordConfirmation = $('#newPasswordConfirm').val();
 
     if (!email || !resetToken) {
-        authErr(uiText('יש לאמת קודם את קוד האימות', 'Verify the code first'));
+        authErr(uiText('message143'));
         return;
     }
     if (!password || !passwordConfirmation) {
-        authErr(uiText('חסרים הפרטים הבאים: סיסמה, אימות סיסמה', 'Missing fields: password, password confirmation'));
+        authErr(uiText('message144'));
         return;
     }
     if (unicodeLength(password) < 8) {
-        authErr(uiText('הסיסמה חייבת להכיל לפחות 8 תווים', 'The password must contain at least 8 characters'));
+        authErr(uiText('message090'));
         return;
     }
     if (password !== passwordConfirmation) {
-        authErr(uiText('הסיסמאות אינן תואמות', 'The passwords do not match'));
+        authErr(uiText('message092'));
         return;
     }
 
@@ -1785,18 +1911,15 @@ $('#btnResetPassword').on('click', () => {
             showAuthForm('formLogin');
             $('#loginEmail').val(email);
             $('#loginPassword').val('');
-            authErr(res.message || uiText('הסיסמה עודכנה בהצלחה', 'The password was updated successfully'));
+            authErr(res.message || uiText('message145'));
         })
         .fail(xhr => authErr(apiErr(xhr)))
         .always(() => $button.prop('disabled', false));
 });
 
-$('#btnLogout').on('click', () => {
+$('#btnLogout').on('click', async () => {
     closeMobileGroupMenu();
-    if (readOfflineStore().queue.length && !confirm(uiText(
-        'יש פעולות שלא הסתנכרנו. יציאה תמחק אותן מהמכשיר. לצאת בכל זאת?',
-        'Some changes have not synced. Signing out will delete them from this device. Continue?'
-    ))) return;
+    if (readOfflineStore().queue.length && !(await showStyledConfirm(uiText('message146')))) return;
     clearOfflineUserStorage();
     $.ajax({url: API + '/auth/logout', method: 'POST'});
     clearToken();
@@ -1843,7 +1966,7 @@ function normalizeGroupsResponse(response) {
 }
 
 function loadGroups() {
-    setHeader(uiText('סל שיתופי', 'SharedCart'), false, false);
+    setHeader(uiText('message147'), false, false);
     $('#bottomNav').addClass('hidden');
     $('#btnNotifications').addClass('hidden');
     $('#notifBadge, #notifPanel').addClass('hidden');
@@ -1857,7 +1980,7 @@ function loadGroups() {
             const groups = normalizeGroupsResponse(response);
             if (!groups) {
                 $('#groupList').empty();
-                alert(uiText('השרת החזיר תשובה לא תקינה עבור הקבוצות', 'The server returned an invalid groups response'));
+                alert(uiText('message148'));
                 return;
             }
             renderGroups(groups);
@@ -1877,17 +2000,17 @@ function renderGroups(groups) {
     const $list = $('#groupList').empty();
     if (!groups.length) {
         sessionStorage.removeItem('last_group');
-        $list.append($('<li style="color:var(--text-2);font-size:14px;padding:8px 0">').text(uiText('אין קבוצות עדיין - צרי קבוצה חדשה למטה', 'No groups yet - create a new group below')));
+        $list.append($('<li style="color:var(--text-2);font-size:14px;padding:8px 0">').text(uiText('message149')));
         return;
     }
 
     groups.forEach(group => {
         const $open = $('<button class="group-open" type="button">')
-            .attr('aria-label', uiText(`כניסה לקבוצה ${group.name}`, `Open group ${group.name}`))
+            .attr('aria-label', uiText('message150', [group.name], [group.name]))
             .append(
                 $('<div>').append(
                     $('<div class="group-name">').text(group.name),
-                    $('<div class="group-id">').text(uiText(`מספר קבוצה: ${group.id}`, `Group ID: ${group.id}`))
+                    $('<div class="group-id">').text(uiText('message151', [group.id], [group.id]))
                 ),
                 $('<span class="group-arrow" aria-hidden="true">').append(tablerIcon('arrow-back-up'))
             )
@@ -1896,11 +2019,11 @@ function renderGroups(groups) {
         const $actions = $('<div class="group-row-actions">');
         if (group.can_delete) {
             $('<button class="group-delete-inline" type="button">')
-                .attr('aria-label', uiText(`מחיקת הקבוצה ${group.name}`, `Delete group ${group.name}`))
+                .attr('aria-label', uiText('message152', [group.name], [group.name]))
                 .append(tablerIcon('trash'))
-                .on('click', event => {
+                .on('click', async event => {
                     event.stopPropagation();
-                    if (!confirm(uiText(`למחוק את הקבוצה "${group.name}"?`, `Delete the group "${group.name}"?`))) return;
+                    if (!(await showStyledConfirm(uiText('message153', [group.name], [group.name])))) return;
                     apiCall('DELETE', `/groups/${group.id}`)
                         .done(() => {
                             const saved = sessionStorage.getItem('last_group');
@@ -1975,21 +2098,6 @@ $('#btnCreateGroup').on('click', () => {
         .fail(xhr => alert(apiErr(xhr)));
 });
 
-const QUICK_START_TEMPLATES = {
-    weekly: {
-        name: { he: 'קניות שבועיות', en: 'Weekly shopping' },
-        items: { he: ['חלב', 'לחם', 'ביצים', 'ירקות', 'פירות'], en: ['Milk', 'Bread', 'Eggs', 'Vegetables', 'Fruit'] }
-    },
-    roommates: {
-        name: { he: 'דירת שותפים', en: 'Roommates apartment' },
-        items: { he: ['נייר טואלט', 'סבון כלים', 'קפה', 'חלב', 'שקיות אשפה'], en: ['Toilet paper', 'Dish soap', 'Coffee', 'Milk', 'Trash bags'] }
-    },
-    friday: {
-        name: { he: 'ארוחת שישי', en: 'Friday dinner' },
-        items: { he: ['חלה', 'יין', 'סלט', 'עוף', 'קינוח'], en: ['Challah', 'Wine', 'Salad', 'Chicken', 'Dessert'] }
-    }
-};
-
 function setQuickStartStatus(message, isError = false) {
     $('#quickStartStatus').text(message).toggleClass('is-error', isError);
 }
@@ -2003,18 +2111,18 @@ function addQuickStartItems(groupId, items) {
 }
 
 $('.quick-start-template').on('click', function () {
-    const template = QUICK_START_TEMPLATES[$(this).data('group-template')];
+    const template = getLanguagePack().quickStartTemplates?.[$(this).data('group-template')];
     if (!template) return;
 
-    const name = template.name[currentLanguage] || template.name.he;
-    const items = template.items[currentLanguage] || template.items.he;
+    const name = template.name;
+    const items = template.items;
     const $buttons = $('.quick-start-template').prop('disabled', true);
-    setQuickStartStatus(uiText('יוצרים קבוצה ומוסיפים רשימה מוכנה...', 'Creating the group and its ready-made list...'));
+    setQuickStartStatus(uiText('message154'));
 
     apiCall('POST', '/groups', { name })
         .then(group => addQuickStartItems(group.id, items).then(() => group))
         .done(group => {
-            setQuickStartStatus(uiText('הקבוצה והרשימה מוכנות.', 'Your group and list are ready.'));
+            setQuickStartStatus(uiText('message155'));
             hideCreateGroupModal(false);
             showItems(group.id, group.name, true, true);
             showShareBanner(group.id);
@@ -2039,7 +2147,7 @@ function joinFromInviteValue(value, onSuccess) {
     }
 
     if (!/^[0-9a-f]{64}$/i.test(token)) {
-        alert(uiText('קישור לא תקין', 'Invalid link'));
+        alert(uiText('message156'));
         return false;
     }
 
@@ -2062,11 +2170,11 @@ function openJoinQrScanner() {
     $('#joinQrModal').removeClass('hidden');
     $('body').addClass('report-modal-open');
     if (!window.isSecureContext) {
-        $('#joinQrStatus').text(uiText('הסריקה דורשת חיבור מאובטח (HTTPS). אפשר להדביק קישור במקום זאת.', 'Scanning requires HTTPS. You can paste a link instead.'));
+        $('#joinQrStatus').text(uiText('message157'));
         return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.jsQR !== 'function') {
-        $('#joinQrStatus').text(uiText('סריקת QR אינה זמינה כרגע. אפשר להדביק קישור במקום זאת.', 'QR scanning is currently unavailable. You can paste a link instead.'));
+        $('#joinQrStatus').text(uiText('message158'));
         return;
     }
 
@@ -2078,7 +2186,7 @@ function openJoinQrScanner() {
             return video.play();
         })
         .then(() => {
-            $('#joinQrStatus').text(uiText('כוונו את קוד ה-QR למרכז המסך.', 'Point the QR code at the center of the screen.'));
+            $('#joinQrStatus').text(uiText('message159'));
             let nativeDetector = null;
             if ('BarcodeDetector' in window) {
                 try { nativeDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (error) { nativeDetector = null; }
@@ -2116,7 +2224,7 @@ function openJoinQrScanner() {
             };
             scan();
         })
-        .catch(() => $('#joinQrStatus').text(uiText('לא התקבלה הרשאה למצלמה. אפשר להדביק קישור במקום זאת.', 'Camera permission was not granted. You can paste a link instead.')));
+        .catch(() => $('#joinQrStatus').text(uiText('message160')));
 }
 
 $('#btnScanJoinQr').on('click', openJoinQrScanner);
@@ -2128,10 +2236,7 @@ $('#joinQrModal').on('click', event => {
 function showJoinPending(groupName) {
     stopPoll();
     $('#appHeader, #bottomNav, #btnNotifications').addClass('hidden');
-    $('#joinPendingText').text(uiText(
-        `בקשת ההצטרפות לקבוצה "${groupName || ''}" נשלחה. אפשר להיכנס לאחר שהמנהל יאשר אותה.`,
-        `Your request to join "${groupName || ''}" was sent. You can enter after the manager approves it.`
-    ));
+    $('#joinPendingText').text(uiText('message161', [groupName || ''], [groupName || '']));
     showScreen('screenJoinPending');
 }
 
@@ -2150,9 +2255,9 @@ function redeemInviteToken(token, onSuccess) {
 
 $('#btnPendingBack').on('click', loadGroups);
 
-$('#btnDeleteGroup').on('click', () => {
+$('#btnDeleteGroup').on('click', async () => {
     if (!currentGroupId || !currentGroupCanDelete) return;
-    if (!confirm(uiText('למחוק את הקבוצה? הפעולה לא ניתנת לביטול.', 'Delete the group? This action cannot be undone.'))) return;
+    if (!(await showStyledConfirm(uiText('message162')))) return;
 
     apiCall('DELETE', `/groups/${currentGroupId}`)
         .done(() => {
@@ -2168,9 +2273,9 @@ $('#btnDeleteGroup').on('click', () => {
         .fail(xhr => alert(apiErr(xhr)));
 });
 
-$('#btnLeaveGroup').on('click', () => {
+$('#btnLeaveGroup').on('click', async () => {
     if (!currentGroupId || currentGroupCanRename) return;
-    if (!confirm(uiText('לעזוב את הקבוצה?', 'Leave the group?'))) return;
+    if (!(await showStyledConfirm(uiText('message163')))) return;
 
     apiCall('POST', `/groups/${currentGroupId}/leave`)
         .done(() => {
@@ -2241,7 +2346,7 @@ $('#btnRenameGroup').on('click', () => {
     if (!currentGroupId || !currentGroupCanRename) return;
 
     const oldName = $('#hdrTitle').text();
-    const name = prompt(uiText('שם חדש לקבוצה:', 'New group name:'), oldName);
+    const name = prompt(uiText('message164'), oldName);
     if (name === null) return;
 
     const cleanName = name.trim();
@@ -2279,7 +2384,7 @@ $('#aboutModal').on('click', event => {
 $('#btnAdminDashboard').on('click', () => {
     if (currentUserRole !== 'admin') return;
     if (window.innerWidth < 900) {
-        alert(uiText('לוח הניהול זמין במסך מחשב רחב', 'The admin dashboard is available on a desktop-sized screen'));
+        alert(uiText('message165'));
         return;
     }
     const openAdmin = () => {
@@ -2320,7 +2425,7 @@ function loadItems() {
                 if (!cachedGroupItems.length) loadCachedGroup(requestedGroupId);
                 updateOfflineStatus();
                 if (!cachedGroupItems.length && !currentPendingActions(requestedGroupId).length) {
-                    $('#emptyState').removeClass('hidden').find('span').text(uiText('אין רשימה שמורה למצב לא מקוון', 'No offline list has been saved'));
+                    $('#emptyState').removeClass('hidden').find('span').text(uiText('message166'));
                 }
                 return;
             }
@@ -2360,13 +2465,13 @@ function updateItemListTabs() {
             .attr('aria-selected', selected ? 'true' : 'false')
             .attr('tabindex', selected ? '0' : '-1');
     });
-    $('#tabShopping .item-list-tab-title').text(uiText('לקנות', 'To buy'));
-    $('#tabNotNeeded .item-list-tab-title').text(uiText('לא צריך', 'Not needed'));
-    $('#itemList').attr('aria-label', isNotNeeded ? uiText('מצרכים שלא צריך לקנות', 'Items not needed') : uiText('פריטים לקנייה', 'Shopping items'));
-    const addLabel = isNotNeeded ? uiText('הוסף ללא צריך', 'Add to not needed') : uiText('הוסף פריט', 'Add item');
+    $('#tabShopping .item-list-tab-title').text(uiText('message167'));
+    $('#tabNotNeeded .item-list-tab-title').text(uiText('message168'));
+    $('#itemList').attr('aria-label', isNotNeeded ? uiText('message169') : uiText('message170'));
+    const addLabel = isNotNeeded ? uiText('message171') : uiText('message172');
     $('#addItemForm').attr('aria-label', addLabel);
     $('#addItemForm .add-btn').text(addLabel).attr('aria-label', addLabel);
-    $('#newItemName').attr('placeholder', isNotNeeded ? uiText('שם מצרך שלא צריך לקנות', 'Item not needed') : MAIN_LANGUAGE_TEXT[currentLanguage].itemPlaceholder);
+    $('#newItemName').attr('placeholder', isNotNeeded ? uiText('message173') : mainText('itemPlaceholder'));
 }
 
 function selectItemListTab(tab, focusTab = false) {
@@ -2392,7 +2497,7 @@ function renderVisibleItems() {
     const visibleItems = visibleItemsWithPending().filter(item => !!Number(item.is_not_needed) === isNotNeeded);
     const $list = $('#itemList').empty();
     $('#emptyState').toggleClass('hidden', !!visibleItems.length);
-    $('#emptyState span').text(MAIN_LANGUAGE_TEXT[currentLanguage].emptyList);
+    $('#emptyState span').text(mainText('emptyList'));
     $('#emptyState use').attr('href', isNotNeeded ? '/img/tabler-icons.svg#tabler-package' : '/img/tabler-icons.svg#tabler-shopping-cart');
     visibleItems.forEach(item => $list.append(buildRow(item)));
     refreshRelativeTimes();
@@ -2403,9 +2508,15 @@ function renderItems(items) {
     renderVisibleItems();
 }
 
-function moveItemBetweenLists(itemId, toNotNeeded) {
+async function moveItemBetweenLists(itemId, toNotNeeded, { skipConfirm = false } = {}) {
     if (Number(itemId) < 1) return;
+    if (toNotNeeded && !skipConfirm) {
+        const item = visibleItemsWithPending().find(candidate => Number(candidate.id) === Number(itemId));
+        const itemName = String(item?.name || uiText('message114'));
+        if (!(await showStyledConfirm(mainText('moveToNotNeededConfirm', { item: itemName })))) return false;
+    }
     queueOfflineAction({ type: 'move', itemId: Number(itemId), payload: { is_not_needed: !!toNotNeeded } });
+    return true;
 }
 
 function buildRow(item) {
@@ -2430,12 +2541,12 @@ function buildRow(item) {
     const showCommentCount = commentCount > 1 && !hasSeenItemComments(item);
     const imagePath = String(item.image_path || '').trim();
     const rawItemName = String(item.name || '').trim();
-    const actionName = rawItemName || uiText('פריט עם תמונה', 'Image item');
+    const actionName = rawItemName || uiText('message174');
     const isImageOnly = !rawItemName && !!imagePath;
 
     const $check = $('<button type="button" class="item-check">')
         .attr('role', isNotNeeded ? 'button' : 'checkbox')
-        .attr('aria-label', isNotNeeded ? uiText('העבר לקניות', 'Move to shopping') : (isDone ? uiText('הסר סימון', 'Uncheck item') : uiText('סמן כנלקח', 'Mark as taken')));
+        .attr('aria-label', isNotNeeded ? uiText('message120') : (isDone ? uiText('message175') : uiText('message176')));
     if (!isNotNeeded) $check.attr('aria-pressed', isDone);
     if (isNotNeeded) {
         $check.addClass('item-return-check').append(tablerIcon('refresh'))
@@ -2453,7 +2564,7 @@ function buildRow(item) {
     const $sub = $('<div class="item-sub">');
     if (rawItemName) {
         if (isDone) {
-            $sub.append(document.createTextNode(uiText('נלקח ', 'Taken ')), $time);
+            $sub.append(document.createTextNode(uiText('message177')), $time);
         } else {
             $sub.append(document.createTextNode(`${person || ''} - `), $time);
         }
@@ -2462,8 +2573,8 @@ function buildRow(item) {
 
     const $actionsButton = $('<button type="button" class="item-actions-trigger">')
         .attr('aria-label', showCommentCount
-            ? uiText(`פעולות לפריט, ${commentCount} הערות`, `Item actions, ${commentCount} comments`)
-            : commentCount > 0 ? uiText('פעולות לפריט עם הערות', 'Item actions with comments') : uiText('פעולות לפריט', 'Item actions'))
+            ? uiText('message178', [commentCount], [commentCount])
+            : commentCount > 0 ? uiText('message179') : uiText('message116'))
         .append(tablerIcon('dots'))
         .on('click', function () {
             openItemActionsModal({
@@ -2487,8 +2598,8 @@ function buildRow(item) {
 
     const $titleWrap = $('<div class="item-title-wrap">');
     if (imagePath) {
-        const imageAlt = rawItemName ? uiText(`תמונה של ${rawItemName}`, `Image of ${rawItemName}`) : uiText('תמונת פריט', 'Item image');
-        const imageAria = rawItemName ? uiText(`פתח תמונה מוגדלת של ${rawItemName}`, `Open enlarged image of ${rawItemName}`) : uiText('פתח תמונה מוגדלת', 'Open enlarged image');
+        const imageAlt = rawItemName ? uiText('message180', [rawItemName], [rawItemName]) : uiText('message181');
+        const imageAria = rawItemName ? uiText('message182', [rawItemName], [rawItemName]) : uiText('message183');
         const $thumbImage = $('<img class="item-thumb">')
             .attr({
                 src: imagePath,
@@ -2510,14 +2621,14 @@ function buildRow(item) {
     const itemQuantity = Math.max(0, Number(item.quantity) || 0);
     const canDecreaseQuantity = isCreator ? itemQuantity > 1 : myContributionQty > 0;
     const $minus = $('<button type="button" class="qty-btn minus">')
-        .attr('aria-label', uiText('הורד כמות', 'Decrease quantity'))
+        .attr('aria-label', uiText('message184'))
         .append(tablerIcon('minus'))
         .toggleClass('hidden', isDone || !canDecreaseQuantity)
         .prop('disabled', isDone || !canDecreaseQuantity)
         .on('click', () => adjustContribution(item.id, -1));
 
     const $plus = $('<button type="button" class="qty-btn plus">')
-        .attr('aria-label', uiText('הוסף כמות', 'Increase quantity'))
+        .attr('aria-label', uiText('message185'))
         .append(tablerIcon('plus'))
         .prop('disabled', isDone || totalRemaining <= 0)
         .toggleClass('hidden', isDone)
@@ -2534,7 +2645,7 @@ function buildRow(item) {
     if (rawItemName) {
         $nameAndActions.append(
             $('<div class="item-name">').text(rawItemName).toggleClass('done', isDone),
-            isStaple ? $('<span class="staple-badge">').text(uiText('מוצר ברזל', 'Staple')) : null
+            isStaple ? $('<span class="staple-badge">').text(uiText('message186')) : null
         );
     }
     if (rawItemName) $titleWrap.append($nameAndActions);
@@ -2545,16 +2656,16 @@ function buildRow(item) {
     if (rawItemName) $body.append($sub);
     if (commentCount > 0 && latestComment && !isNotNeeded) {
         const $chip = $('<button type="button" class="item-note-chip">')
-            .attr('aria-label', uiText(`הערה לפריט ${actionName}. פתח הערות`, `Comment for ${actionName}. View comments`))
+            .attr('aria-label', uiText('message187', [actionName], [actionName]))
             .append(tablerIcon('message-circle'),
-                $('<span>').text(uiText(`הערה: ${latestComment.body}`, `Note: ${latestComment.body}`)));
+                $('<span>').text(uiText('message188', [latestComment.body], [latestComment.body])));
         $chip.on('click', function () { openCommentsModal(item.id, actionName, this); });
         $body.append($chip);
     }
     if (item._pending) $body.append($('<span class="item-pending-label">').text(item._pending));
     const $moveButton = $('<button type="button" class="item-move-btn">')
-        .append(tablerIcon('refresh'), $('<span>').text(isNotNeeded ? uiText('העבר לקניות', 'Move to shopping') : uiText('לא צריך', 'Not needed')))
-        .attr('aria-label', isNotNeeded ? uiText('העבר את הפריט לקניות', 'Move item to shopping') : uiText('העבר את הפריט ללא צריך', 'Move item to not needed'))
+        .append(tablerIcon('refresh'), $('<span>').text(isNotNeeded ? uiText('message120') : uiText('message168')))
+        .attr('aria-label', isNotNeeded ? uiText('message189') : uiText('message190'))
         .on('click', () => moveItemBetweenLists(item.id, !isNotNeeded));
 
     // Keep quantity controls as a direct row child. In the RTL row this places
@@ -2585,21 +2696,22 @@ function handleExistingItemConflict(xhr, name, quantity, isNotNeeded) {
     if (!existingItem) return false;
 
     if (!!Number(existingItem.is_not_needed) !== isNotNeeded) {
-        const destination = isNotNeeded ? uiText('לא צריך', 'Not needed') : uiText('לקנות', 'To buy');
-        const question = uiText(`"${name}" נמצא ברשימה השנייה. להעביר אותו אל "${destination}"?`, `"${name}" is in the other list. Move it to "${destination}"?`);
-        if (confirm(question)) {
-            moveItemBetweenLists(existingItem.id, isNotNeeded);
+        const destination = isNotNeeded ? uiText('message168') : uiText('message167');
+        const question = uiText('message191', [name, destination], [name, destination]);
+        showStyledConfirm(question).then(confirmed => {
+            if (!confirmed) return;
+            moveItemBetweenLists(existingItem.id, isNotNeeded, { skipConfirm: true });
             resetNewItemComposer();
-        }
+        });
         return true;
     }
 
     if (response.can_add_to_existing) {
         showExistingItemSheet(existingItem, quantity);
     } else if (Number(existingItem.total_remaining) <= 0) {
-        alert(uiText(`"${name}" כבר קיים, אבל הגעת למגבלת הכמות של 10.`, `"${name}" already exists, but the quantity limit of 10 has been reached.`));
+        alert(uiText('message192', [name], [name]));
     } else {
-        alert(uiText(`"${name}" כבר קיים כרגע אבל מסומן כהושלם.`, `"${name}" already exists and is marked as completed.`));
+        alert(uiText('message193', [name], [name]));
     }
     return true;
 }
@@ -2613,14 +2725,13 @@ $('#addItemForm').on('submit', event => {
     const imageFile = pendingNewItemImage || ($('#newItemImage')[0] && $('#newItemImage')[0].files ? $('#newItemImage')[0].files[0] : null);
 
     if (!name && !imageFile) {
-        alert(uiText('יש להזין שם פריט או לבחור תמונה', 'Enter an item name or select an image'));
+        alert(uiText('message194'));
         return;
     }
 
     if (imageFile) {
         if (!navigator.onLine) {
-            alert(uiText('הוספת מוצר עם תמונה דורשת חיבור לאינטרנט. התמונה לא נשמרה.',
-                'Adding an image requires an internet connection. The image has not been saved.'));
+            alert(uiText('message195'));
             return;
         }
         const formData = new FormData();
@@ -2643,7 +2754,7 @@ $('#addItemForm').on('submit', event => {
     }
 
     if (!currentUserId) {
-        alert(uiText('כדי לשמור פעולות ללא אינטרנט, יש להתחבר תחילה.', 'Sign in before saving offline changes.'));
+        alert(uiText('message196'));
         return;
     }
     const duplicate = visibleItemsWithPending().find(item => String(item.name || '').trim() === name);
@@ -2657,8 +2768,7 @@ $('#addItemForm').on('submit', event => {
                 }
             }, name, quantity, isNotNeeded);
         } else {
-            alert(uiText(`"${name}" כבר נמצא ברשימה. כדי לשנות את הכמות, התחברו לאינטרנט.`,
-                `"${name}" already exists. Connect to the internet to change its quantity.`));
+            alert(uiText('message197', [name], [name]));
         }
         return;
     }
@@ -2672,15 +2782,15 @@ function requestCompleteItem(item, trigger) {
     if (Number(item.id) < 1) return;
     if (Number(item.comment_count) > 0 && item.latest_comment_body && !hasSeenItemComments(item)) {
         noteReminderContext = { itemId: Number(item.id), itemName: item.name || '', trigger, item };
-        $('#itemNoteReminderTitle').text(uiText('שמתם לב להערות?', 'Did you notice the comments?'));
-        $('#itemNoteReminderItem').text(item.name || uiText('פריט עם תמונה', 'Image item'));
+        $('#itemNoteReminderTitle').text(uiText('message198'));
+        $('#itemNoteReminderItem').text(item.name || uiText('message174'));
         const author = item.latest_comment_user ? `${item.latest_comment_user}: ` : '';
         $('#itemNoteReminderText').text(`${author}${item.latest_comment_body}`);
         const more = Math.max(0, Number(item.comment_count) - 1);
-        $('#itemNoteReminderMore').text(uiText(`יש עוד ${more} הערות לפריט.`, `There are ${more} more comments on this item.`))
+        $('#itemNoteReminderMore').text(uiText('message199', [more], [more]))
             .toggleClass('hidden', more < 1);
-        $('#btnItemNoteConfirm').text(uiText('שמתי לב', 'I read it'));
-        $('#btnItemNoteCancel').text(uiText('לא שמתי לב', 'Not yet'));
+        $('#btnItemNoteConfirm').text(uiText('message200'));
+        $('#btnItemNoteCancel').text(uiText('message201'));
         $('#itemNoteReminderModal').removeClass('hidden');
         $('#btnItemNoteCancel').trigger('focus');
     } else {
@@ -2705,8 +2815,7 @@ $('#btnItemNoteCancel').on('click', () => {
     const context = closeNoteReminder();
     if (!context) return;
     if (navigator.onLine) openCommentsModal(context.itemId, context.itemName, context.trigger);
-    else alert(uiText('כדי לראות את כל ההערות, יש להתחבר לאינטרנט. הפריט לא סומן.',
-        'Connect to the internet to view all comments. The item was not marked.'));
+    else alert(uiText('message202'));
 });
 $('#itemNoteReminderModal').on('click', event => {
     if (event.target && event.target.id === 'itemNoteReminderModal') closeNoteReminder();
@@ -2717,8 +2826,8 @@ function completeItem(id) {
 function uncompleteItem(id) {
     queueOfflineAction({ type: 'uncomplete', itemId: Number(id) });
 }
-function deleteItem(id, name) {
-    if (!confirm(`למחוק את "${name}"?`)) return;
+async function deleteItem(id, name) {
+    if (!(await showStyledConfirm(uiText('message203', [name], [name])))) return;
     apiCall('DELETE', `/items/${id}`).done(loadItems).fail(xhr => alert(apiErr(xhr)));
 }
 
@@ -2734,7 +2843,7 @@ function addComment(itemId, itemName, onAdded, trigger) {
     commentComposerOnAdded = typeof onAdded === 'function' ? onAdded : null;
 
     const target = commentComposerContext.itemName
-        ? uiText(`לפריט: ${commentComposerContext.itemName}`, `Item: ${commentComposerContext.itemName}`)
+        ? uiText('message204', [commentComposerContext.itemName], [commentComposerContext.itemName])
         : '';
     $('#commentComposerTarget').text(target).toggleClass('hidden', !target);
     $('#commentComposerBody').val('').removeAttr('aria-invalid');
@@ -2767,18 +2876,18 @@ function submitComment() {
     const body = String($('#commentComposerBody').val() || '').trim();
     if (!body) {
         $('#commentComposerBody').attr('aria-invalid', 'true').trigger('focus');
-        $('#commentComposerError').text(uiText('יש להזין הערה', 'Enter a comment')).removeClass('hidden');
+        $('#commentComposerError').text(uiText('message205')).removeClass('hidden');
         return;
     }
     if (Array.from(body).length > 500) {
         $('#commentComposerBody').attr('aria-invalid', 'true').trigger('focus');
-        $('#commentComposerError').text(uiText('ההערה יכולה להכיל עד 500 תווים', 'The comment can contain up to 500 characters')).removeClass('hidden');
+        $('#commentComposerError').text(uiText('message206')).removeClass('hidden');
         return;
     }
 
     const context = {...commentComposerContext};
     const onAdded = commentComposerOnAdded;
-    const $button = $('#btnSubmitComment').prop('disabled', true).text(uiText('מוסיף...', 'Adding...'));
+    const $button = $('#btnSubmitComment').prop('disabled', true).text(uiText('message207'));
     apiCall('POST', `/items/${context.itemId}/comments`, { body })
         .done(() => {
             hideCommentComposer(false);
@@ -2789,7 +2898,7 @@ function submitComment() {
             $('#commentComposerBody').attr('aria-invalid', 'true');
             $('#commentComposerError').text(apiErr(xhr)).removeClass('hidden');
         })
-        .always(() => $button.prop('disabled', false).text(MAIN_LANGUAGE_TEXT[currentLanguage].saveComment));
+        .always(() => $button.prop('disabled', false).text(mainText('saveComment')));
 }
 
 $('#commentComposerClose, #btnCancelComment').on('click', () => hideCommentComposer());
@@ -2870,21 +2979,21 @@ function showExistingItemSheet(item, requestedQty) {
         remaining
     };
 
-    $('#existingItemTitle').text(uiText('הפריט כבר קיים', 'The item already exists'));
+    $('#existingItemTitle').text(uiText('message208'));
     const $text = $('#existingItemText').empty();
     $text.append(
-        $('<span>').text(uiText(`"${item.name}" כבר נמצא ברשימה.`, `"${item.name}" is already in the list.`)),
+        $('<span>').text(uiText('message209', [item.name], [item.name])),
         $('<br>'),
         $('<span>').html(
             remaining > 0
-                ? uiText(`אפשר להוסיף עוד <strong>${remaining}</strong> בלבד.`, `You can add only <strong>${remaining}</strong> more.`)
-                : uiText('הגעת למגבלת הכמות של 10.', 'The quantity limit of 10 has been reached.')
+                ? uiText('message210', [remaining], [remaining])
+                : uiText('message211')
         )
     );
     $('#btnExistingItemAdd')
         .toggleClass('hidden', remaining <= 0)
         .prop('disabled', remaining <= 0)
-        .text(remaining > 0 ? uiText(`הוסף ${pendingExistingItem.quantity}`, `Add ${pendingExistingItem.quantity}`) : uiText('אין אפשרות להוסיף', 'Cannot add more'));
+        .text(remaining > 0 ? uiText('message212', [pendingExistingItem.quantity], [pendingExistingItem.quantity]) : uiText('message213'));
     $('#existingItemSheet').removeClass('hidden');
     $('#btnExistingItemAdd').trigger('focus');
 }
@@ -2949,14 +3058,14 @@ function renderNotifs(notifications) {
     const visible = unread.slice(0, 3);
     $panel.append(
         $('<div class="notif-panel-head">').append(
-            $('<span class="notif-panel-title">').text(uiText('התראות הקבוצה', 'Group notifications')),
-            $('<button type="button" class="btn-clear-notifications" id="btnClearNotifications">').text(uiText('מחק התראות בקבוצה', 'Clear group notifications'))
+            $('<span class="notif-panel-title">').text(uiText('message214')),
+            $('<button type="button" class="btn-clear-notifications" id="btnClearNotifications">').text(uiText('message215'))
         )
     );
 
     visible.forEach(notification => {
         const $close = $('<button class="notif-x">')
-            .attr('aria-label', uiText('סמן כנקראה', 'Mark as read'))
+            .attr('aria-label', uiText('message216'))
             .append(tablerIcon('x'))
             .on('click', () => apiCall('PATCH', `/notifications/${notification.id}/read?group_id=${encodeURIComponent(currentGroupId)}`).done(loadNotifications));
 
@@ -2977,21 +3086,21 @@ function renderNotifs(notifications) {
 
 function notificationText(notification) {
     const amount = Math.max(1, Number(notification.amount) || 1);
-    const itemName = String(notification.item_name || '').trim() || uiText('פריט ללא שם', 'Unnamed item');
+    const itemName = String(notification.item_name || '').trim() || uiText('message217');
     const action = notification.event_type || 'completed';
 
     switch (action) {
         case 'contribution_added':
             return amount === 1
-                ? uiText(`הוסיף/ה כמות ל${itemName}`, `added quantity to ${itemName}`)
-                : uiText(`הוסיף/ה ${amount} ל${itemName}`, `added ${amount} to ${itemName}`);
+                ? uiText('message218', [itemName], [itemName])
+                : uiText('message219', [amount, itemName], [amount, itemName]);
         case 'contribution_removed':
             return amount === 1
-                ? uiText(`הסיר/ה כמות מ${itemName}`, `removed quantity from ${itemName}`)
-                : uiText(`הסיר/ה ${amount} מ${itemName}`, `removed ${amount} from ${itemName}`);
+                ? uiText('message220', [itemName], [itemName])
+                : uiText('message221', [amount, itemName], [amount, itemName]);
         case 'completed':
         default:
-            return uiText(`לקח/ה את ${itemName}`, `took ${itemName}`);
+            return uiText('message222', [itemName], [itemName]);
     }
 }
 
@@ -3021,7 +3130,7 @@ $('#btnNotifications').on('click', () => {
 function updateMemberCount(count) {
     const safeCount = Number.isFinite(Number(count)) ? Math.max(0, Number(count)) : 0;
     $('#memberCount').text(safeCount);
-    $('.nav-btn[data-tab="members"]').attr('aria-label', uiText(`חברים בקבוצה: ${safeCount}`, `Group members: ${safeCount}`));
+    $('.nav-btn[data-tab="members"]').attr('aria-label', uiText('message223', [safeCount], [safeCount]));
 }
 
 function loadMembers() {
@@ -3067,12 +3176,12 @@ function renderMembers(members) {
 
     members.forEach(member => {
         const labels = [];
-        if (member.is_creator) labels.push(uiText('יוצר/ת הקבוצה', 'Group creator'));
-        if (Number(member.id) === Number(currentUserId)) labels.push(uiText('את/ה', 'You'));
+        if (member.is_creator) labels.push(uiText('message224'));
+        if (Number(member.id) === Number(currentUserId)) labels.push(uiText('message225'));
 
         const $details = $('<div class="member-details">').append(
             $('<div class="member-name">').text(member.username),
-            $('<div class="member-role">').text(labels.join(' - ') || uiText('חבר/ת קבוצה', 'Group member'))
+            $('<div class="member-role">').text(labels.join(' - ') || uiText('message226'))
         );
 
         const $row = $('<li class="member-row">').append($details);
@@ -3081,7 +3190,7 @@ function renderMembers(members) {
         if (Number(member.id) !== Number(currentUserId)) {
             $actions.append(
                 $('<button type="button" class="btn-report-member">')
-                    .attr('aria-label', uiText(`דווח על ${member.username}`, `Report ${member.username}`))
+                    .attr('aria-label', uiText('message227', [member.username], [member.username]))
                     .append(tablerIcon('flag'))
                     .on('click', function () {
                         openReportModal('user', member.id, member.username, this);
@@ -3092,8 +3201,8 @@ function renderMembers(members) {
         if (currentGroupCanRename && !member.is_creator) {
             $actions.append(
                 $('<button class="btn-remove-member">')
-                    .attr('aria-label', uiText(`הסר את ${member.username} מהקבוצה`, `Remove ${member.username} from the group`))
-                    .text(uiText('הסר', 'Remove'))
+                    .attr('aria-label', uiText('message228', [member.username], [member.username]))
+                    .text(uiText('message229'))
                     .on('click', () => removeMember(member.id, member.username))
             );
         }
@@ -3114,21 +3223,21 @@ function renderMemberJoinRequests(requests) {
         $list.append(
             $('<li class="group-admin-row">').append(
                 $('<div class="group-admin-row-copy">').append(
-                    $('<strong>').text(request.username || uiText('משתמש/ת', 'User')),
-                    $('<span>').text(uiText('ממתין/ה לאישור', 'Waiting for approval'))
+                    $('<strong>').text(request.username || uiText('message107')),
+                    $('<span>').text(uiText('message230'))
                 ),
                 $('<div class="group-admin-request-actions">').append(
-                    $('<button type="button" class="group-admin-approve">').text(uiText('אשר', 'Approve')).on('click', () => resolveJoinRequest(request.id, 'approve')),
-                    $('<button type="button" class="group-admin-reject">').text(uiText('דחה', 'Reject')).on('click', () => resolveJoinRequest(request.id, 'reject'))
+                    $('<button type="button" class="group-admin-approve">').text(uiText('message231')).on('click', () => resolveJoinRequest(request.id, 'approve')),
+                    $('<button type="button" class="group-admin-reject">').text(uiText('message232')).on('click', () => resolveJoinRequest(request.id, 'reject'))
                 )
             )
         );
     });
 }
 
-function removeMember(userId, username) {
+async function removeMember(userId, username) {
     if (!currentGroupId || !currentGroupCanRename) return;
-    if (!confirm(uiText(`להסיר את "${username}" מהקבוצה?`, `Remove "${username}" from the group?`))) return;
+    if (!(await showStyledConfirm(uiText('message233', [username], [username])))) return;
 
     apiCall('DELETE', `/groups/${currentGroupId}/members?user_id=${encodeURIComponent(userId)}`)
         .done(loadMembers)
@@ -3169,7 +3278,7 @@ function loadGroupManagement() {
     $('#groupAdminMemberList, #groupAdminContentList').empty();
     $('#groupAdminMembersEmpty, #groupAdminContentEmpty').addClass('hidden');
     $('#groupEmailNotifications').prop('disabled', true);
-    setGroupAdminStatus(uiText('טוען הגדרות...', 'Loading settings...'));
+    setGroupAdminStatus(uiText('message234'));
 
     apiCall('GET', `/groups/${currentGroupId}/management`)
         .done(response => {
@@ -3207,10 +3316,10 @@ function renderGroupAdminMembers(members) {
     members.forEach(member => {
         const isCreator = !!member.is_creator;
         const isManager = !!member.is_manager;
-        const role = isCreator ? uiText('יוצר/ת הקבוצה', 'Group creator') : (isManager ? uiText('מנהל/ת קבוצה', 'Group manager') : uiText('משתתף/ת', 'Member'));
+        const role = isCreator ? uiText('message224') : (isManager ? uiText('message235') : uiText('message236'));
         const $row = $('<li class="group-admin-row">').append(
             $('<div class="group-admin-row-copy">').append(
-                $('<strong>').text(member.username || uiText('משתמש/ת', 'User')),
+                $('<strong>').text(member.username || uiText('message107')),
                 $('<span>').text(role)
             )
         );
@@ -3218,10 +3327,10 @@ function renderGroupAdminMembers(members) {
             $row.append(
                 $('<div class="group-admin-request-actions">').append(
                     $('<button type="button" class="group-admin-approve">')
-                        .text(isManager ? uiText('הסר ניהול', 'Remove manager') : uiText('הפוך למנהל', 'Make manager'))
+                        .text(isManager ? uiText('message237') : uiText('message238'))
                         .on('click', () => setGroupManager(member.id, !isManager)),
                     $('<button type="button" class="group-admin-remove">')
-                        .text(uiText('הסר מהקבוצה', 'Remove from group'))
+                        .text(uiText('message239'))
                         .on('click', () => removeManagedMember(member.id, member.username))
                 )
             );
@@ -3236,9 +3345,9 @@ function setGroupManager(userId, isManager) {
         .fail(xhr => setGroupAdminStatus(apiErr(xhr), true));
 }
 
-function removeManagedMember(userId, username) {
+async function removeManagedMember(userId, username) {
     if (!currentGroupId || !currentGroupCanRename) return;
-    if (!confirm(uiText(`להסיר את "${username}" מהקבוצה?`, `Remove "${username}" from the group?`))) return;
+    if (!(await showStyledConfirm(uiText('message233', [username], [username])))) return;
     apiCall('DELETE', `/groups/${currentGroupId}/members?user_id=${encodeURIComponent(userId)}`)
         .done(() => {
             loadGroupManagement();
@@ -3253,13 +3362,11 @@ function renderGroupAdminContent(items) {
     $('#groupAdminContentEmpty').toggleClass('hidden', items.length > 0);
 
     items.forEach(item => {
-        const name = String(item.name || '').trim() || uiText('פריט עם תמונה', 'Image item');
+        const name = String(item.name || '').trim() || uiText('message174');
         const commentCount = Math.max(0, Number(item.comment_count) || 0);
-        const status = Number(item.is_completed) ? uiText('נלקח', 'Taken') : uiText('פעיל', 'Active');
-        const details = uiText(
-            `${item.creator || ''} - ${status}${commentCount ? ` - ${commentCount} הערות` : ''}`,
-            `${item.creator || ''} - ${status}${commentCount ? ` - ${commentCount} comments` : ''}`
-        );
+        const status = Number(item.is_completed) ? uiText('message240') : uiText('message241');
+        const commentDetails = commentCount ? ` - ${mainText('commentsCount', { count: commentCount })}` : '';
+        const details = uiText('message242', [item.creator || '', status, commentDetails], [item.creator || '', status, commentDetails]);
         $list.append(
             $('<li class="group-admin-row group-admin-content-row">').append(
                 $('<div class="group-admin-row-copy">').append(
@@ -3267,16 +3374,16 @@ function renderGroupAdminContent(items) {
                     $('<span>').text(details)
                 ),
                 $('<button type="button" class="group-admin-delete">')
-                    .text(uiText('מחק תוכן', 'Delete content'))
+                    .text(uiText('message243'))
                     .on('click', () => deleteManagedItem(item.id, name))
             )
         );
     });
 }
 
-function deleteManagedItem(itemId, name) {
+async function deleteManagedItem(itemId, name) {
     if (!currentGroupId || !currentGroupCanRename) return;
-    if (!confirm(uiText(`למחוק את "${name}" ואת ההערות שלו?`, `Delete "${name}" and its comments?`))) return;
+    if (!(await showStyledConfirm(uiText('message244', [name], [name])))) return;
     apiCall('DELETE', `/items/${itemId}`)
         .done(() => {
             loadGroupManagement();
@@ -3291,11 +3398,11 @@ $('#groupEmailNotifications').on('change', function () {
     if (!currentGroupId || !currentGroupCanRename) return;
     const enabled = this.checked;
     const $checkbox = $(this).prop('disabled', true);
-    setGroupAdminStatus(uiText('שומר...', 'Saving...'));
+    setGroupAdminStatus(uiText('message075'));
     apiCall('PATCH', `/groups/${currentGroupId}/management`, { notify_creator_on_item_taken: enabled })
         .done(response => {
             $checkbox.prop('checked', !!response.notify_creator_on_item_taken);
-            setGroupAdminStatus(uiText('ההגדרה נשמרה', 'Setting saved'));
+            setGroupAdminStatus(uiText('message245'));
         })
         .fail(xhr => {
             $checkbox.prop('checked', !enabled);
@@ -3308,7 +3415,7 @@ $('#groupMemberLimit').on('change', function () {
     const limit = Math.max(0, Math.min(1000, Number.parseInt($(this).val(), 10) || 0));
     $(this).val(limit).prop('disabled', true);
     apiCall('PATCH', `/groups/${currentGroupId}/management`, { member_limit: limit })
-        .done(() => setGroupAdminStatus(uiText('מגבלת המשתתפים נשמרה', 'Member limit saved')))
+        .done(() => setGroupAdminStatus(uiText('message246')))
         .fail(xhr => setGroupAdminStatus(apiErr(xhr), true))
         .always(() => $(this).prop('disabled', false));
 });
@@ -3381,13 +3488,13 @@ function copyTextToClipboard(text) {
 
 function renderShareLink(url) {
     $('#shareText').text(url).data('link', url).removeClass('share-error');
-    $('#btnCopyLink').removeClass('hidden').text(uiText('העתק', 'Copy'));
+    $('#btnCopyLink').removeClass('hidden').text(uiText('message247'));
     $('#shareBanner').removeClass('hidden');
 }
 
 function markShareCopied() {
-    $('#btnCopyLink').removeClass('hidden').text(uiText('הועתק', 'Copied'));
-    setTimeout(() => $('#btnCopyLink').text(uiText('העתק', 'Copy')), 2000);
+    $('#btnCopyLink').removeClass('hidden').text(uiText('message248'));
+    setTimeout(() => $('#btnCopyLink').text(uiText('message247')), 2000);
 }
 
 function copyVisibleShareLink() {
@@ -3400,15 +3507,15 @@ function showShareBanner(groupId, autoCopy = false) {
     const key = Number(groupId);
     const cachedLink = shareLinkCache.get(key);
 
-    $('#shareText').text(cachedLink || uiText('יוצר קישור...', 'Creating link...')).removeClass('share-error').removeData('link');
-    $('#btnCopyLink').toggleClass('hidden', !cachedLink).text(uiText('העתק', 'Copy'));
+    $('#shareText').text(cachedLink || uiText('message249')).removeClass('share-error').removeData('link');
+    $('#btnCopyLink').toggleClass('hidden', !cachedLink).text(uiText('message247'));
     $('#shareBanner').removeClass('hidden');
 
     if (cachedLink) {
         renderShareLink(cachedLink);
         if (autoCopy) {
             copyVisibleShareLink().catch(() => {
-                alert(uiText('לא ניתן להעתיק אוטומטית. אפשר ללחוץ על כפתור "העתק".', 'Automatic copying was blocked. Use the Copy button.'));
+                alert(uiText('message250'));
             });
         }
         return;
@@ -3419,13 +3526,13 @@ function showShareBanner(groupId, autoCopy = false) {
             renderShareLink(url);
             if (autoCopy) {
                 return copyVisibleShareLink().catch(() => {
-                    alert(uiText('הקישור נוצר, אך הדפדפן חסם העתקה אוטומטית. לחצי על "העתק".', 'The link was created, but the browser blocked automatic copying. Select Copy.'));
+                    alert(uiText('message251'));
                 });
             }
         })
         .catch(xhr => {
             $('#shareText')
-                .text(uiText(`לא ניתן ליצור קישור: ${apiErr(xhr)}`, `Could not create link: ${apiErr(xhr)}`))
+                .text(uiText('message252', [apiErr(xhr)], [apiErr(xhr)]))
                 .addClass('share-error');
             $('#btnCopyLink').addClass('hidden');
         });
@@ -3433,7 +3540,7 @@ function showShareBanner(groupId, autoCopy = false) {
 
 $('#btnCopyLink').on('click', () => {
     copyVisibleShareLink().catch(() => {
-        alert(uiText('לא ניתן להעתיק אוטומטית. אפשר לסמן ולהעתיק את הקישור.', 'Automatic copying was blocked. Select and copy the link manually.'));
+        alert(uiText('message253'));
     });
 });
 
@@ -3454,12 +3561,12 @@ function hideShareChoice() {
 function showShareChoicePanel(mode) {
     $('#shareChoiceOptions').addClass('hidden');
     $('#shareLinkPanel, #shareQrPanel, #shareChoiceStatus').addClass('hidden');
-    const groupName = currentGroupName || uiText('הקבוצה שלי', 'my group');
+    const groupName = currentGroupName || uiText('message254');
     $('#shareChoiceStatus').text('');
     requestShareLink(currentGroupId)
         .then(url => {
             if (mode === 'link') {
-                const message = uiText(`תצטרפו לרשימת הסופר שלי בקבוצה "${groupName}"!\n${url}`, `Join my shopping list in the "${groupName}" group!\n${url}`);
+                const message = uiText('message255', [groupName, url], [groupName, url]);
                 $('#shareInviteMessage').text(message).data('message', message);
                 $('#shareLinkPanel').removeClass('hidden');
                 $('#btnCopyInviteMessage').trigger('focus');
@@ -3476,7 +3583,7 @@ function showShareChoicePanel(mode) {
 function openShareChoice(groupId, trigger) {
     const key = Number(groupId);
     if (!key) {
-        showStyledAlert(uiText('לא נמצאה קבוצה לשיתוף', 'No group was found to share'), uiText('שיתוף', 'Share'));
+        showStyledAlert(uiText('message256'), uiText('message257'));
         return;
     }
     shareChoiceReturnFocus = trigger || document.activeElement;
@@ -3499,22 +3606,22 @@ $('#btnCopyInviteMessage').on('click', () => {
     const message = String($('#shareInviteMessage').data('message') || '');
     if (!message) return;
     copyTextToClipboard(message)
-        .then(() => $('#btnCopyInviteMessage').text(uiText('הועתק', 'Copied')))
-        .catch(() => alert(uiText('לא ניתן להעתיק אוטומטית. אפשר לסמן ולהעתיק את הטקסט.', 'Automatic copying was blocked. Select and copy the text manually.')));
+        .then(() => $('#btnCopyInviteMessage').text(uiText('message248')))
+        .catch(() => alert(uiText('message258')));
 });
 
 function kitchenAreaName(area) {
-    return uiText(area.he, area.en);
+    return getLanguagePack().kitchenAreas?.[area?.code] || area?.code || '';
 }
 
 function kitchenPhotoState(photo) {
     if (!photo || !photo.image_path) {
-        return { key: 'missing', text: uiText('טרם צולם', 'Not photographed yet') };
+        return { key: 'missing', text: uiText('message259') };
     }
     const ageSeconds = Math.max(0, Math.floor(Date.now() / 1000) - Number(photo.updated_ts || 0));
-    if (ageSeconds <= 86400) return { key: 'fresh', text: uiText('עדכני', 'Up to date') };
-    if (ageSeconds <= 259200) return { key: 'check', text: uiText('כדאי לבדוק', 'Check soon') };
-    return { key: 'stale', text: uiText('דורש עדכון', 'Needs an update') };
+    if (ageSeconds <= 86400) return { key: 'fresh', text: uiText('message260') };
+    if (ageSeconds <= 259200) return { key: 'check', text: uiText('message261') };
+    return { key: 'stale', text: uiText('message262') };
 }
 
 function showKitchenImage(photo, area, trigger) {
@@ -3542,40 +3649,40 @@ function renderKitchenAreas(rows) {
         if (photo && photo.image_path) {
             const $image = $('<img class="kitchen-area-image">').attr({
                 src: photo.image_path,
-                alt: uiText(`תמונת מצב של ${areaName}`, `Status photo of ${areaName}`)
+                alt: uiText('message263', [areaName], [areaName])
             });
             $('<button type="button" class="kitchen-image-button">')
-                .attr('aria-label', uiText(`פתח תמונה במסך מלא: ${areaName}`, `Open ${areaName} image full screen`))
+                .attr('aria-label', uiText('message264', [areaName], [areaName]))
                 .append($image)
                 .on('click', function () { showKitchenImage(photo, area, this); })
                 .appendTo($body);
-            $body.append($('<p class="kitchen-area-meta">').text(uiText(`עודכן על ידי ${photo.updated_by || 'חבר קבוצה'}`, `Updated by ${photo.updated_by || 'group member'}`)));
+            $body.append($('<p class="kitchen-area-meta">').text(uiText('message265', [photo.updated_by || mainText('groupMember')], [photo.updated_by || mainText('groupMember')])));
             if (photo.previous_image_path && photo.previous_image_expires_at) {
                 $('<button type="button" class="btn-ghost kitchen-restore-btn">')
-                    .text(uiText('שחזר תמונה קודמת', 'Restore previous image'))
+                    .text(uiText('message266'))
                     .on('click', () => restoreKitchenImage(area.code))
                     .appendTo($body);
-                $body.append($('<p class="kitchen-previous-note">').text(uiText('התמונה הקודמת זמינה לשחזור עד מחר.', 'The previous image can be restored for 24 hours.')));
+                $body.append($('<p class="kitchen-previous-note">').text(uiText('message267')));
             }
         } else {
-            $body.append($('<p class="kitchen-empty-area">').text(uiText('עדיין אין תמונה לאזור הזה.', 'There is no photo for this area yet.')));
+            $body.append($('<p class="kitchen-empty-area">').text(uiText('message268')));
         }
 
         $('<button type="button" class="btn-primary kitchen-update-btn">')
-            .text(uiText(`עדכן את ${areaName}`, `Update ${areaName}`))
+            .text(uiText('message269', [areaName], [areaName]))
             .on('click', () => chooseKitchenImage(area.code))
             .appendTo($body);
         $card.append($head, $body).appendTo($list);
     });
 
     $('#kitchenStatus').text(needsUpdate
-        ? uiText(`${needsUpdate} אזורים מחכים לעדכון או בדיקה.`, `${needsUpdate} areas need an update or check.`)
-        : uiText('כל אזורי המטבח עדכניים.', 'All kitchen areas are up to date.'));
+        ? uiText('message270', [needsUpdate], [needsUpdate])
+        : uiText('message271'));
 }
 
 function loadKitchen() {
     if (!currentGroupId) return;
-    $('#kitchenStatus').text(uiText('טוען את מצב המטבח…', 'Loading kitchen status…'));
+    $('#kitchenStatus').text(uiText('message272'));
     apiCall('GET', `/kitchen?group_id=${currentGroupId}`)
         .done(response => {
             if (response && response.server_now) syncServerClock(response.server_now);
@@ -3587,8 +3694,8 @@ function loadKitchen() {
 function chooseKitchenImage(areaCode) {
     pendingKitchenArea = areaCode;
     const area = KITCHEN_AREAS.find(entry => entry.code === areaCode);
-    $('#kitchenCameraTitle').text(uiText(`עדכן את ${kitchenAreaName(area)}`, `Update ${kitchenAreaName(area)}`));
-    $('#kitchenCameraStatus').text(uiText('מאשרים גישה למצלמה כדי לצלם תמונה חדשה.', 'Allow camera access to take a new photo.'));
+    $('#kitchenCameraTitle').text(uiText('message269', [kitchenAreaName(area)], [kitchenAreaName(area)]));
+    $('#kitchenCameraStatus').text(uiText('message273'));
     $('#kitchenCameraModal').removeClass('hidden');
     $('body').addClass('report-modal-open');
 
@@ -3598,11 +3705,11 @@ function chooseKitchenImage(areaCode) {
 function startKitchenCamera() {
     if (kitchenCameraStream) return Promise.resolve($('#kitchenCameraVideo').get(0));
     if (!window.isSecureContext) {
-        $('#kitchenCameraStatus').text(uiText('המצלמה דורשת חיבור מאובטח (HTTPS). פתחו את האתר דרך https כדי לקבל בקשת הרשאה.', 'Camera access requires HTTPS. Open the site through https to receive the permission prompt.'));
+        $('#kitchenCameraStatus').text(uiText('message274'));
         return Promise.reject(new Error('HTTPS required'));
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        $('#kitchenCameraStatus').text(uiText('המצלמה אינה זמינה בדפדפן הזה. אפשר לבחור תמונה מהמכשיר.', 'Camera is unavailable in this browser. You can choose an image from the device.'));
+        $('#kitchenCameraStatus').text(uiText('message275'));
         return Promise.reject(new Error('Camera unavailable'));
     }
 
@@ -3614,11 +3721,11 @@ function startKitchenCamera() {
             return video.play().then(() => video);
         })
         .then(video => {
-            $('#kitchenCameraStatus').text(uiText('המצלמה מוכנה. צלמו את האזור כולו.', 'Camera is ready. Capture the whole area.'));
+            $('#kitchenCameraStatus').text(uiText('message276'));
             return video;
         })
         .catch(error => {
-            $('#kitchenCameraStatus').text(uiText('לא התקבלה הרשאה למצלמה. אפשר לבחור תמונה מהמכשיר.', 'Camera permission was not granted. You can choose an image from the device.'));
+            $('#kitchenCameraStatus').text(uiText('message277'));
             throw error;
         });
 }
@@ -3636,22 +3743,22 @@ function hideKitchenCamera() {
 
 function uploadKitchenImage(file, areaCode, fallbackName = '') {
     if (!file) {
-        $('#kitchenStatus').text(uiText('לא התקבלה תמונה להעלאה. נסו לצלם שוב או לבחור תמונה מהמכשיר.', 'No image was received. Try taking or choosing a photo again.'));
+        $('#kitchenStatus').text(uiText('message278'));
         return;
     }
     if (!areaCode || !currentGroupId) {
-        $('#kitchenStatus').text(uiText('לא ניתן לזהות את אזור המטבח. חזרו לרשימה ונסו שוב.', 'The kitchen area could not be identified. Return to the list and try again.'));
+        $('#kitchenStatus').text(uiText('message279'));
         return;
     }
     const groupId = Number(currentGroupId);
     if (!Number.isInteger(groupId) || groupId < 1) {
-        $('#kitchenStatus').text(uiText('הקבוצה אינה זמינה כרגע. חזרו לרשימת הקבוצות ונסו שוב.', 'The group is unavailable right now. Return to the group list and try again.'));
+        $('#kitchenStatus').text(uiText('message280'));
         return;
     }
     const formData = new FormData();
     formData.append('image', file, fallbackName || file.name || 'kitchen-photo.jpg');
     hideKitchenCamera();
-    $('#kitchenStatus').text(uiText('מעלה תמונה…', 'Uploading image…'));
+    $('#kitchenStatus').text(uiText('message281'));
     apiUpload('POST', `/kitchen?group_id=${encodeURIComponent(groupId)}&area=${encodeURIComponent(areaCode)}`, formData)
         .done(() => loadKitchen())
         .fail(xhr => $('#kitchenStatus').text(apiErr(xhr)));
@@ -3666,7 +3773,7 @@ function captureKitchenPhoto() {
     const video = $('#kitchenCameraVideo').get(0);
     const canvas = $('#kitchenCameraCanvas').get(0);
     if (!video || !canvas || !video.videoWidth || !pendingKitchenArea) {
-        $('#kitchenCameraStatus').text(uiText('מפעילים את המצלמה…', 'Starting the camera…'));
+        $('#kitchenCameraStatus').text(uiText('message282'));
         startKitchenCamera().then(() => setTimeout(captureKitchenPhoto, 150)).catch(() => {});
         return;
     }
@@ -3683,7 +3790,7 @@ function captureKitchenPhoto() {
             $captureButton.prop('disabled', false);
             if (!blob) {
                 pendingKitchenArea = areaCode;
-                $('#kitchenCameraStatus').text(uiText('לא ניתן ליצור את התמונה. נסו שוב או בחרו תמונה מהמכשיר.', 'The photo could not be created. Try again or choose an image from the device.'));
+                $('#kitchenCameraStatus').text(uiText('message283'));
                 return;
             }
             pendingKitchenArea = null;
@@ -3692,7 +3799,7 @@ function captureKitchenPhoto() {
     } catch (error) {
         $captureButton.prop('disabled', false);
         pendingKitchenArea = areaCode;
-        $('#kitchenCameraStatus').text(uiText('לא ניתן להכין את התמונה להעלאה. נסו לבחור תמונה מהמכשיר.', 'The photo could not be prepared for upload. Try choosing an image from the device.'));
+        $('#kitchenCameraStatus').text(uiText('message284'));
     }
 }
 
@@ -3739,19 +3846,7 @@ $('.nav-btn').on('click', function () {
 function loadActivity() {
     if (!currentGroupId) return;
 
-    const labels = currentLanguage === 'he' ? {
-        added: 'הוסיף/ה',
-        contribution_added: 'הוסיף/ה כמות',
-        contribution_removed: 'הסיר/ה כמות',
-        completed: 'לקח/ה',
-        deleted: 'מחק/ה'
-    } : {
-        added: 'added',
-        contribution_added: 'added quantity',
-        contribution_removed: 'removed quantity',
-        completed: 'took',
-        deleted: 'deleted'
-    };
+    const labels = getLanguagePack().activityLabels;
 
     apiCall('GET', `/activity?group_id=${currentGroupId}`)
         .done(response => {
@@ -3773,12 +3868,12 @@ function loadActivity() {
                 const timeValue = activity.created_ts || activity.created_at;
                 const amount = Math.max(1, Number(activity.quantity) || 1);
                 let actionText = labels[activity.action] || activity.action;
-                if (activity.action === 'contribution_added') actionText = uiText(`הוסיף/ה +${amount}`, `added +${amount}`);
-                if (activity.action === 'contribution_removed') actionText = uiText(`הסיר/ה -${amount}`, `removed -${amount}`);
+                if (activity.action === 'contribution_added') actionText = uiText('message285', [amount], [amount]);
+                if (activity.action === 'contribution_removed') actionText = uiText('message286', [amount], [amount]);
                 $list.append(
                     $('<li>').append(
                         $('<span class="act-who">').text(activity.username),
-                        document.createTextNode(` ${actionText}: ${String(activity.item_name || '').trim() || uiText('פריט ללא שם', 'Unnamed item')} `),
+                        document.createTextNode(` ${actionText}: ${String(activity.item_name || '').trim() || uiText('message217')} `),
                         $('<span class="act-time relative-time">')
                             .attr('data-time', timeValue || '')
                             .text(`- ${relTime(timeValue)}`)
@@ -3790,9 +3885,9 @@ function loadActivity() {
         .fail(xhr => alert(apiErr(xhr)));
 }
 
-$('#btnClearActivity').on('click', () => {
+$('#btnClearActivity').on('click', async () => {
     if (!currentGroupId || !currentGroupCanRename) return;
-    if (!confirm(uiText('למחוק את כל היסטוריית הקבוצה? לא ניתן לבטל פעולה זו.', 'Delete the entire group history? This cannot be undone.'))) return;
+    if (!(await showStyledConfirm(uiText('message287')))) return;
 
     apiCall('DELETE', `/activity?group_id=${currentGroupId}`)
         .done(() => loadActivity())
@@ -3850,27 +3945,14 @@ function relTime(value) {
     if (timestamp === null) return '';
 
     const seconds = Math.max(0, Math.floor((Date.now() + serverClockOffsetMs - timestamp) / 1000));
-    if (currentLanguage === 'en') {
-        if (seconds < 5) return 'now';
-        if (seconds < 60) return `${seconds} second${seconds === 1 ? '' : 's'} ago`;
-        const minutes = Math.floor(seconds / 60);
-        if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
-        const days = Math.floor(hours / 24);
-        return `${days} day${days === 1 ? '' : 's'} ago`;
-    }
-    if (seconds < 5) return 'עכשיו';
-    if (seconds < 60) return seconds === 1 ? 'לפני שנייה' : `לפני ${seconds} שניות`;
-
+    const formatter = new Intl.RelativeTimeFormat(getLanguagePack().locale, { numeric: 'auto' });
+    if (seconds < 5) return formatter.format(0, 'second');
+    if (seconds < 60) return formatter.format(-seconds, 'second');
     const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return minutes === 1 ? 'לפני דקה' : `לפני ${minutes} דקות`;
-
+    if (minutes < 60) return formatter.format(-minutes, 'minute');
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return hours === 1 ? 'לפני שעה' : `לפני ${hours} שעות`;
-
-    const days = Math.floor(hours / 24);
-    return days === 1 ? 'לפני יום' : `לפני ${days} ימים`;
+    if (hours < 24) return formatter.format(-hours, 'hour');
+    return formatter.format(-Math.floor(hours / 24), 'day');
 }
 
 function refreshRelativeTimes() {
@@ -3883,7 +3965,7 @@ function refreshRelativeTimes() {
 function formatBlockedUntil(value) {
     const timestamp = toEpochMs(value);
     if (timestamp === null) return String(value || '');
-    return new Intl.DateTimeFormat(currentLanguage === 'he' ? 'he-IL' : 'en-US', {
+    return new Intl.DateTimeFormat(getLanguagePack().locale, {
         dateStyle: 'medium',
         timeStyle: 'short',
         timeZone: 'Asia/Jerusalem'
@@ -3891,12 +3973,14 @@ function formatBlockedUntil(value) {
 }
 
 function apiErr(xhr) {
+    if (isConnectionFailure(xhr)) return mainText('networkUnavailable');
+
     let message = '';
     let response = {};
     try {
         response = JSON.parse(xhr.responseText);
         message = String(response.error || response.message || '').trim();
-    } catch (e) {
+    } catch (error) {
         message = '';
         response = {};
     }
@@ -3904,161 +3988,31 @@ function apiErr(xhr) {
     if (message === 'Too many login attempts') {
         const retryAfter = Math.max(1, Number(response.retry_after) || 0);
         const duration = retryAfter >= 3600
-            ? `${Math.ceil(retryAfter / 3600)} ${currentLanguage === 'en' ? 'hour(s)' : 'שעות'}`
-            : `${Math.ceil(retryAfter / 60)} ${currentLanguage === 'en' ? 'minute(s)' : 'דקות'}`;
-        return currentLanguage === 'en'
-            ? `Too many login attempts. Try again in ${duration}.`
-            : `בוצעו יותר מדי ניסיונות התחברות. אפשר לנסות שוב בעוד ${duration}.`;
+            ? `${Math.ceil(retryAfter / 3600)} ${mainText('hours')}`
+            : `${Math.ceil(retryAfter / 60)} ${mainText('minutes')}`;
+        return mainText('tooManyAttemptsWithDuration', { duration });
     }
 
     if (message === 'Invalid credentials' && Number(response.attempts_remaining) > 0 && Number(response.attempts_remaining) <= 3) {
-        const remaining = Number(response.attempts_remaining);
-        return currentLanguage === 'en'
-            ? `The username/email or password is incorrect. ${remaining} attempt(s) remain before a temporary lock.`
-            : `שם המשתמש/האימייל או הסיסמה אינם נכונים. נותרו ${remaining} ניסיונות לפני חסימה זמנית.`;
+        return mainText('invalidCredentialsRemaining', { remaining: Number(response.attempts_remaining) });
     }
 
     if (message === 'Account temporarily blocked') {
         const reason = String(response.reason || '').trim();
         const until = response.blocked_until ? formatBlockedUntil(response.blocked_until) : '';
-        if (currentLanguage === 'en') {
-            return `The account is temporarily blocked${until ? ` until ${until}` : ''}${reason ? `. Reason: ${reason}` : ''}.`;
-        }
-        return `החשבון חסום זמנית${until ? ` עד ${until}` : ''}${reason ? `. סיבה: ${reason}` : ''}.`;
+        return mainText('accountBlocked', {
+            until: until ? mainText('blockedUntil', { until }) : '',
+            reason: reason ? mainText('blockedReason', { reason }) : ''
+        });
     }
 
-    if (currentLanguage === 'en') {
-        const englishMessages = {
-            'Content contains blocked language': 'The text contains offensive or blocked language. Edit it and try again.',
-            'Account deleted': 'The account has been deleted and is not active.',
-            'Admin access required': 'Administrator access is required.',
-            'Report target required': 'A report target is required.',
-            'Report reason required': 'Enter a reason for the report.',
-            'Report reason too long': 'The report reason is too long.',
-            'Report target not accessible': 'You cannot access the reported content.',
-            'Report already submitted': 'You already submitted an open report for this content.',
-            'Item name or image required': 'Enter an item name or select an image.',
-            'Contribution limit reached': 'The total quantity limit is 10.',
-            'Too many login attempts': 'Too many login attempts. Try again in 15 minutes.',
-            'Invalid login identifier': 'The username or email is invalid.',
-            'Invalid credentials': 'The username/email or password is incorrect.'
-        };
-        if (englishMessages[message]) return englishMessages[message];
-        if (message) return message;
-        const englishStatus = {
-            0: 'Cannot connect to the server. Check the internet connection and try again.',
-            400: 'The request is invalid.', 401: 'The username/email or password is incorrect, or you need to sign in again.',
-            403: 'You do not have permission to perform this action.', 404: 'The requested information was not found.',
-            405: 'This action is not supported.', 409: 'The information already exists.', 410: 'The information is no longer available.',
-            422: 'Some of the entered information is invalid.', 429: 'Too many attempts. Try again later.',
-            500: 'A server error occurred. Try again later.', 502: 'The server is currently unavailable.', 503: 'The service is currently unavailable.'
-        };
-        return englishStatus[xhr.status] || 'An error occurred. Try again.';
-    }
-
-    const translations = {
-        'Already completed': 'הפריט כבר סומן כהושלם',
-        'Could not generate token': 'לא ניתן ליצור קישור שיתוף',
-        'Database connection failed': 'החיבור למסד הנתונים נכשל',
-        'Database operation failed': 'פעולת מסד הנתונים נכשלה',
-        'Email or username already taken': 'האימייל או שם המשתמש כבר קיימים',
-        'Forbidden': 'אין הרשאה לבצע את הפעולה',
-        'Group name required': 'יש להזין שם לקבוצה',
-        'Group not found or access denied': 'הקבוצה לא נמצאה או שאין הרשאה לצפות בה',
-        'Group not found': 'הקבוצה לא נמצאה',
-        'Group deleted': 'הקבוצה נמחקה',
-        'Left group': 'עזבת את הקבוצה',
-        'Internal Server Error': 'אירעה שגיאה פנימית בשרת',
-        'Invalid credentials': 'שם המשתמש/האימייל או הסיסמה אינם נכונים',
-        'Name contains SQL syntax': 'השם מכיל תחביר שאינו מותר',
-        'Invalid login identifier': 'שם המשתמש או האימייל אינם תקינים',
-        'Invalid email': uiText('כתובת האימייל אינה תקינה', 'The email address is invalid'),
-        'Invalid token': 'קישור ההצטרפות אינו תקין',
-        'Invite storage unavailable': 'אחסון קישורי השיתוף לא הוגדר במסד הנתונים',
-        'Item already completed': 'הפריט כבר הושלם',
-        'Item already exists': 'הפריט כבר קיים ברשימה',
-        'Item name required': 'יש להזין שם פריט',
-        'Item name or image required': 'יש להזין שם פריט או לבחור תמונה',
-        'Item not found': 'הפריט לא נמצא',
-        'Member not found': 'המשתמש אינו חבר בקבוצה',
-        'Method not allowed': 'הפעולה אינה נתמכת',
-        'Missing authorization header': 'נדרשת התחברות מחדש',
-        'Missing fields': 'חסרים שדות נדרשים',
-        'Name too long': 'השם ארוך מדי',
-        'Not completed': 'הפריט אינו מסומן כהושלם',
-        'Not found': 'הכתובת המבוקשת לא נמצאה',
-        'Only the creator can delete': 'רק יוצר הפריט יכול למחוק אותו',
-        'Only the creator can add contribution': 'רק יוצר הפריט יכול לנהל את תוספות הכמות',
-        'Only the group creator can clear activity history': 'רק יוצר הקבוצה יכול למחוק את ההיסטוריה',
-        'Only the group creator can delete it': 'רק יוצר הקבוצה יכול למחוק אותה',
-        'Only the group creator can remove members': 'רק יוצר הקבוצה יכול להסיר חברים',
-        'Only the group creator can rename it': 'רק יוצר הקבוצה יכול לשנות את שמה',
-        'Password too short': uiText('הסיסמה חייבת להכיל לפחות 8 תווים', 'The password must contain at least 8 characters'),
-        'Passwords do not match': uiText('הסיסמאות אינן תואמות', 'The passwords do not match'),
-        'Current password is incorrect': uiText('הסיסמה הנוכחית אינה נכונה', 'The current password is incorrect'),
-        'All password fields are required': uiText('יש למלא את כל שדות הסיסמה', 'Complete all password fields'),
-        'Password must contain at least 8 characters': uiText('הסיסמה חייבת להכיל לפחות 8 תווים', 'The password must contain at least 8 characters'),
-        'Password is too long': uiText('הסיסמה יכולה להכיל עד 256 תווים', 'The password can contain up to 256 characters'),
-        'Password update failed': uiText('עדכון הסיסמה נכשל', 'Password update failed'),
-        'Email verification required': uiText('שינוי סיסמה מחייב אימות דרך האימייל', 'Changing the password requires email verification'),
-        'Registration failed': 'יצירת החשבון נכשלה בשרת',
-        'Server operation failed': 'פעולת השרת נכשלה',
-        'The group creator cannot be removed': 'אי אפשר להסיר את יוצר הקבוצה',
-        'The group creator cannot leave the group': 'יוצר הקבוצה לא יכול לעזוב את הקבוצה',
-        'Token already used or expired': 'קישור ההצטרפות כבר נוצל או פג תוקפו',
-        'Token already used': 'קישור ההצטרפות כבר נוצל',
-        'Token expired': 'קישור ההצטרפות פג תוקף',
-        'Token not found': 'קישור ההצטרפות לא נמצא',
-        'Contribution updated': 'הכמות עודכנה',
-        'Contribution limit reached': 'אפשר להוסיף עד 10 בלבד',
-        'Comment required': 'יש להזין הערה',
-        'Comment too long': 'ההערה ארוכה מדי',
-        'Content contains blocked language': currentLanguage === 'he' ? 'הטקסט כולל מילה פוגענית או אסורה. יש לערוך אותו ולנסות שוב.' : 'The text contains offensive or blocked language. Edit it and try again.',
-        'Account temporarily blocked': currentLanguage === 'he' ? 'החשבון חסום זמנית. הסיבה ותאריך הסיום מופיעים בהודעה.' : 'The account is temporarily blocked.',
-        'Account deleted': currentLanguage === 'he' ? 'החשבון נמחק ואינו פעיל.' : 'The account has been deleted.',
-        'Too many login attempts': currentLanguage === 'he' ? 'בוצעו יותר מדי ניסיונות התחברות. יש לנסות שוב בעוד 15 דקות.' : 'Too many login attempts. Try again in 15 minutes.',
-        'Admin access required': currentLanguage === 'he' ? 'נדרשת הרשאת מנהל.' : 'Administrator access is required.',
-        'Invalid report target': uiText('יעד הדיווח אינו תקין', 'The report target is invalid'),
-        'Report target required': uiText('חסר יעד לדיווח', 'A report target is required'),
-        'Report reason required': uiText('יש לכתוב סיבה לדיווח', 'Enter a reason for the report'),
-        'Report reason too long': uiText('סיבת הדיווח ארוכה מדי', 'The report reason is too long'),
-        'Report target not accessible': uiText('אין גישה לתוכן שעליו ניסית לדווח', 'You cannot access the reported content'),
-        'Report already submitted': uiText('כבר נשלח דיווח פתוח על התוכן הזה', 'You already submitted an open report for this content'),
-        'Report submitted': uiText('הדיווח נשלח', 'Report submitted'),
-        'Image upload failed': 'העלאת התמונה נכשלה',
-        'Image storage unavailable': 'אחסון התמונות אינו זמין',
-        'Image is too large': 'התמונה גדולה מדי',
-        'Unsupported image type': 'סוג התמונה אינו נתמך',
-        'Image updated': 'התמונה עודכנה',
-        'Notifications cleared': 'כל ההתראות נמחקו',
-        'You can only remove your own added quantity': 'אפשר להסיר רק את הכמות שהוספת',
-        'Unauthorized': 'נדרשת התחברות מחדש',
-        'Username too long': 'שם המשתמש ארוך מדי',
-        'Username updated': 'שם המשתמש עודכן',
-        'group_id required': 'חסר מזהה קבוצה',
-        'user_id required': 'חסר מזהה משתמש'
-    };
-
+    const translations = getLanguagePack().apiErrors || {};
     if (message && /[א-ת]/.test(message)) return message;
     if (translations[message]) return translations[message];
+    if (message && currentLanguage !== 'he') return message;
 
-    const statusMessages = {
-        0: 'לא ניתן להתחבר לשרת. בדקי את החיבור לאינטרנט ונסי שוב.',
-        400: 'הבקשה אינה תקינה',
-        401: 'שם המשתמש/האימייל או הסיסמה אינם נכונים, או שנדרשת התחברות מחדש',
-        403: 'אין הרשאה לבצע את הפעולה',
-        404: 'המידע המבוקש לא נמצא',
-        405: 'הפעולה אינה נתמכת',
-        409: 'המידע כבר קיים במערכת',
-        410: 'המידע כבר לא זמין',
-        422: 'חלק מהפרטים שהוזנו אינם תקינים',
-        429: 'בוצעו יותר מדי ניסיונות. נסי שוב מאוחר יותר.',
-        500: 'אירעה שגיאה בשרת. נסי שוב מאוחר יותר.',
-        502: 'השרת אינו זמין כרגע. נסי שוב מאוחר יותר.',
-        503: 'השירות אינו זמין כרגע. נסי שוב מאוחר יותר.'
-    };
-
-    return statusMessages[xhr.status] || 'אירעה שגיאה. נסי שוב.';
+    const statusMessages = getLanguagePack().statusErrors || getLanguagePack('en').statusErrors || {};
+    return statusMessages[xhr.status] || statusMessages.default || getLanguagePack('en').statusErrors.default;
 }
 
 // Boot
