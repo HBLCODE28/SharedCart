@@ -1,21 +1,21 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v7-localization-dialogs';
+const CACHE_NAME = 'sharedcart-shell-v8-localization-bundle';
 const APP_SHELL = [
   '/index.html',
-  '/style.css?v=20261126-1',
-  '/app.js?v=20261126-1',
-  '/i18n/he.js?v=20261126-1',
-  '/i18n/en.js?v=20261126-1',
-  '/i18n/zh.js?v=20261126-1',
-  '/i18n/hi.js?v=20261126-1',
-  '/i18n/es.js?v=20261126-1',
-  '/i18n/fr.js?v=20261126-1',
-  '/i18n/ar.js?v=20261126-1',
-  '/i18n/bn.js?v=20261126-1',
-  '/i18n/pt.js?v=20261126-1',
-  '/i18n/ru.js?v=20261126-1',
-  '/i18n/ur.js?v=20261126-1',
+  '/style.css?v=20261126-2',
+  '/app.js?v=20261126-2',
+  '/i18n/he.js?v=20261126-2',
+  '/i18n/en.js?v=20261126-2',
+  '/i18n/zh.js?v=20261126-2',
+  '/i18n/hi.js?v=20261126-2',
+  '/i18n/es.js?v=20261126-2',
+  '/i18n/fr.js?v=20261126-2',
+  '/i18n/ar.js?v=20261126-2',
+  '/i18n/bn.js?v=20261126-2',
+  '/i18n/pt.js?v=20261126-2',
+  '/i18n/ru.js?v=20261126-2',
+  '/i18n/ur.js?v=20261126-2',
   '/favicon.svg',
   '/img/tabler-icons.svg',
   '/vendor/jquery-3.7.1.min.js?v=3.7.1-full-1',
@@ -42,6 +42,17 @@ self.addEventListener('fetch', event => {
       caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
       return response;
     }).catch(() => caches.match(request).then(response => response || caches.match('/index.html'))));
+    return;
+  }
+
+  if (url.pathname === '/app.js' || url.pathname.startsWith('/i18n/')) {
+    event.respondWith(fetch(request).then(response => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(request)));
     return;
   }
 
