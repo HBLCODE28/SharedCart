@@ -39,7 +39,7 @@ function renderNewItemImageButton(hasImage) {
 }
 
 const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'];
-const LANGUAGE_BUNDLE_VERSION = '20261126-3';
+const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
 
@@ -326,6 +326,7 @@ let currentGroupCanRename = false;
 let currentGroupCanDelete = false;
 let currentGroupName      = '';
 let currentUserId         = null;
+let cachedGroups          = [];
 let itemsLoadRequestId    = 0;
 let currentItemListTab    = 'shopping';
 let cachedGroupItems      = [];
@@ -405,7 +406,13 @@ function setLanguage(language, { persistRemote = true } = {}) {
     } catch (error) {}
 
     applyMainLanguage();
-    if (cachedGroupItems.length) renderVisibleItems();
+    if (!$('#screenGroups').hasClass('hidden')) renderGroups(cachedGroups);
+    if (currentGroupId && !$('#screenItems').hasClass('hidden')) renderVisibleItems();
+    if (currentGroupId && !$('#screenActivity').hasClass('hidden')) loadActivity();
+    if (currentGroupId && !$('#screenKitchen').hasClass('hidden')) loadKitchen();
+    if (currentGroupId && !$('#screenMembers').hasClass('hidden')) loadMembers();
+    if (currentGroupId && !$('#screenGroupAdmin').hasClass('hidden')) loadGroupManagement();
+    if (notificationsPanelOpen) loadNotifications();
     refreshRelativeTimes();
     updateOfflineStatus();
 
@@ -1999,6 +2006,7 @@ function loadGroups() {
 }
 
 function renderGroups(groups) {
+    cachedGroups = Array.isArray(groups) ? groups : [];
     const $list = $('#groupList').empty();
     if (!groups.length) {
         sessionStorage.removeItem('last_group');
