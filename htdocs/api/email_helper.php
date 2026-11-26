@@ -467,3 +467,25 @@ function sendNotificationEmail(string $to, string $recipientName, string $actorN
 
     return sendAppEmail($to, $subject, $text, $html);
 }
+
+function sendCommentNotificationEmail(string $to, string $recipientName, string $actorName, string $itemName, string $groupName, string $comment): bool {
+    $subject = 'הערה חדשה על פריט בקבוצת הקניות';
+    $text = trim(
+      "שלום $recipientName,\n\n" .
+      $actorName . ' הוסיף/ה הערה לפריט "' . $itemName . '" בקבוצה "' . $groupName . '":' . "\n\n" .
+      $comment . "\n\n" .
+      "אפשר להיכנס לאתר ולראות את שאר העדכונים."
+    );
+
+    $html = '<div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.6;color:#0f172a">'
+      . '<p>שלום ' . htmlspecialchars($recipientName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ',</p>'
+      . '<p><strong>' . htmlspecialchars($actorName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong> הוסיף/ה הערה לפריט <strong>"' . htmlspecialchars($itemName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"</strong>'
+      . ' בקבוצה <strong>"' . htmlspecialchars($groupName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"</strong>:</p>'
+      . '<blockquote style="margin:16px 0;padding:12px 16px;border-right:4px solid #cbd5e1;background:#f8fafc;white-space:pre-wrap">'
+      . nl2br(htmlspecialchars($comment, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), false)
+      . '</blockquote>'
+      . '<p>אפשר להיכנס לאתר ולראות את שאר העדכונים.</p>'
+      . '</div>';
+
+    return sendAppEmail($to, $subject, $text, $html);
+}
