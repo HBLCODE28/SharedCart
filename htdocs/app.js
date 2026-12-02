@@ -359,6 +359,7 @@ let currentGroupName      = '';
 let currentUserId         = null;
 let cachedGroups          = [];
 let itemsLoadRequestId    = 0;
+let lastForegroundSyncAt  = 0;
 let currentItemListTab    = 'shopping';
 let cachedGroupItems      = [];
 let authStateVersion      = 0;
@@ -413,7 +414,8 @@ function apiCall(method, endpoint, data) {
     const opts = {
         url: API + endpoint,
         method,
-        contentType: 'application/json'
+        contentType: 'application/json',
+        cache: false
     };
     if (data !== undefined) opts.data = JSON.stringify(data);
     return $.ajax(opts).fail(xhr => {
@@ -789,6 +791,20 @@ window.addEventListener('online', () => {
     });
 });
 window.addEventListener('offline', () => { offlineLoadFailed = true; updateOfflineStatus(); });
+function refreshCurrentGroupSync() {
+    if (document.hidden || !navigator.onLine || !hasAuthenticatedSession || !currentGroupId) return;
+    const now = Date.now();
+    if (now - lastForegroundSyncAt < 1000) return;
+    lastForegroundSyncAt = now;
+    loadItems();
+    loadNotifications();
+    syncOfflineQueue();
+}
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshCurrentGroupSync();
+});
+window.addEventListener('focus', refreshCurrentGroupSync);
+window.addEventListener('pageshow', refreshCurrentGroupSync);
 window.addEventListener('storage', event => {
     if (event.key !== offlineStoreKey() || !currentGroupId) return;
     if (readOfflineStore().groups[String(currentGroupId)]?.items) {
