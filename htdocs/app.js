@@ -366,6 +366,9 @@ let shareChoiceReturnFocus = null;
 let joinQrCameraStream = null;
 let joinQrScanFrame = null;
 let languageReturnFocus = null;
+let recipeImportReturnFocus = null;
+let recipeImportGroupId = null;
+let recipeImportPollTimer = null;
 const shareLinkCache = new Map();
 const shareLinkRequests = new Map();
 
@@ -2053,7 +2056,150 @@ function renderGroups(groups) {
 
         $list.append($('<li class="group-item">').append($open, $actions));
     });
+    openPendingRecipeShare();
 }
+
+function pendingRecipeShareId() {
+    return sessionStorage.getItem('pending_recipe_share') || '';
+}
+
+function showRecipeImportModal() {
+    recipeImportReturnFocus = document.activeElement;
+    $('body').addClass('report-modal-open');
+    $('#recipeImportModal').removeClass('hidden');
+}
+
+function closeRecipeImportModal() {
+    clearInterval(recipeImportPollTimer);
+    recipeImportPollTimer = null;
+    $('#recipeImportModal').addClass('hidden');
+    $('body').removeClass('report-modal-open');
+    if (recipeImportReturnFocus instanceof HTMLElement) recipeImportReturnFocus.focus();
+}
+
+function openPendingRecipeShare() {
+    const shareId = pendingRecipeShareId();
+    if (!shareId) {
+        if (sessionStorage.getItem('active_recipe_import')) {
+            $('#recipeImportTitle').text('ייבוא מתכון');
+            $('#recipeImportStatus').text('בודקים את מצב ייבוא המתכון…');
+            $('#recipeImportGroupStep, #recipeImportReviewStep').addClass('hidden');
+            showRecipeImportModal();
+            pollRecipeImport();
+        }
+        return;
+    }
+    if (!cachedGroups.length) return;
+    recipeImportGroupId = Number(cachedGroups.length === 1 ? cachedGroups[0].id : 0);
+    $('#recipeImportTitle').text('ייבוא מתכון');
+    $('#recipeImportStatus').text('בחרו את קבוצת הקניות שאליה יתווספו המרכיבים.');
+    $('#recipeImportError').text('').addClass('hidden');
+    $('#recipeImportReviewStep').addClass('hidden');
+    const $select = $('#recipeImportGroup').empty();
+    cachedGroups.forEach(group => $select.append($('<option>').val(String(group.id)).text(group.name)));
+    if (recipeImportGroupId) $select.val(String(recipeImportGroupId));
+    $('#recipeImportGroupStep').removeClass('hidden');
+    showRecipeImportModal();
+    setTimeout(() => $('#recipeImportGroup').trigger('focus'), 0);
+}
+
+function startPendingRecipeImport() {
+    const shareId = pendingRecipeShareId();
+    const groupId = Number($('#recipeImportGroup').val());
+    if (!shareId || !groupId) return;
+    $('#btnStartRecipeImport').prop('disabled', true);
+    $('#recipeImportStatus').text('המתכון נשלח לעיבוד…');
+    apiCall('POST', '/recipe-imports', { group_id: groupId, share_id: shareId })
+        .done(response => {
+            sessionStorage.removeItem('pending_recipe_share');
+            sessionStorage.setItem('active_recipe_import', String(response.id));
+            recipeImportGroupId = groupId;
+            $('#recipeImportGroupStep').addClass('hidden');
+            pollRecipeImport();
+        })
+        .fail(xhr => {
+            $('#recipeImportStatus').text('');
+            $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden');
+        })
+        .always(() => $('#btnStartRecipeImport').prop('disabled', false));
+}
+
+function pollRecipeImport() {
+    const importId = sessionStorage.getItem('active_recipe_import') || '';
+    if (!importId) return;
+    clearInterval(recipeImportPollTimer);
+    const check = () => apiCall('GET', `/recipe-imports/${encodeURIComponent(importId)}`)
+        .done(recipeImport => {
+            if (recipeImport.state === 'ready') {
+                clearInterval(recipeImportPollTimer);
+                recipeImportPollTimer = null;
+                renderRecipeImportReview(recipeImport);
+            } else if (recipeImport.state === 'failed') {
+                $('#recipeImportStatus').text('לא ניתן היה לעבד את המתכון. נסו לשתף מקור אחר.');
+            } else {
+                $('#recipeImportStatus').text('המתכון עדיין בעיבוד. אפשר להשאיר מסך זה פתוח.');
+            }
+        })
+        .fail(xhr => $('#recipeImportStatus').text(apiErr(xhr)));
+    check();
+    recipeImportPollTimer = setInterval(check, 3500);
+}
+
+function renderRecipeImportReview(recipeImport) {
+    recipeImportGroupId = Number(recipeImport.group_id || recipeImportGroupId);
+    const ingredients = Array.isArray(recipeImport.result?.ingredients) ? recipeImport.result.ingredients : [];
+    $('#recipeImportTitle').text('בדיקת מרכיבי המתכון');
+    $('#recipeImportStatus').text('אשרו את המרכיבים שברצונכם להוסיף לרשימה.');
+    $('#recipeImportReviewRows').empty();
+    $('#recipeImportError').text('').addClass('hidden');
+    $('#recipeImportReviewStep').removeClass('hidden');
+    apiCall('GET', `/items?group_id=${encodeURIComponent(recipeImportGroupId)}`).done(list => {
+        const existing = new Set((list.items || []).map(item => String(item.name || '').trim().toLocaleLowerCase()));
+        ingredients.forEach((ingredient, index) => {
+            const name = String(ingredient.name || '').trim();
+            const duplicate = existing.has(name.toLocaleLowerCase());
+            const $row = $('<div class="recipe-import-row">').attr('data-source-index', index);
+            $row.append($('<input type="checkbox" class="recipe-import-selected">').prop('checked', !ingredient.is_staple && !ingredient.needs_review).attr('aria-label', `הוסף ${name}`));
+            $row.append($('<input type="text" class="recipe-import-name" maxlength="200">').val(name).attr('aria-label', 'שם מוצר'));
+            $row.append($('<input type="number" class="recipe-import-quantity" min="1" max="999">').val(Math.max(1, Number(ingredient.purchase_quantity) || 1)).attr('aria-label', 'כמות'));
+            if (duplicate) {
+                $row.append($('<select class="recipe-import-duplicate" aria-label="טיפול בכפילות"><option value="">בחרו טיפול בכפילות</option><option value="keep">השאר את הקיים</option><option value="increase">הגדל כמות</option><option value="replace">החלף כמות</option></select>'));
+            }
+            $('#recipeImportReviewRows').append($row);
+        });
+    }).fail(xhr => $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden'));
+}
+
+function confirmRecipeImport() {
+    const importId = sessionStorage.getItem('active_recipe_import') || '';
+    if (!importId) return;
+    const items = [];
+    $('#recipeImportReviewRows .recipe-import-row').each(function () {
+        const $row = $(this);
+        items.push({
+            source_index: Number($row.attr('data-source-index')),
+            selected: $row.find('.recipe-import-selected').is(':checked'),
+            name: $row.find('.recipe-import-name').val(),
+            purchase_quantity: Number($row.find('.recipe-import-quantity').val()),
+            duplicate_decision: $row.find('.recipe-import-duplicate').val() || ''
+        });
+    });
+    $('#btnConfirmRecipeImport').prop('disabled', true);
+    apiCall('POST', `/recipe-imports/${encodeURIComponent(importId)}/confirm`, { items })
+        .done(() => {
+            sessionStorage.removeItem('active_recipe_import');
+            closeRecipeImportModal();
+            const group = cachedGroups.find(entry => Number(entry.id) === recipeImportGroupId);
+            if (group) showItems(group.id, group.name, !!group.can_rename, !!group.can_delete);
+            else loadGroups();
+        })
+        .fail(xhr => $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden'))
+        .always(() => $('#btnConfirmRecipeImport').prop('disabled', false));
+}
+
+$('#recipeImportClose').on('click', closeRecipeImportModal);
+$('#btnStartRecipeImport').on('click', startPendingRecipeImport);
+$('#btnConfirmRecipeImport').on('click', confirmRecipeImport);
 
 let createGroupReturnFocus = null;
 
@@ -4030,9 +4176,14 @@ $(function () {
     $('#kitchenCameraModal').appendTo(document.body);
     const params = new URLSearchParams(location.search);
     const inviteToken = params.get('t');
+    const recipeShare = params.get('recipe_share');
 
     if (inviteToken) {
         sessionStorage.setItem('pending_invite', inviteToken);
+        history.replaceState(null, '', location.pathname);
+    }
+    if (recipeShare && /^[a-f0-9-]{36}$/i.test(recipeShare)) {
+        sessionStorage.setItem('pending_recipe_share', recipeShare.toLowerCase());
         history.replaceState(null, '', location.pathname);
     }
 
