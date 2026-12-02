@@ -1866,6 +1866,8 @@ body.report-modal-open{overflow:hidden}
 .recipe-import-progress-track{height:9px;overflow:hidden;border-radius:999px;background:rgba(8,145,178,.18)}
 .recipe-import-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),var(--teal));transition:width .45s ease}
 .recipe-import-progress p{margin:9px 0 0;color:var(--text-2);font-size:13px;line-height:1.45;text-align:center}
+.recipe-import-dismiss-action{margin:0 0 14px}
+.recipe-import-dismiss-action .btn-secondary{width:100%}
 #recipeImportReviewRows{display:grid;gap:10px;margin:12px 0}
 .recipe-import-row{display:grid;grid-template-columns:auto minmax(0,1fr) 72px;gap:8px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:12px}
 .recipe-import-row input[type="text"],.recipe-import-row input[type="number"],.recipe-import-row select{min-width:0;margin:0}

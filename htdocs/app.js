@@ -2178,6 +2178,18 @@ function pendingRecipeShareId() {
     return sessionStorage.getItem('pending_recipe_share') || '';
 }
 
+function activeRecipeImportId() {
+    return sessionStorage.getItem('active_recipe_import') || '';
+}
+
+function dismissRecipeImportModal() {
+    const importId = activeRecipeImportId();
+    const shareId = pendingRecipeShareId();
+    if (importId) sessionStorage.setItem('dismissed_recipe_import', importId);
+    if (shareId) sessionStorage.setItem('dismissed_recipe_share', shareId);
+    closeRecipeImportModal();
+}
+
 function showRecipeImportModal() {
     recipeImportReturnFocus = document.activeElement;
     $('body').addClass('report-modal-open');
@@ -2221,7 +2233,8 @@ function showRecipeImportProgress() {
 function openPendingRecipeShare() {
     const shareId = pendingRecipeShareId();
     if (!shareId) {
-        if (sessionStorage.getItem('active_recipe_import')) {
+        const importId = activeRecipeImportId();
+        if (importId && sessionStorage.getItem('dismissed_recipe_import') !== importId) {
             $('#recipeImportTitle').text('ייבוא מתכון');
             $('#recipeImportStatus').text('בודקים את מצב ייבוא המתכון…');
             $('#recipeImportGroupStep, #recipeImportReviewStep').addClass('hidden');
@@ -2230,6 +2243,7 @@ function openPendingRecipeShare() {
         }
         return;
     }
+    if (sessionStorage.getItem('dismissed_recipe_share') === shareId) return;
     if (!cachedGroups.length) return;
     resetRecipeImportProgress();
     const onlyGroup = cachedGroups.length === 1 ? cachedGroups[0] : null;
@@ -2263,7 +2277,9 @@ function startPendingRecipeImport(preselectedGroupId = 0) {
     apiCall('POST', '/recipe-imports', { group_id: groupId, share_id: shareId })
         .done(response => {
             sessionStorage.removeItem('pending_recipe_share');
+            sessionStorage.removeItem('dismissed_recipe_share');
             sessionStorage.setItem('active_recipe_import', String(response.id));
+            sessionStorage.removeItem('dismissed_recipe_import');
             recipeImportGroupId = groupId;
             $('#recipeImportGroupStep').addClass('hidden');
             pollRecipeImport();
@@ -2291,6 +2307,8 @@ function pollRecipeImport() {
                 clearInterval(recipeImportPollTimer);
                 recipeImportPollTimer = null;
                 resetRecipeImportProgress();
+                sessionStorage.removeItem('active_recipe_import');
+                sessionStorage.removeItem('dismissed_recipe_import');
                 $('#recipeImportStatus').text('לא ניתן היה לעבד את המתכון. נסו לשתף מקור אחר.');
                 if (recipeImport.failure_code) $('#recipeImportError').text(`פרטי תקלה: ${recipeImport.failure_code}`).removeClass('hidden');
             } else {
@@ -2299,6 +2317,13 @@ function pollRecipeImport() {
             }
         })
         .fail(xhr => {
+            if (xhr.status === 404 || xhr.status === 410) {
+                clearInterval(recipeImportPollTimer);
+                recipeImportPollTimer = null;
+                resetRecipeImportProgress();
+                sessionStorage.removeItem('active_recipe_import');
+                sessionStorage.removeItem('dismissed_recipe_import');
+            }
             $('#recipeImportStatus').text('לא ניתן לבדוק את מצב הייבוא.');
             $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden');
         });
@@ -2350,6 +2375,7 @@ function confirmRecipeImport() {
     apiCall('POST', `/recipe-imports/${encodeURIComponent(importId)}/confirm`, { items })
         .done(() => {
             sessionStorage.removeItem('active_recipe_import');
+            sessionStorage.removeItem('dismissed_recipe_import');
             closeRecipeImportModal();
             const group = cachedGroups.find(entry => Number(entry.id) === recipeImportGroupId);
             if (group) showItems(group.id, group.name, !!group.can_rename, !!group.can_delete);
@@ -2359,7 +2385,8 @@ function confirmRecipeImport() {
         .always(() => $('#btnConfirmRecipeImport').prop('disabled', false));
 }
 
-$('#recipeImportClose').on('click', closeRecipeImportModal);
+$('#recipeImportClose').on('click', dismissRecipeImportModal);
+$('#btnDismissRecipeImport').on('click', dismissRecipeImportModal);
 $('#btnStartRecipeImport').on('click', startPendingRecipeImport);
 $('#btnConfirmRecipeImport').on('click', confirmRecipeImport);
 $('#recipeAnnouncementClose, #recipeAnnouncementOk').on('click', hideRecipeAnnouncement);
@@ -4349,10 +4376,12 @@ $(function () {
     }
     if (recipeShare && /^[a-f0-9-]{36}$/i.test(recipeShare)) {
         sessionStorage.setItem('pending_recipe_share', recipeShare.toLowerCase());
+        sessionStorage.removeItem('dismissed_recipe_share');
         history.replaceState(null, '', location.pathname);
     }
     if (recipeImport && /^[a-f0-9-]{36}$/i.test(recipeImport)) {
         sessionStorage.setItem('active_recipe_import', recipeImport.toLowerCase());
+        sessionStorage.removeItem('dismissed_recipe_import');
         history.replaceState(null, '', location.pathname);
     }
 
