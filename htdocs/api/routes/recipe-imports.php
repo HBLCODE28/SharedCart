@@ -161,6 +161,7 @@ if ('POST' === $method && null === $id) {
     }
     if (strlen($sourceText) > 200000) jsonError('Recipe text is too long', 422);
 
+    recipeImportReleaseStaleProcessing($dbh);
     $dbh->beginTransaction();
     try {
         if ('' !== $shareId) {

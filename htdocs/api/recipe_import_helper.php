@@ -25,6 +25,12 @@ function recipeImportDailyQuota(): int {
         : 4;
 }
 
+function recipeImportProcessingTimeoutMinutes(): int {
+    return defined('RECIPE_IMPORT_PROCESSING_TIMEOUT_MINUTES')
+        ? min(60, max(3, (int)constant('RECIPE_IMPORT_PROCESSING_TIMEOUT_MINUTES')))
+        : 10;
+}
+
 function recipeImportOpenAiKeyConfigured(): bool {
     return defined('OPENAI_API_KEY') && '' !== trim((string)constant('OPENAI_API_KEY'));
 }
@@ -169,4 +175,22 @@ function recipeImportActiveExists(PDO $dbh, int $userId): bool {
     );
     $statement->execute([':user_id' => $userId]);
     return (bool)$statement->fetchColumn();
+}
+
+function recipeImportReleaseStaleProcessing(PDO $dbh): int {
+    $minutes = recipeImportProcessingTimeoutMinutes();
+    $statement = $dbh->prepare(
+        "UPDATE recipe_imports
+            SET state = 'failed',
+                failure_code = CASE WHEN state = 'queued' THEN 'queue_timeout' ELSE 'processing_timeout' END,
+                failed_at = UTC_TIMESTAMP(),
+                expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), reserved_cost_usd = 0
+          WHERE (state = 'processing'
+                 AND started_at IS NOT NULL
+                 AND started_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL " . $minutes . " MINUTE))
+             OR (state = 'queued'
+                 AND created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL " . $minutes . ' MINUTE))'
+    );
+    $statement->execute();
+    return $statement->rowCount();
 }

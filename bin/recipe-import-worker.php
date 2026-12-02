@@ -180,6 +180,7 @@ if (PHP_SAPI === 'cli' && '--check-url' === ($argv[1] ?? '')) {
 
 $dbh = getDb();
 ensureRecipeImportSchema($dbh);
+recipeImportReleaseStaleProcessing($dbh);
 $expiredShares = $dbh->query('SELECT source_path FROM recipe_import_shares WHERE expires_at <= UTC_TIMESTAMP() LIMIT 100')->fetchAll();
 foreach ($expiredShares as $expiredShare) {
     $path = trim((string)($expiredShare['source_path'] ?? ''));
