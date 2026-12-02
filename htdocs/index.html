@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261202-recipe-launch-3">
+  <link rel="stylesheet" href="style.css?v=20261202-recipe-import-progress-1">
   </head>
   <body>
 
@@ -604,6 +604,10 @@
       <button id="recipeImportClose" type="button" class="report-close" aria-label="סגור ייבוא מתכון"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
       <h2 id="recipeImportTitle" class="report-title">ייבוא מתכון</h2>
       <p id="recipeImportStatus" class="report-target" role="status" aria-live="polite"></p>
+      <div id="recipeImportProgress" class="recipe-import-progress hidden">
+        <div id="recipeImportProgressBar" class="recipe-import-progress-track" role="progressbar" aria-label="התקדמות עיבוד המתכון" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <p id="recipeImportProgressText"></p>
+      </div>
       <div id="recipeImportGroupStep" class="hidden">
         <label class="report-label" for="recipeImportGroup">קבוצה לייבא אליה</label>
         <select id="recipeImportGroup"></select>
@@ -670,6 +674,6 @@
   <script src="i18n/pt.js?v=20261126-4"></script>
   <script src="i18n/ru.js?v=20261126-4"></script>
   <script src="i18n/ur.js?v=20261126-4"></script>
-  <script src="app.js?v=20261202-recipe-import-flow-1"></script>
+  <script src="app.js?v=20261202-recipe-import-progress-1"></script>
   </body>
   </html>
