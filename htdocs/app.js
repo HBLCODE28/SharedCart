@@ -2203,22 +2203,30 @@ function openPendingRecipeShare() {
         return;
     }
     if (!cachedGroups.length) return;
-    recipeImportGroupId = Number(cachedGroups.length === 1 ? cachedGroups[0].id : 0);
+    const onlyGroup = cachedGroups.length === 1 ? cachedGroups[0] : null;
+    recipeImportGroupId = Number(onlyGroup ? onlyGroup.id : 0);
     $('#recipeImportTitle').text('ייבוא מתכון');
-    $('#recipeImportStatus').text('בחרו את קבוצת הקניות שאליה יתווספו המרכיבים.');
+    $('#recipeImportStatus').text(onlyGroup ? 'המתכון נשלח לעיבוד…' : 'בחרו את קבוצת הקניות שאליה יתווספו המרכיבים.');
     $('#recipeImportError').text('').addClass('hidden');
-    $('#recipeImportReviewStep').addClass('hidden');
+    $('#recipeImportGroupStep, #recipeImportReviewStep').addClass('hidden');
     const $select = $('#recipeImportGroup').empty();
     cachedGroups.forEach(group => $select.append($('<option>').val(String(group.id)).text(group.name)));
     if (recipeImportGroupId) $select.val(String(recipeImportGroupId));
+
+    if (onlyGroup) {
+        showRecipeImportModal();
+        startPendingRecipeImport(recipeImportGroupId);
+        return;
+    }
+
     $('#recipeImportGroupStep').removeClass('hidden');
     showRecipeImportModal();
     setTimeout(() => $('#recipeImportGroup').trigger('focus'), 0);
 }
 
-function startPendingRecipeImport() {
+function startPendingRecipeImport(preselectedGroupId = 0) {
     const shareId = pendingRecipeShareId();
-    const groupId = Number($('#recipeImportGroup').val());
+    const groupId = Number(preselectedGroupId || $('#recipeImportGroup').val());
     if (!shareId || !groupId) return;
     $('#btnStartRecipeImport').prop('disabled', true);
     $('#recipeImportStatus').text('המתכון נשלח לעיבוד…');
