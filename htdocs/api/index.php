@@ -45,6 +45,7 @@ if ('auth' === $resource || 'invite' === $resource || 'profile' === $resource) {
     $id = isset($parts[1]) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i', (string)$parts[1])
         ? strtolower((string)$parts[1])
         : null;
+    $sub = $parts[2] ?? '';
 } elseif ('admin' === $resource) {
     $adminSection = $parts[1] ?? 'overview';
     if (isset($parts[2]) && ctype_digit((string)$parts[2])) {
