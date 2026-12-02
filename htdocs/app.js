@@ -400,6 +400,8 @@ let languageReturnFocus = null;
 let recipeImportReturnFocus = null;
 let recipeImportGroupId = null;
 let recipeImportPollTimer = null;
+let recipeImportProgressTimer = null;
+let recipeImportStartedAt = 0;
 let recipeAnnouncementReturnFocus = null;
 let recipeAnnouncementChecked = false;
 const shareLinkCache = new Map();
@@ -2185,9 +2187,35 @@ function showRecipeImportModal() {
 function closeRecipeImportModal() {
     clearInterval(recipeImportPollTimer);
     recipeImportPollTimer = null;
+    resetRecipeImportProgress();
     $('#recipeImportModal').addClass('hidden');
     $('body').removeClass('report-modal-open');
     if (recipeImportReturnFocus instanceof HTMLElement) recipeImportReturnFocus.focus();
+}
+
+function resetRecipeImportProgress() {
+    clearInterval(recipeImportProgressTimer);
+    recipeImportProgressTimer = null;
+    recipeImportStartedAt = 0;
+    $('#recipeImportProgress').addClass('hidden');
+    $('#recipeImportProgressBar').attr({ 'aria-valuenow': 0, 'aria-valuetext': '' }).find('span').css('width', '0%');
+    $('#recipeImportProgressText').text('');
+}
+
+function showRecipeImportProgress() {
+    if (!recipeImportStartedAt) recipeImportStartedAt = Date.now();
+    const update = () => {
+        const elapsedSeconds = Math.max(0, Math.floor((Date.now() - recipeImportStartedAt) / 1000));
+        const percent = Math.min(92, 12 + Math.floor(elapsedSeconds * 1.2));
+        let message = 'זמן משוער: עד דקה.';
+        if (elapsedSeconds >= 60) message = 'העיבוד נמשך מעט יותר מהרגיל. אפשר להשאיר את המסך פתוח.';
+        else if (elapsedSeconds >= 25) message = 'מזהים את מרכיבי המתכון. נותרו בדרך כלל כמה שניות.';
+        $('#recipeImportProgress').removeClass('hidden');
+        $('#recipeImportProgressBar').attr({ 'aria-valuenow': percent, 'aria-valuetext': message }).find('span').css('width', `${percent}%`);
+        $('#recipeImportProgressText').text(message);
+    };
+    update();
+    if (!recipeImportProgressTimer) recipeImportProgressTimer = setInterval(update, 1000);
 }
 
 function openPendingRecipeShare() {
@@ -2203,6 +2231,7 @@ function openPendingRecipeShare() {
         return;
     }
     if (!cachedGroups.length) return;
+    resetRecipeImportProgress();
     const onlyGroup = cachedGroups.length === 1 ? cachedGroups[0] : null;
     recipeImportGroupId = Number(onlyGroup ? onlyGroup.id : 0);
     $('#recipeImportTitle').text('ייבוא מתכון');
@@ -2230,6 +2259,7 @@ function startPendingRecipeImport(preselectedGroupId = 0) {
     if (!shareId || !groupId) return;
     $('#btnStartRecipeImport').prop('disabled', true);
     $('#recipeImportStatus').text('המתכון נשלח לעיבוד…');
+    showRecipeImportProgress();
     apiCall('POST', '/recipe-imports', { group_id: groupId, share_id: shareId })
         .done(response => {
             sessionStorage.removeItem('pending_recipe_share');
@@ -2239,6 +2269,7 @@ function startPendingRecipeImport(preselectedGroupId = 0) {
             pollRecipeImport();
         })
         .fail(xhr => {
+            resetRecipeImportProgress();
             $('#recipeImportStatus').text('');
             $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden');
         })
@@ -2254,10 +2285,13 @@ function pollRecipeImport() {
             if (recipeImport.state === 'ready') {
                 clearInterval(recipeImportPollTimer);
                 recipeImportPollTimer = null;
+                resetRecipeImportProgress();
                 renderRecipeImportReview(recipeImport);
             } else if (recipeImport.state === 'failed') {
+                resetRecipeImportProgress();
                 $('#recipeImportStatus').text('לא ניתן היה לעבד את המתכון. נסו לשתף מקור אחר.');
             } else {
+                showRecipeImportProgress();
                 $('#recipeImportStatus').text('המתכון עדיין בעיבוד. אפשר להשאיר מסך זה פתוח.');
             }
         })
@@ -2267,6 +2301,7 @@ function pollRecipeImport() {
 }
 
 function renderRecipeImportReview(recipeImport) {
+    resetRecipeImportProgress();
     recipeImportGroupId = Number(recipeImport.group_id || recipeImportGroupId);
     const ingredients = Array.isArray(recipeImport.result?.ingredients) ? recipeImport.result.ingredients : [];
     $('#recipeImportTitle').text('בדיקת מרכיבי המתכון');
