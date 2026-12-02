@@ -369,6 +369,8 @@ let languageReturnFocus = null;
 let recipeImportReturnFocus = null;
 let recipeImportGroupId = null;
 let recipeImportPollTimer = null;
+let recipeAnnouncementReturnFocus = null;
+let recipeAnnouncementChecked = false;
 const shareLinkCache = new Map();
 const shareLinkRequests = new Map();
 
@@ -833,6 +835,10 @@ function hideStyledAlert(confirmed = false) {
 
 $(document).on('keydown', event => {
     if (event.key === 'Escape') {
+        if (!$('#recipeAnnouncementModal').hasClass('hidden')) {
+            hideRecipeAnnouncement();
+            return;
+        }
         if (!$('#languageModal').hasClass('hidden')) {
             hideLanguageModal();
             return;
@@ -864,7 +870,19 @@ $(document).on('keydown', event => {
         closeMobileGroupMenu();
     }
 
-    if (event.key === 'Tab' && !$('#languageModal').hasClass('hidden')) {
+    if (event.key === 'Tab' && !$('#recipeAnnouncementModal').hasClass('hidden')) {
+        const focusable = $('#recipeAnnouncementModal').find('button:visible').toArray();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    } else if (event.key === 'Tab' && !$('#languageModal').hasClass('hidden')) {
         const focusable = $('#languageModal').find('button:visible').toArray();
         if (!focusable.length) return;
         const first = focusable[0];
@@ -2035,6 +2053,7 @@ function renderGroups(groups) {
     if (!groups.length) {
         sessionStorage.removeItem('last_group');
         $list.append($('<li style="color:var(--text-2);font-size:14px;padding:8px 0">').text(uiText('message149')));
+        checkRecipeAnnouncement();
         return;
     }
 
@@ -2078,6 +2097,48 @@ function renderGroups(groups) {
         $list.append($('<li class="group-item">').append($open, $actions));
     });
     openPendingRecipeShare();
+    checkRecipeAnnouncement();
+}
+
+function recipeAnnouncementPlatformMessage() {
+    const ua = navigator.userAgent || '';
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isIos) return 'באייפון: כדי לשתף מתכונים ישירות, התקינו את SharedCart במסך הבית. קיצור הדרך יופיע כאן כאשר יוגדר.';
+    if (isAndroid && !standalone) return 'ב-Android יש להתקין את SharedCart כאפליקציה כדי שיופיע בתפריט השיתוף של המכשיר.';
+    return '';
+}
+
+function showRecipeAnnouncement() {
+    recipeAnnouncementReturnFocus = document.activeElement;
+    const platformMessage = recipeAnnouncementPlatformMessage();
+    $('#recipeAnnouncementPlatform').text(platformMessage).toggleClass('hidden', !platformMessage);
+    $('body').addClass('recipe-announcement-open');
+    $('#recipeAnnouncementModal').removeClass('hidden');
+    setTimeout(() => $('#recipeAnnouncementClose').trigger('focus'), 0);
+}
+
+function hideRecipeAnnouncement() {
+    const $modal = $('#recipeAnnouncementModal');
+    if ($modal.hasClass('hidden')) return;
+    $modal.addClass('hidden');
+    $('body').removeClass('recipe-announcement-open');
+    if (recipeAnnouncementReturnFocus instanceof HTMLElement && document.contains(recipeAnnouncementReturnFocus)) recipeAnnouncementReturnFocus.focus();
+    recipeAnnouncementReturnFocus = null;
+    apiCall('POST', '/profile/announcements', { announcement_id: 'recipe_import_launch_v1' });
+}
+
+function checkRecipeAnnouncement() {
+    if (recipeAnnouncementChecked || !hasAuthenticatedSession || !$('#screenGroups').is(':visible')) return;
+    const activeDialog = '#recipeImportModal, #uiAlertModal, #languageModal, #profileModal, #reportModal, #aboutModal, #commentsModal, #itemActionsModal, #shareChoiceModal';
+    if ($(activeDialog).filter(':not(.hidden)').length) return;
+    recipeAnnouncementChecked = true;
+    apiCall('GET', '/profile/announcements')
+        .done(response => {
+            if (!response.recipe_import_launch_v1_dismissed) showRecipeAnnouncement();
+        })
+        .fail(() => { recipeAnnouncementChecked = false; });
 }
 
 function pendingRecipeShareId() {
@@ -2221,6 +2282,7 @@ function confirmRecipeImport() {
 $('#recipeImportClose').on('click', closeRecipeImportModal);
 $('#btnStartRecipeImport').on('click', startPendingRecipeImport);
 $('#btnConfirmRecipeImport').on('click', confirmRecipeImport);
+$('#recipeAnnouncementClose, #recipeAnnouncementOk').on('click', hideRecipeAnnouncement);
 
 let createGroupReturnFocus = null;
 
@@ -4199,6 +4261,7 @@ $(function () {
     const params = new URLSearchParams(location.search);
     const inviteToken = params.get('t');
     const recipeShare = params.get('recipe_share');
+    const recipeImport = params.get('recipe_import');
 
     if (inviteToken) {
         sessionStorage.setItem('pending_invite', inviteToken);
@@ -4206,6 +4269,10 @@ $(function () {
     }
     if (recipeShare && /^[a-f0-9-]{36}$/i.test(recipeShare)) {
         sessionStorage.setItem('pending_recipe_share', recipeShare.toLowerCase());
+        history.replaceState(null, '', location.pathname);
+    }
+    if (recipeImport && /^[a-f0-9-]{36}$/i.test(recipeImport)) {
+        sessionStorage.setItem('active_recipe_import', recipeImport.toLowerCase());
         history.replaceState(null, '', location.pathname);
     }
 
