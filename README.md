@@ -66,6 +66,21 @@ SharedCart is a mobile-friendly PHP web application for keeping a group shopping
 3. Configure a PHP-capable web server with `htdocs/` as its document root.
 4. Open the site in a browser and create an account.
 
+### Recipe-import configuration
+
+Keep the following values only in the protected server `config.php`; never put the API key in browser code, a service worker, or this repository.
+
+```php
+const OPENAI_API_KEY = 'your-secret-key';
+const OPENAI_RECIPE_MODEL = 'gpt-6-luna';
+const OPENAI_TRANSCRIPTION_MODEL = 'gpt-transcribe';
+const RECIPE_IMPORT_MONTHLY_BUDGET_USD = 15.00;
+const RECIPE_IMPORT_MAX_COST_USD = 0.03;
+const RECIPE_IMPORT_DAILY_QUOTA = 4;
+```
+
+The recipe-import API reserves at most `$0.03` before processing each recipe and stops accepting new imports when the shared `$15` monthly budget is exhausted. Administrators can export the content-free JSON cost report from `GET /api/recipe-imports?report=1`.
+
 Configuration, credentials, uploads, and generated reports are intentionally excluded from Git. Do not commit them.
 
 ## Quality checks

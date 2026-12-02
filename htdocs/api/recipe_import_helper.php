@@ -1,0 +1,144 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../../secret/config.php';
+
+const RECIPE_IMPORT_STATE_QUEUED = 'queued';
+const RECIPE_IMPORT_STATE_READY = 'ready';
+const RECIPE_IMPORT_STATE_FAILED = 'failed';
+
+function recipeImportMonthlyBudgetUsd(): float {
+    return defined('RECIPE_IMPORT_MONTHLY_BUDGET_USD')
+        ? max(0.0, (float)constant('RECIPE_IMPORT_MONTHLY_BUDGET_USD'))
+        : 15.0;
+}
+
+function recipeImportMaximumCostUsd(): float {
+    return defined('RECIPE_IMPORT_MAX_COST_USD')
+        ? max(0.001, (float)constant('RECIPE_IMPORT_MAX_COST_USD'))
+        : 0.03;
+}
+
+function recipeImportDailyQuota(): int {
+    return defined('RECIPE_IMPORT_DAILY_QUOTA')
+        ? max(1, (int)constant('RECIPE_IMPORT_DAILY_QUOTA'))
+        : 4;
+}
+
+function recipeImportOpenAiKeyConfigured(): bool {
+    return defined('OPENAI_API_KEY') && '' !== trim((string)constant('OPENAI_API_KEY'));
+}
+
+function ensureRecipeImportSchema(PDO $dbh): void {
+    static $ready = false;
+    if ($ready) return;
+
+    $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_imports (
+        id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        user_id INT UNSIGNED NOT NULL,
+        group_id INT UNSIGNED NULL,
+        state ENUM('queued','processing','needs_input','ready','failed','cancelled','applied','expired') NOT NULL DEFAULT 'queued',
+        source_type ENUM('url','text','image','video') NOT NULL,
+        source_url VARCHAR(2048) NULL,
+        source_text MEDIUMTEXT NULL,
+        source_path VARCHAR(512) NULL,
+        result_json MEDIUMTEXT NULL,
+        reserved_cost_usd DECIMAL(10,4) NOT NULL DEFAULT 0,
+        estimated_cost_usd DECIMAL(10,4) NOT NULL DEFAULT 0,
+        input_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+        output_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        started_at DATETIME NULL,
+        ready_at DATETIME NULL,
+        expires_at DATETIME NULL,
+        applied_at DATETIME NULL,
+        failed_at DATETIME NULL,
+        failure_code VARCHAR(64) NULL,
+        PRIMARY KEY (id),
+        KEY idx_recipe_import_user_created (user_id, created_at),
+        KEY idx_recipe_import_user_state (user_id, state),
+        KEY idx_recipe_import_state_created (state, created_at),
+        KEY idx_recipe_import_cost_created (created_at, estimated_cost_usd)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_import_usage (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        recipe_import_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        operation ENUM('extraction','transcription','vision') NOT NULL,
+        model VARCHAR(100) NOT NULL,
+        input_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+        output_tokens INT UNSIGNED NOT NULL DEFAULT 0,
+        media_seconds DECIMAL(8,2) NOT NULL DEFAULT 0,
+        image_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+        estimated_cost_usd DECIMAL(10,4) NOT NULL DEFAULT 0,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        KEY idx_recipe_usage_import (recipe_import_id, created_at),
+        KEY idx_recipe_usage_created (created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $ready = true;
+}
+
+function recipeImportMonthlySpend(PDO $dbh): float {
+    $statement = $dbh->query(
+        "SELECT COALESCE(SUM(reserved_cost_usd), 0)
+           FROM recipe_imports
+          WHERE created_at >= DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-01 00:00:00')
+            AND state NOT IN ('cancelled', 'expired')"
+    );
+    return (float)$statement->fetchColumn();
+}
+
+function recipeImportBudgetStatus(PDO $dbh): array {
+    $budget = recipeImportMonthlyBudgetUsd();
+    $spent = recipeImportMonthlySpend($dbh);
+    return [
+        'monthly_budget_usd' => $budget,
+        'reserved_usd' => round($spent, 4),
+        'remaining_usd' => round(max(0, $budget - $spent), 4),
+        'per_import_max_usd' => recipeImportMaximumCostUsd(),
+        'accepting_imports' => $budget >= $spent + recipeImportMaximumCostUsd(),
+    ];
+}
+
+function recipeImportUserCanAdd(PDO $dbh, int $userId, int $groupId): bool {
+    $statement = $dbh->prepare(
+        'SELECT 1
+           FROM group_members gm
+           JOIN `groups` g ON g.id = gm.group_id AND g.deleted_at IS NULL
+          WHERE gm.group_id = :group_id AND gm.user_id = :user_id
+          LIMIT 1'
+    );
+    $statement->execute([':group_id' => $groupId, ':user_id' => $userId]);
+    return (bool)$statement->fetchColumn();
+}
+
+function recipeImportId(): string {
+    $bytes = random_bytes(16);
+    $hex = bin2hex($bytes);
+    return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-'
+        . substr($hex, 16, 4) . '-' . substr($hex, 20);
+}
+
+function recipeImportDailyCount(PDO $dbh, int $userId): int {
+    $statement = $dbh->prepare(
+        'SELECT COUNT(*) FROM recipe_imports
+          WHERE user_id = :user_id
+            AND created_at >= UTC_DATE()
+            AND created_at < DATE_ADD(UTC_DATE(), INTERVAL 1 DAY)'
+    );
+    $statement->execute([':user_id' => $userId]);
+    return (int)$statement->fetchColumn();
+}
+
+function recipeImportActiveExists(PDO $dbh, int $userId): bool {
+    $statement = $dbh->prepare(
+        "SELECT 1 FROM recipe_imports
+          WHERE user_id = :user_id
+            AND state IN ('queued', 'processing', 'needs_input')
+          LIMIT 1"
+    );
+    $statement->execute([':user_id' => $userId]);
+    return (bool)$statement->fetchColumn();
+}

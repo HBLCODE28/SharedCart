@@ -41,6 +41,10 @@ $serverResponseLogged = false;
 
 if ('auth' === $resource || 'invite' === $resource || 'profile' === $resource) {
     $sub = $parts[1] ?? '';
+} elseif ('recipe-imports' === $resource) {
+    $id = isset($parts[1]) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i', (string)$parts[1])
+        ? strtolower((string)$parts[1])
+        : null;
 } elseif ('admin' === $resource) {
     $adminSection = $parts[1] ?? 'overview';
     if (isset($parts[2]) && ctype_digit((string)$parts[2])) {
@@ -89,6 +93,7 @@ try {
         'notifications' => require __DIR__ . '/routes/notifications.php',
         'activity'      => require __DIR__ . '/routes/activity.php',
         'reports'       => require __DIR__ . '/routes/reports.php',
+        'recipe-imports' => require __DIR__ . '/routes/recipe-imports.php',
         'admin'         => require __DIR__ . '/routes/admin.php',
         default         => jsonError('Not found', 404),
     };
