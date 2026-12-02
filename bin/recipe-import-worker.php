@@ -148,6 +148,36 @@ function workerCallOpenAi(string $evidence, array $imagePaths = []): array {
     return [$result, (int)($body['usage']['input_tokens'] ?? 0), (int)($body['usage']['output_tokens'] ?? 0), (string)($payload['model'])];
 }
 
+if (PHP_SAPI === 'cli' && '--check-url' === ($argv[1] ?? '')) {
+    $url = trim((string)($argv[2] ?? ''));
+    if ('' === $url) {
+        fwrite(STDERR, "Usage: recipe-import-worker.php --check-url <https://recipe-url>\n");
+        exit(64);
+    }
+    if (!recipeImportOpenAiKeyConfigured()) {
+        fwrite(STDERR, "OPENAI_API_KEY is not configured.\n");
+        exit(78);
+    }
+
+    try {
+        $evidence = workerExtractRecipeEvidence($url, true);
+        if ('' === trim($evidence)) throw new RuntimeException('no_usable_evidence');
+        [$result, $inputTokens, $outputTokens, $model] = workerCallOpenAi($evidence);
+        fwrite(STDOUT, json_encode([
+            'source_url' => $url,
+            'model' => $model,
+            'evidence_characters' => mb_strlen($evidence, 'UTF-8'),
+            'input_tokens' => $inputTokens,
+            'output_tokens' => $outputTokens,
+            'ingredients' => $result['ingredients'],
+        ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . PHP_EOL);
+    } catch (Throwable $e) {
+        fwrite(STDERR, 'Recipe check failed: ' . $e->getMessage() . PHP_EOL);
+        exit(1);
+    }
+    exit(0);
+}
+
 $dbh = getDb();
 ensureRecipeImportSchema($dbh);
 $expiredShares = $dbh->query('SELECT source_path FROM recipe_import_shares WHERE expires_at <= UTC_TIMESTAMP() LIMIT 100')->fetchAll();
