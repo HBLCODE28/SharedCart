@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261202-recipe-launch-1">
+  <link rel="stylesheet" href="style.css?v=20261202-recipe-launch-2">
   </head>
   <body>
 
@@ -618,12 +618,40 @@
     </div>
   </div>
 
-  <div id="recipeAnnouncementModal" class="recipe-announcement-modal hidden" role="dialog" aria-modal="true" aria-labelledby="recipeAnnouncementTitle">
+  <div id="recipeAnnouncementModal" class="recipe-announcement-modal hidden" role="dialog" aria-modal="true" aria-labelledby="recipeAnnouncementTitle" aria-describedby="recipeAnnouncementDescription">
     <div class="recipe-announcement-card" dir="rtl">
-      <span class="recipe-announcement-label">עדכון גרסה חדש</span><button id="recipeAnnouncementClose" type="button" class="recipe-announcement-close" aria-label="סגור הודעת עדכון"><svg class="icon tabler-icon" aria-hidden="true"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
-      <h2 id="recipeAnnouncementTitle">מהמתכון ישר לרשימת הקניות</h2><p>מצאתם מתכון שאהבתם? מעכשיו אפשר לשתף אותו ישירות עם SharedCart, והמערכת תזהה את המצרכים ותחשב את כמויות הקנייה עבורכם.</p>
-      <section class="recipe-announcement-steps" aria-labelledby="recipeAnnouncementHow"><h3 id="recipeAnnouncementHow">איך זה עובד?</h3><div><svg><use href="/img/tabler-icons.svg#tabler-share"></use></svg><span><strong>משתפים מתכון</strong><small>מאתרי מתכונים, TikTok, Instagram או Facebook.</small></span></div><div><svg><use href="/img/tabler-icons.svg#tabler-users"></use></svg><span><strong>בוחרים את קבוצת הקניות</strong><small>המערכת תזהה את המצרכים ותחשב את כמויות הקנייה.</small></span></div><div><svg><use href="/img/tabler-icons.svg#tabler-list-details"></use></svg><span><strong>מאשרים ומוסיפים לרשימה</strong><small>אפשר לערוך שמות, לשנות כמויות ולבחור אילו מצרכים להוסיף.</small></span></div></section>
-      <p id="recipeAnnouncementPlatform" class="recipe-announcement-platform hidden"></p><button id="recipeAnnouncementOk" type="button" class="btn-primary recipe-announcement-ok">הבנתי, מעולה!</button><small>SharedCart - קניות משותפות, פשוט יותר.</small>
+      <div class="recipe-announcement-scroll">
+      <div class="recipe-announcement-header">
+        <span class="recipe-announcement-label"><span aria-hidden="true"></span>חדש בסל השיתופי</span>
+        <button id="recipeAnnouncementClose" type="button" class="recipe-announcement-close" aria-label="סגור הודעת עדכון"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      </div>
+      <div class="recipe-announcement-hero" aria-hidden="true">
+        <div class="recipe-hero-card recipe-hero-source">
+          <div class="recipe-hero-heading"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-list-details"></use></svg><span>מתכון</span></div>
+          <div class="recipe-hero-line"><i></i><i></i></div>
+          <div class="recipe-hero-line"><i></i><i></i></div>
+          <div class="recipe-hero-line"><i></i><i></i></div>
+        </div>
+        <span class="recipe-hero-transfer"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-share"></use></svg></span>
+        <div class="recipe-hero-card recipe-hero-destination">
+          <div class="recipe-hero-heading"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-shopping-cart"></use></svg><span>רשימת קניות</span></div>
+          <div class="recipe-hero-item"><span>עגבניות</span><b>4</b></div>
+          <div class="recipe-hero-item"><span>פסטה</span><b>1</b></div>
+          <div class="recipe-hero-item"><span>שמן זית</span><b>1</b></div>
+        </div>
+      </div>
+      <h2 id="recipeAnnouncementTitle">מהמתכון ישר לרשימת הקניות</h2>
+      <p id="recipeAnnouncementDescription">מצאתם מתכון שאהבתם? שתפו אותו עם SharedCart, והמערכת תזהה את המצרכים ותחשב את כמויות הקנייה עבורכם.</p>
+      <section class="recipe-announcement-steps" aria-labelledby="recipeAnnouncementHow">
+        <h3 id="recipeAnnouncementHow">איך זה עובד?</h3>
+        <div><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-share"></use></svg><span><strong>משתפים מתכון</strong><small>מאתרי מתכונים, TikTok, Instagram או Facebook.</small></span></div>
+        <div><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-users"></use></svg><span><strong>בוחרים את קבוצת הקניות</strong><small>המערכת תזהה את המצרכים ותחשב את כמויות הקנייה.</small></span></div>
+        <div><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-list-details"></use></svg><span><strong>מאשרים ומוסיפים לרשימה</strong><small>עורכים שמות, משנים כמויות ובוחרים מה להוסיף.</small></span></div>
+      </section>
+      <p id="recipeAnnouncementPlatform" class="recipe-announcement-platform hidden"></p>
+      <button id="recipeAnnouncementOk" type="button" class="btn-primary recipe-announcement-ok">הבנתי, מעולה!</button>
+      <small>SharedCart - קניות משותפות, פשוט יותר.</small>
+      </div>
     </div>
   </div>
 
