@@ -15,7 +15,10 @@
     "params": {
       "title": "title",
       "text": "text",
-      "url": "url"
+      "url": "url",
+      "files": [
+        { "name": "files", "accept": ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "video/quicktime"] }
+      ]
     }
   },
   "icons": [

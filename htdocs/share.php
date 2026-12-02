@@ -13,6 +13,7 @@ if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? 'GET')) {
 $url = trim((string)($_POST['url'] ?? ''));
 $text = trim((string)($_POST['text'] ?? ''));
 $title = trim((string)($_POST['title'] ?? ''));
+$file = $_FILES['files'] ?? null;
 if ('' === $text && '' !== $title) $text = $title;
 if (strlen($url) > 2048 || strlen($text) > 200000) {
     http_response_code(422);
@@ -26,7 +27,7 @@ if ('' !== $url) {
         exit('Shared recipe link is invalid.');
     }
 }
-if ('' === $url && '' === $text) {
+if ('' === $url && '' === $text && !is_array($file)) {
     http_response_code(422);
     exit('Share a recipe link or text.');
 }
@@ -35,14 +36,42 @@ try {
     $dbh = getDb();
     ensureRecipeImportSchema($dbh);
     $id = recipeImportId();
+    $sourceType = '' !== $url ? 'url' : 'text';
+    $sourcePath = null;
+    $sourceMime = null;
+    if (is_array($file) && UPLOAD_ERR_NO_FILE !== (int)($file['error'] ?? UPLOAD_ERR_NO_FILE)) {
+        if (UPLOAD_ERR_OK !== (int)($file['error'] ?? UPLOAD_ERR_NO_FILE) || !is_uploaded_file((string)($file['tmp_name'] ?? ''))) {
+            throw new RuntimeException('invalid_shared_upload');
+        }
+        $size = (int)($file['size'] ?? 0);
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file((string)$file['tmp_name']);
+        $imageMimes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $videoMimes = ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov'];
+        if (isset($imageMimes[$mime]) && $size > 0 && $size <= 12 * 1024 * 1024 && false !== @getimagesize((string)$file['tmp_name'])) {
+            $sourceType = 'image';
+            $extension = $imageMimes[$mime];
+        } elseif (isset($videoMimes[$mime]) && $size > 0 && $size <= 80 * 1024 * 1024) {
+            $sourceType = 'video';
+            $extension = $videoMimes[$mime];
+        } else {
+            throw new RuntimeException('unsupported_shared_upload');
+        }
+        $directory = recipeImportStorageDirectory();
+        if (!is_dir($directory) || !is_writable($directory)) throw new RuntimeException('recipe_storage_unavailable');
+        $sourcePath = $directory . '/' . $id . '.' . $extension;
+        if (!move_uploaded_file((string)$file['tmp_name'], $sourcePath)) throw new RuntimeException('recipe_upload_staging_failed');
+        chmod($sourcePath, 0600);
+        $sourceMime = $mime;
+    }
     $statement = $dbh->prepare(
-        'INSERT INTO recipe_import_shares (id, source_url, source_text, expires_at)
-         VALUES (:id, :url, :text, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 HOUR))'
+        'INSERT INTO recipe_import_shares (id, source_type, source_url, source_text, source_path, source_mime, expires_at)
+         VALUES (:id, :source_type, :url, :text, :source_path, :source_mime, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 HOUR))'
     );
-    $statement->execute([':id' => $id, ':url' => '' !== $url ? $url : null, ':text' => '' !== $text ? $text : null]);
+    $statement->execute([':id' => $id, ':source_type' => $sourceType, ':url' => '' !== $url ? $url : null, ':text' => '' !== $text ? $text : null, ':source_path' => $sourcePath, ':source_mime' => $sourceMime]);
     header('Cache-Control: no-store');
     header('Location: /index.html?recipe_share=' . rawurlencode($id), true, 303);
 } catch (Throwable $e) {
+    if (isset($sourcePath) && is_string($sourcePath) && is_file($sourcePath)) @unlink($sourcePath);
     error_log('Recipe share staging failed: ' . $e->getMessage());
     http_response_code(503);
     exit('Recipe sharing is temporarily unavailable.');

@@ -29,6 +29,12 @@ function recipeImportOpenAiKeyConfigured(): bool {
     return defined('OPENAI_API_KEY') && '' !== trim((string)constant('OPENAI_API_KEY'));
 }
 
+function recipeImportStorageDirectory(): string {
+    return defined('RECIPE_IMPORT_STORAGE_DIR')
+        ? rtrim((string)constant('RECIPE_IMPORT_STORAGE_DIR'), '/')
+        : '/var/www/sharedcart-private/recipe-imports';
+}
+
 function ensureRecipeImportSchema(PDO $dbh): void {
     static $ready = false;
     if ($ready) return;
@@ -79,14 +85,25 @@ function ensureRecipeImportSchema(PDO $dbh): void {
 
     $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_import_shares (
         id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        source_type ENUM('url','text','image','video') NOT NULL DEFAULT 'text',
         source_url VARCHAR(2048) NULL,
         source_text MEDIUMTEXT NULL,
+        source_path VARCHAR(512) NULL,
+        source_mime VARCHAR(100) NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         expires_at DATETIME NOT NULL,
         claimed_at DATETIME NULL,
         PRIMARY KEY (id),
         KEY idx_recipe_import_share_expiry (expires_at, claimed_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $shareColumns = $dbh->query('SHOW COLUMNS FROM recipe_import_shares')->fetchAll(PDO::FETCH_COLUMN);
+    foreach ([
+        'source_type' => "ALTER TABLE recipe_import_shares ADD COLUMN source_type ENUM('url','text','image','video') NOT NULL DEFAULT 'text' AFTER id",
+        'source_path' => 'ALTER TABLE recipe_import_shares ADD COLUMN source_path VARCHAR(512) NULL AFTER source_text',
+        'source_mime' => 'ALTER TABLE recipe_import_shares ADD COLUMN source_mime VARCHAR(100) NULL AFTER source_path',
+    ] as $column => $statement) {
+        if (!in_array($column, $shareColumns, true)) $dbh->exec($statement);
+    }
 
     $ready = true;
 }
