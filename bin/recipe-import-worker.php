@@ -88,6 +88,22 @@ function workerVideoFrames(string $sourcePath): array {
     return [$frames, $directory];
 }
 
+function workerOpenAiOutputText(array $body): string {
+    $outputText = trim((string)($body['output_text'] ?? ''));
+    if ('' !== $outputText) return $outputText;
+
+    $parts = [];
+    foreach ((array)($body['output'] ?? []) as $output) {
+        if (!is_array($output) || 'message' !== ($output['type'] ?? '')) continue;
+        foreach ((array)($output['content'] ?? []) as $content) {
+            if (!is_array($content) || 'output_text' !== ($content['type'] ?? '') || !is_string($content['text'] ?? null)) continue;
+            $parts[] = $content['text'];
+        }
+    }
+
+    return trim(implode("\n", $parts));
+}
+
 function workerCallOpenAi(string $evidence, array $imagePaths = []): array {
     $schema = [
         'type' => 'object', 'additionalProperties' => false,
@@ -122,8 +138,9 @@ function workerCallOpenAi(string $evidence, array $imagePaths = []): array {
     curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 45, CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . OPENAI_API_KEY]]);
     $response = curl_exec($curl); $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE); curl_close($curl);
     $body = is_string($response) ? json_decode($response, true) : null;
-    if ($status < 200 || $status >= 300 || !is_array($body) || empty($body['output_text'])) throw new RuntimeException('openai_request_failed');
-    $result = json_decode((string)$body['output_text'], true);
+    $outputText = is_array($body) ? workerOpenAiOutputText($body) : '';
+    if ($status < 200 || $status >= 300 || '' === $outputText) throw new RuntimeException('openai_request_failed');
+    $result = json_decode($outputText, true);
     if (!is_array($result) || !is_array($result['ingredients'] ?? null)) throw new RuntimeException('invalid_model_output');
     foreach ($result['ingredients'] as $ingredient) {
         if (!is_array($ingredient) || '' === trim((string)($ingredient['name'] ?? '')) || (int)($ingredient['purchase_quantity'] ?? 0) < 1) throw new RuntimeException('invalid_model_output');
