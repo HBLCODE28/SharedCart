@@ -165,7 +165,7 @@ if ('POST' === $method && null === $id) {
     try {
         if ('' !== $shareId) {
             $share = $dbh->prepare(
-                'SELECT source_url, source_text
+                'SELECT source_type, source_url, source_text, source_path
                    FROM recipe_import_shares
                   WHERE id = :id AND claimed_at IS NULL AND expires_at > UTC_TIMESTAMP()
                   FOR UPDATE'
@@ -175,7 +175,11 @@ if ('POST' === $method && null === $id) {
             if (!$sharedSource) jsonError('Shared recipe expired or was already used', 410);
             $sourceUrl = trim((string)($sharedSource['source_url'] ?? ''));
             $sourceText = trim((string)($sharedSource['source_text'] ?? ''));
-            if ('' === $sourceUrl && '' === $sourceText) jsonError('Shared recipe has no usable content', 422);
+            $sourcePath = trim((string)($sharedSource['source_path'] ?? ''));
+            $sourceType = (string)($sharedSource['source_type'] ?? '');
+            if (!in_array($sourceType, ['url', 'text', 'image', 'video'], true) ||
+                ('image' !== $sourceType && 'video' !== $sourceType && '' === $sourceUrl && '' === $sourceText) ||
+                (in_array($sourceType, ['image', 'video'], true) && '' === $sourcePath)) jsonError('Shared recipe has no usable content', 422);
             $claimShare = $dbh->prepare('UPDATE recipe_import_shares SET claimed_at = UTC_TIMESTAMP() WHERE id = :id AND claimed_at IS NULL');
             $claimShare->execute([':id' => strtolower($shareId)]);
         }
@@ -191,17 +195,18 @@ if ('POST' === $method && null === $id) {
         $importId = recipeImportId();
         $statement = $dbh->prepare(
             'INSERT INTO recipe_imports
-                (id, user_id, group_id, source_type, source_url, source_text, reserved_cost_usd)
+                (id, user_id, group_id, source_type, source_url, source_text, source_path, reserved_cost_usd)
              VALUES
-                (:id, :user_id, :group_id, :source_type, :source_url, :source_text, :reserved_cost_usd)'
+                (:id, :user_id, :group_id, :source_type, :source_url, :source_text, :source_path, :reserved_cost_usd)'
         );
         $statement->execute([
             ':id' => $importId,
             ':user_id' => $uid,
             ':group_id' => $groupId,
-            ':source_type' => '' !== $sourceUrl ? 'url' : 'text',
+            ':source_type' => $sourceType ?? ('' !== $sourceUrl ? 'url' : 'text'),
             ':source_url' => '' !== $sourceUrl ? $sourceUrl : null,
             ':source_text' => '' !== $sourceText ? $sourceText : null,
+            ':source_path' => $sourcePath ?? null,
             ':reserved_cost_usd' => recipeImportMaximumCostUsd(),
         ]);
         $dbh->commit();
