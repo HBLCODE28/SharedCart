@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../../secret/config.php';
+require_once __DIR__ . '/../app_bootstrap.php';
 
 function appBaseUrl(): string {
     if (defined('APP_BASE_URL') && '' !== trim((string)APP_BASE_URL)) {
