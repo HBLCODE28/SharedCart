@@ -45,7 +45,7 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
 
 <IfModule mod_authz_core.c>
-  <FilesMatch "^(config|auth_helper|admin_helper|email_helper)\.php$">
+  <FilesMatch "^(config|auth_helper|admin_helper|email_helper|recipe_import_helper)\.php$">
     Require all denied
   </FilesMatch>
 </IfModule>
