@@ -56,6 +56,94 @@ if ('GET' === $method && null !== $id) {
     jsonOut($import);
 }
 
+if ('POST' === $method && null !== $id && 'confirm' === $sub) {
+    $body = json_decode(file_get_contents('php://input'), true);
+    if (!is_array($body) || !is_array($body['items'] ?? null)) jsonError('Recipe review items are required', 400);
+    if (count($body['items']) > 80) jsonError('Too many recipe items', 422);
+
+    $dbh->beginTransaction();
+    try {
+        $importStatement = $dbh->prepare(
+            "SELECT group_id, state, result_json, expires_at
+               FROM recipe_imports
+              WHERE id = :id AND user_id = :user_id
+              FOR UPDATE"
+        );
+        $importStatement->execute([':id' => (string)$id, ':user_id' => $uid]);
+        $import = $importStatement->fetch();
+        if (!$import) jsonError('Recipe import not found', 404);
+        if (RECIPE_IMPORT_STATE_READY !== $import['state']) jsonError('Recipe import is not ready for confirmation', 409);
+        if (!empty($import['expires_at']) && strtotime((string)$import['expires_at'] . ' UTC') <= time()) {
+            jsonError('Recipe import expired', 410);
+        }
+        $groupId = (int)$import['group_id'];
+        if (!$groupId || !recipeImportUserCanAdd($dbh, $uid, $groupId)) jsonError('Shopping group access was removed', 403);
+
+        $result = json_decode((string)$import['result_json'], true);
+        $ingredients = is_array($result['ingredients'] ?? null) ? $result['ingredients'] : [];
+        if (!$ingredients) jsonError('Recipe import has no ingredients to confirm', 409);
+        $seenIndexes = [];
+        $created = 0;
+        $updated = 0;
+
+        foreach ($body['items'] as $item) {
+            if (!is_array($item)) jsonError('Invalid recipe review item', 422);
+            $index = filter_var($item['source_index'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+            if (false === $index || !array_key_exists($index, $ingredients) || isset($seenIndexes[$index])) {
+                jsonError('Invalid recipe ingredient selection', 422);
+            }
+            $seenIndexes[$index] = true;
+            if (!filter_var($item['selected'] ?? false, FILTER_VALIDATE_BOOLEAN)) continue;
+
+            $name = trim((string)($item['name'] ?? ''));
+            $quantity = filter_var($item['purchase_quantity'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 999]]);
+            $decision = (string)($item['duplicate_decision'] ?? '');
+            if ('' === $name || strlen($name) > 200 || false === $quantity) jsonError('Invalid recipe ingredient', 422);
+            if (!in_array($decision, ['', 'keep', 'increase', 'replace'], true)) jsonError('Invalid duplicate decision', 422);
+
+            $existingStatement = $dbh->prepare(
+                'SELECT id, quantity
+                   FROM grocery_items
+                  WHERE group_id = :group_id AND name = :name AND deleted_at IS NULL
+                  LIMIT 1
+                  FOR UPDATE'
+            );
+            $existingStatement->execute([':group_id' => $groupId, ':name' => $name]);
+            $existing = $existingStatement->fetch();
+            if ($existing) {
+                if ('' === $decision) jsonError('Choose how to handle each duplicate ingredient', 409);
+                if ('keep' === $decision) continue;
+                $newQuantity = 'increase' === $decision ? (int)$existing['quantity'] + $quantity : $quantity;
+                if ($newQuantity > 999) jsonError('Ingredient quantity is too high', 422);
+                $updateStatement = $dbh->prepare('UPDATE grocery_items SET quantity = :quantity WHERE id = :id AND deleted_at IS NULL');
+                $updateStatement->execute([':quantity' => $newQuantity, ':id' => (int)$existing['id']]);
+                $activity = $dbh->prepare('INSERT INTO activity_log (group_id, user_id, item_id, action, item_name, quantity) VALUES (:group_id, :user_id, :item_id, "added", :name, :quantity)');
+                $activity->execute([':group_id' => $groupId, ':user_id' => $uid, ':item_id' => (int)$existing['id'], ':name' => $name, ':quantity' => $quantity]);
+                $updated++;
+                continue;
+            }
+            if ('' !== $decision) jsonError('Duplicate decision is only valid for an existing ingredient', 422);
+            $staple = !empty($ingredients[$index]['is_staple']) ? 1 : 0;
+            $createStatement = $dbh->prepare(
+                'INSERT INTO grocery_items (group_id, created_by, name, is_staple, is_not_needed, quantity)
+                 VALUES (:group_id, :user_id, :name, :is_staple, 0, :quantity)'
+            );
+            $createStatement->execute([':group_id' => $groupId, ':user_id' => $uid, ':name' => $name, ':is_staple' => $staple, ':quantity' => $quantity]);
+            $itemId = (int)$dbh->lastInsertId();
+            $activity = $dbh->prepare('INSERT INTO activity_log (group_id, user_id, item_id, action, item_name, quantity) VALUES (:group_id, :user_id, :item_id, "added", :name, :quantity)');
+            $activity->execute([':group_id' => $groupId, ':user_id' => $uid, ':item_id' => $itemId, ':name' => $name, ':quantity' => $quantity]);
+            $created++;
+        }
+        $done = $dbh->prepare("UPDATE recipe_imports SET state = 'applied', applied_at = UTC_TIMESTAMP(), result_json = NULL, source_text = NULL, source_url = NULL WHERE id = :id AND state = 'ready'");
+        $done->execute([':id' => (string)$id]);
+        $dbh->commit();
+    } catch (Throwable $e) {
+        if ($dbh->inTransaction()) $dbh->rollBack();
+        throw $e;
+    }
+    jsonOut(['state' => 'applied', 'created_items' => $created, 'updated_items' => $updated]);
+}
+
 if ('POST' === $method && null === $id) {
     if (!recipeImportOpenAiKeyConfigured()) jsonError('Recipe import is not configured', 503);
     $body = json_decode(file_get_contents('php://input'), true);
