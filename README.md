@@ -81,6 +81,12 @@ const RECIPE_IMPORT_DAILY_QUOTA = 4;
 
 The recipe-import API reserves at most `$0.03` before processing each recipe and stops accepting new imports when the shared `$15` monthly budget is exhausted. Administrators can export the content-free JSON cost report from `GET /api/recipe-imports?report=1`.
 
+Verify that the worker can authenticate to OpenAI and access the configured recipe model without submitting a recipe or generating model tokens:
+
+```bash
+sudo -u www-data /usr/bin/php /var/www/sharedcart.h1la.com/bin/recipe-import-worker.php --health-check
+```
+
 Configuration, credentials, uploads, and generated reports are intentionally excluded from Git. Do not commit them.
 
 ## Quality checks
