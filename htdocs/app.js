@@ -402,6 +402,7 @@ let recipeImportGroupId = null;
 let recipeImportPollTimer = null;
 let recipeImportProgressTimer = null;
 let recipeImportStartedAt = 0;
+let recipeImportPollInFlight = false;
 let recipeAnnouncementReturnFocus = null;
 let recipeAnnouncementChecked = false;
 const shareLinkCache = new Map();
@@ -2230,6 +2231,40 @@ function showRecipeImportProgress() {
     if (!recipeImportProgressTimer) recipeImportProgressTimer = setInterval(update, 1000);
 }
 
+function recipeImportResponseError(xhr) {
+    const response = xhr.responseJSON || (() => {
+        try { return JSON.parse(xhr.responseText); } catch (error) { return {}; }
+    })();
+    return String(response.error || response.message || '').trim();
+}
+
+function recipeImportRequestError(xhr) {
+    const message = recipeImportResponseError(xhr);
+    if ('he' !== currentLanguage) return apiErr(xhr);
+    const messages = {
+        'Another recipe import is still processing': 'כבר יש ייבוא מתכון בתהליך. אפשר להמתין לסיומו או לחזור לאפליקציה.',
+        'Recipe import is not configured': 'ייבוא מתכונים עדיין לא הוגדר בשרת.',
+        'Monthly recipe import budget reached': 'תקציב ייבוא המתכונים החודשי נוצל.',
+        'Daily recipe import quota reached': 'הגעתם למכסת ייבוא המתכונים היומית.',
+        'Shared recipe expired or was already used': 'קישור המתכון פג תוקף או שכבר נעשה בו שימוש.',
+    };
+    return messages[message] || apiErr(xhr);
+}
+
+function recipeImportFailureText(code) {
+    if ('he' !== currentLanguage) return `Import failed: ${code}`;
+    const messages = {
+        queue_timeout: 'הייבוא המתין זמן רב מדי להתחלת העיבוד. אפשר לנסות שוב.',
+        processing_timeout: 'העיבוד נמשך זמן רב מדי והופסק. אפשר לנסות שוב.',
+        recipe_url_http_403: 'אתר המתכון חסם גישה אוטומטית. נסו לשתף את טקסט המרכיבים במקום קישור.',
+        recipe_url_fetch_failed: 'לא ניתן להתחבר לאתר המתכון. נסו שוב או שתפו את טקסט המרכיבים.',
+        no_usable_evidence: 'לא נמצאו מספיק פרטי מתכון לעיבוד.',
+        openai_request_failed: 'שירות ניתוח המתכונים לא החזיר תוצאה. נסו שוב מאוחר יותר.',
+        invalid_model_output: 'לא ניתן היה לאמת את תוצאת ניתוח המתכון. נסו מקור אחר.',
+    };
+    return messages[code] || `פרטי תקלה: ${code}`;
+}
+
 function openPendingRecipeShare() {
     const shareId = pendingRecipeShareId();
     if (!shareId) {
@@ -2287,7 +2322,7 @@ function startPendingRecipeImport(preselectedGroupId = 0) {
         .fail(xhr => {
             resetRecipeImportProgress();
             $('#recipeImportStatus').text('לא ניתן להתחיל את ייבוא המתכון.');
-            $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden');
+            $('#recipeImportError').text(recipeImportRequestError(xhr)).removeClass('hidden');
         })
         .always(() => $('#btnStartRecipeImport').prop('disabled', false));
 }
@@ -2296,7 +2331,10 @@ function pollRecipeImport() {
     const importId = sessionStorage.getItem('active_recipe_import') || '';
     if (!importId) return;
     clearInterval(recipeImportPollTimer);
-    const check = () => apiCall('GET', `/recipe-imports/${encodeURIComponent(importId)}`)
+    const check = () => {
+        if (recipeImportPollInFlight) return;
+        recipeImportPollInFlight = true;
+        apiCall('GET', `/recipe-imports/${encodeURIComponent(importId)}`)
         .done(recipeImport => {
             if (recipeImport.state === 'ready') {
                 clearInterval(recipeImportPollTimer);
@@ -2310,7 +2348,7 @@ function pollRecipeImport() {
                 sessionStorage.removeItem('active_recipe_import');
                 sessionStorage.removeItem('dismissed_recipe_import');
                 $('#recipeImportStatus').text('לא ניתן היה לעבד את המתכון. נסו לשתף מקור אחר.');
-                if (recipeImport.failure_code) $('#recipeImportError').text(`פרטי תקלה: ${recipeImport.failure_code}`).removeClass('hidden');
+                if (recipeImport.failure_code) $('#recipeImportError').text(recipeImportFailureText(recipeImport.failure_code)).removeClass('hidden');
             } else {
                 showRecipeImportProgress();
                 $('#recipeImportStatus').text('המתכון עדיין בעיבוד. אפשר להשאיר מסך זה פתוח.');
@@ -2325,8 +2363,10 @@ function pollRecipeImport() {
                 sessionStorage.removeItem('dismissed_recipe_import');
             }
             $('#recipeImportStatus').text('לא ניתן לבדוק את מצב הייבוא.');
-            $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden');
-        });
+            $('#recipeImportError').text(recipeImportRequestError(xhr)).removeClass('hidden');
+        })
+        .always(() => { recipeImportPollInFlight = false; });
+    };
     check();
     recipeImportPollTimer = setInterval(check, 3500);
 }

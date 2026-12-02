@@ -46,7 +46,8 @@ function recipeImportNormalizeFetchUrl(string $url): array {
         !preg_match('/^[a-z0-9.-]+$/', $host) || !in_array($port, [80, 443], true)) {
         throw new RuntimeException('invalid_recipe_url');
     }
-    if (false !== filter_var($host, FILTER_VALIDATE_IP) && !recipeImportIsPublicIp($host)) {
+    if ('localhost' === $host || str_ends_with($host, '.localhost') ||
+        (false !== filter_var($host, FILTER_VALIDATE_IP) && !recipeImportIsPublicIp($host))) {
         throw new RuntimeException('unsafe_recipe_url');
     }
     return [$url, $scheme, rtrim($host, '.'), $port];
