@@ -1883,8 +1883,8 @@ body.report-modal-open{overflow:hidden}
   color:var(--text-2); text-align:center; scrollbar-width:thin;
 }
 .recipe-announcement-scroll{box-sizing:border-box;max-height:calc(100vh - 24px);max-height:calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:18px;scrollbar-gutter:stable}
-.recipe-announcement-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.recipe-announcement-label{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:var(--radius);background:var(--pastel-bg);color:var(--cyan-dark);font-size:12px;font-weight:700}
+.recipe-announcement-header{display:flex;align-items:center;justify-content:flex-start;direction:ltr;margin-bottom:4px}
+.recipe-announcement-label{display:inline-flex;align-items:center;gap:7px;margin:0 auto 12px;padding:6px 11px;border-radius:var(--radius);background:var(--pastel-bg);color:var(--cyan-dark);font-size:12px;font-weight:700}
 .recipe-announcement-label>span{width:7px;height:7px;border-radius:50%;background:var(--teal);flex:none}
 .recipe-announcement-close{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--pastel-card);color:var(--cyan-dark);cursor:pointer;transition:background .15s ease}
 .recipe-announcement-close .tabler-icon{width:20px;height:20px}
