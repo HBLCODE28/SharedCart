@@ -1916,6 +1916,7 @@ body.report-modal-open{overflow:hidden}
 .recipe-announcement-steps strong{color:var(--cyan-dark);font-size:14px;line-height:1.3}
 .recipe-announcement-steps small{color:var(--text-2);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .recipe-announcement-scroll>p.recipe-announcement-platform{margin:12px 0 0;padding:10px 12px;border-inline-start:3px solid var(--teal);border-radius:10px;background:rgba(190,233,232,.28);color:var(--cyan-dark);font-size:12px;font-weight:600;text-align:start;overflow-wrap:anywhere}
+.recipe-announcement-scroll>p.recipe-announcement-reinstall{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--pastel-bg);color:var(--cyan-dark);font-size:12px;font-weight:600;text-align:start;overflow-wrap:anywhere}
 .recipe-announcement-ok{width:100%;min-height:48px;margin-top:12px;background:linear-gradient(135deg,var(--cyan-dark),var(--teal));box-shadow:var(--shadow);font-size:15px}
 .recipe-announcement-scroll>small{display:block;margin-top:10px;color:var(--text-2);font-size:11px;line-height:1.4}
 @media(max-width:360px){.recipe-announcement-scroll{padding:14px}.recipe-announcement-hero{gap:5px;padding:12px 8px;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}.recipe-hero-transfer{width:32px;height:32px}.recipe-hero-heading{font-size:10px;gap:3px}.recipe-hero-card{padding:8px 5px}.recipe-hero-heading .tabler-icon{width:15px;height:15px}}
