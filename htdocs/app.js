@@ -2270,7 +2270,7 @@ function startPendingRecipeImport(preselectedGroupId = 0) {
         })
         .fail(xhr => {
             resetRecipeImportProgress();
-            $('#recipeImportStatus').text('');
+            $('#recipeImportStatus').text('לא ניתן להתחיל את ייבוא המתכון.');
             $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden');
         })
         .always(() => $('#btnStartRecipeImport').prop('disabled', false));
@@ -2288,14 +2288,20 @@ function pollRecipeImport() {
                 resetRecipeImportProgress();
                 renderRecipeImportReview(recipeImport);
             } else if (recipeImport.state === 'failed') {
+                clearInterval(recipeImportPollTimer);
+                recipeImportPollTimer = null;
                 resetRecipeImportProgress();
                 $('#recipeImportStatus').text('לא ניתן היה לעבד את המתכון. נסו לשתף מקור אחר.');
+                if (recipeImport.failure_code) $('#recipeImportError').text(`פרטי תקלה: ${recipeImport.failure_code}`).removeClass('hidden');
             } else {
                 showRecipeImportProgress();
                 $('#recipeImportStatus').text('המתכון עדיין בעיבוד. אפשר להשאיר מסך זה פתוח.');
             }
         })
-        .fail(xhr => $('#recipeImportStatus').text(apiErr(xhr)));
+        .fail(xhr => {
+            $('#recipeImportStatus').text('לא ניתן לבדוק את מצב הייבוא.');
+            $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden');
+        });
     check();
     recipeImportPollTimer = setInterval(check, 3500);
 }
