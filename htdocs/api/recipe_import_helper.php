@@ -77,6 +77,17 @@ function ensureRecipeImportSchema(PDO $dbh): void {
         KEY idx_recipe_usage_created (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+    $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_import_shares (
+        id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        source_url VARCHAR(2048) NULL,
+        source_text MEDIUMTEXT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        expires_at DATETIME NOT NULL,
+        claimed_at DATETIME NULL,
+        PRIMARY KEY (id),
+        KEY idx_recipe_import_share_expiry (expires_at, claimed_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
     $ready = true;
 }
 
