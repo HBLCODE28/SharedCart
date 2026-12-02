@@ -398,6 +398,27 @@ function apiUpload(method, endpoint, formData) {
     });
 }
 
+function pushKeyBytes(value) {
+    const padding = '='.repeat((4 - value.length % 4) % 4);
+    const decoded = atob((value + padding).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(decoded, character => character.charCodeAt(0));
+}
+
+function subscribeBrowserPush() {
+    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator) || Notification.permission === 'denied') return;
+    const request = Notification.permission === 'default' ? Notification.requestPermission() : Promise.resolve(Notification.permission);
+    request.then(permission => {
+        if (permission !== 'granted') return;
+        return Promise.all([navigator.serviceWorker.ready, apiCall('GET', '/push')]);
+    }).then(result => {
+        if (!result) return;
+        const [registration, settings] = result;
+        return registration.pushManager.getSubscription().then(subscription => subscription || registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(settings.public_key) }));
+    }).then(subscription => {
+        if (subscription) return apiCall('POST', '/push', subscription.toJSON());
+    }).catch(() => {});
+}
+
 function setLanguage(language, { persistRemote = true } = {}) {
     const selectedLanguage = normalizeLanguage(language);
     currentLanguage = selectedLanguage;
@@ -3189,6 +3210,7 @@ $(document).on('keydown', event => {
 
 // Notifications
 function loadNotifications() {
+    subscribeBrowserPush();
     if (!currentGroupId) {
         notificationsPanelOpen = false;
         $('#btnNotifications, #notifBadge, #notifPanel').addClass('hidden');
