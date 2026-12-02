@@ -599,6 +599,25 @@
     </div>
   </div>
 
+  <div id="recipeImportModal" class="report-modal hidden" role="dialog" aria-modal="true" aria-labelledby="recipeImportTitle" aria-describedby="recipeImportStatus">
+    <div class="report-card recipe-import-card">
+      <button id="recipeImportClose" type="button" class="report-close" aria-label="סגור ייבוא מתכון"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="recipeImportTitle" class="report-title">ייבוא מתכון</h2>
+      <p id="recipeImportStatus" class="report-target" role="status" aria-live="polite"></p>
+      <div id="recipeImportGroupStep" class="hidden">
+        <label class="report-label" for="recipeImportGroup">לאיזו קבוצה להוסיף את המרכיבים?</label>
+        <select id="recipeImportGroup"></select>
+        <div class="report-actions"><button id="btnStartRecipeImport" type="button" class="btn-primary">התחל ייבוא</button></div>
+      </div>
+      <div id="recipeImportReviewStep" class="hidden">
+        <p class="report-label">בחרו מרכיבים, ערכו שם או כמות, וטפלו בכפילויות לפני ההוספה.</p>
+        <div id="recipeImportReviewRows"></div>
+        <p id="recipeImportError" class="report-error hidden" role="alert"></p>
+        <div class="report-actions"><button id="btnConfirmRecipeImport" type="button" class="btn-primary">הוסף לרשימה</button></div>
+      </div>
+    </div>
+  </div>
+
   <script src="vendor/jquery-3.7.1.min.js?v=3.7.1-full-1"></script>
   <script src="vendor/qrcode.min.js?v=1.0.0"></script>
   <script src="vendor/jsQR.js?v=1.4.0"></script>
