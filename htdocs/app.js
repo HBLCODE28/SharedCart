@@ -2206,7 +2206,7 @@ function openPendingRecipeShare() {
     const onlyGroup = cachedGroups.length === 1 ? cachedGroups[0] : null;
     recipeImportGroupId = Number(onlyGroup ? onlyGroup.id : 0);
     $('#recipeImportTitle').text('ייבוא מתכון');
-    $('#recipeImportStatus').text(onlyGroup ? 'המתכון נשלח לעיבוד…' : 'בחרו את קבוצת הקניות שאליה יתווספו המרכיבים.');
+    $('#recipeImportStatus').text(onlyGroup ? 'המתכון נשלח לעיבוד…' : 'בחרו את הקבוצה שאליה ייובאו המרכיבים.');
     $('#recipeImportError').text('').addClass('hidden');
     $('#recipeImportGroupStep, #recipeImportReviewStep').addClass('hidden');
     const $select = $('#recipeImportGroup').empty();
