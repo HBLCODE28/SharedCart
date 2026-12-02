@@ -132,6 +132,18 @@ function workerCallOpenAi(string $evidence, array $imagePaths = []): array {
 
 $dbh = getDb();
 ensureRecipeImportSchema($dbh);
+$expiredShares = $dbh->query('SELECT source_path FROM recipe_import_shares WHERE expires_at <= UTC_TIMESTAMP() LIMIT 100')->fetchAll();
+foreach ($expiredShares as $expiredShare) {
+    $path = trim((string)($expiredShare['source_path'] ?? ''));
+    if ('' !== $path && str_starts_with($path, recipeImportStorageDirectory() . '/') && is_file($path)) @unlink($path);
+}
+$dbh->query('DELETE FROM recipe_import_shares WHERE expires_at <= UTC_TIMESTAMP()');
+$expired = $dbh->query("SELECT id, source_path FROM recipe_imports WHERE state IN ('ready', 'failed', 'cancelled', 'applied', 'expired') AND expires_at IS NOT NULL AND expires_at <= UTC_TIMESTAMP() LIMIT 100")->fetchAll();
+foreach ($expired as $expiredImport) {
+    $path = trim((string)($expiredImport['source_path'] ?? ''));
+    if ('' !== $path && str_starts_with($path, recipeImportStorageDirectory() . '/') && is_file($path)) @unlink($path);
+}
+$dbh->query("UPDATE recipe_imports SET state = 'expired', result_json = NULL, source_text = NULL, source_url = NULL, source_path = NULL WHERE state IN ('ready', 'failed') AND expires_at IS NOT NULL AND expires_at <= UTC_TIMESTAMP()");
 $job = $dbh->query("SELECT * FROM recipe_imports WHERE state = 'queued' ORDER BY created_at ASC LIMIT 1")->fetch();
 if (!$job) exit(0);
 $claim = $dbh->prepare("UPDATE recipe_imports SET state = 'processing', started_at = UTC_TIMESTAMP() WHERE id = :id AND state = 'queued'");
@@ -158,10 +170,11 @@ try {
     $cost = min(recipeImportMaximumCostUsd(), round(($inputTokens * 0.10 + $outputTokens * 0.50) / 1000000, 4));
     $usage = $dbh->prepare('INSERT INTO recipe_import_usage (recipe_import_id, operation, model, input_tokens, output_tokens, estimated_cost_usd) VALUES (:id, "extraction", :model, :input, :output, :cost)');
     $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
-    $done = $dbh->prepare("UPDATE recipe_imports SET state = 'ready', result_json = :result, input_tokens = :input, output_tokens = :output, estimated_cost_usd = :cost, reserved_cost_usd = :cost, ready_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR) WHERE id = :id");
+    $done = $dbh->prepare("UPDATE recipe_imports SET state = 'ready', result_json = :result, input_tokens = :input, output_tokens = :output, estimated_cost_usd = :cost, reserved_cost_usd = :cost, ready_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), source_path = NULL WHERE id = :id");
     $done->execute([':id' => $job['id'], ':result' => json_encode($result, JSON_UNESCAPED_UNICODE), ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
+    if ('' !== $sourcePath && str_starts_with($sourcePath, recipeImportStorageDirectory() . '/') && is_file($sourcePath)) @unlink($sourcePath);
 } catch (Throwable $e) {
-    $failed = $dbh->prepare("UPDATE recipe_imports SET state = 'failed', failure_code = :code, failed_at = UTC_TIMESTAMP(), reserved_cost_usd = 0 WHERE id = :id");
+    $failed = $dbh->prepare("UPDATE recipe_imports SET state = 'failed', failure_code = :code, failed_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), reserved_cost_usd = 0 WHERE id = :id");
     $failed->execute([':id' => $job['id'], ':code' => substr($e->getMessage(), 0, 64), ':id' => $job['id']]);
     error_log('Recipe import worker failed: ' . $e->getMessage());
 } finally {
