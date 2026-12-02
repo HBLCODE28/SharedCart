@@ -1,6 +1,6 @@
 <?php
 // Items routes: GET/POST /api/items?group_id=X, PATCH /api/items/{id}/complete, DELETE /api/items/{id}
-require_once __DIR__ . '/../../secret/config.php';
+require_once __DIR__ . '/app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../email_helper.php';
 

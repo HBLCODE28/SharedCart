@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../../secret/config.php';
+require_once __DIR__ . '/../app_bootstrap.php';
 
 const RECIPE_IMPORT_STATE_QUEUED = 'queued';
 const RECIPE_IMPORT_STATE_READY = 'ready';
