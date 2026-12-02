@@ -10,6 +10,31 @@ $dbh  = getDb();
 ensureAdminSchema($dbh);
 ensureGroupGovernanceSchema($dbh);
 
+function ensureAnnouncementSchema(PDO $dbh): void {
+    $dbh->exec('CREATE TABLE IF NOT EXISTS user_dismissed_announcements (
+        user_id INT UNSIGNED NOT NULL, announcement_id VARCHAR(100) NOT NULL,
+        dismissed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (user_id, announcement_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+}
+
+if ('GET' === $method && 'announcements' === $sub) {
+    ensureAnnouncementSchema($dbh);
+    $id = 'recipe_import_launch_v1';
+    $stmt = $dbh->prepare('SELECT 1 FROM user_dismissed_announcements WHERE user_id = :uid AND announcement_id = :id LIMIT 1');
+    $stmt->execute([':uid' => $uid, ':id' => $id]);
+    jsonOut(['recipe_import_launch_v1_dismissed' => (bool)$stmt->fetchColumn()]);
+}
+
+if ('POST' === $method && 'announcements' === $sub) {
+    $body = json_decode(file_get_contents('php://input'), true) ?? [];
+    if ('recipe_import_launch_v1' !== ($body['announcement_id'] ?? '')) jsonError('Unknown announcement', 422);
+    ensureAnnouncementSchema($dbh);
+    $stmt = $dbh->prepare('INSERT IGNORE INTO user_dismissed_announcements (user_id, announcement_id) VALUES (:uid, :id)');
+    $stmt->execute([':uid' => $uid, ':id' => 'recipe_import_launch_v1']);
+    jsonOut(['dismissed' => true]);
+}
+
 const PROFILE_MAX_PASSWORD_LEN = 256;
 const PROFILE_PASSWORD_HASH_PREFIX = 'cg1:';
 
