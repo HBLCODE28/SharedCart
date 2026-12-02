@@ -51,7 +51,43 @@ function workerExtractRecipeEvidence(string $source, bool $isUrl): string {
     return workerCompactRecipeEvidence($text);
 }
 
-function workerCallOpenAi(string $evidence, ?string $imagePath = null): array {
+function workerMediaCommand(array $command): string {
+    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    if (!is_resource($process)) throw new RuntimeException('media_processor_unavailable');
+    $output = stream_get_contents($pipes[1]);
+    $error = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    if (0 !== proc_close($process)) throw new RuntimeException('media_processing_failed' . ('' === trim($error) ? '' : ': ' . trim($error)));
+    return (string)$output;
+}
+
+function workerVideoFrames(string $sourcePath): array {
+    $probe = json_decode(workerMediaCommand(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'json', $sourcePath]), true);
+    $duration = (float)($probe['format']['duration'] ?? 0);
+    if ($duration <= 0 || $duration > 180) throw new RuntimeException('recipe_video_duration_invalid');
+    $directory = recipeImportStorageDirectory() . '/frames-' . bin2hex(random_bytes(12));
+    if (!mkdir($directory, 0700)) throw new RuntimeException('recipe_video_frame_storage_failed');
+    $frames = [];
+    try {
+        foreach (array_values(array_unique([0.0, $duration * .33, $duration * .66, max(0.0, $duration - .25)])) as $index => $second) {
+            $path = $directory . '/' . $index . '.jpg';
+            workerMediaCommand(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', sprintf('%.3f', $second), '-i', $sourcePath, '-frames:v', '1', '-vf', 'scale=1280:-2', '-q:v', '4', $path]);
+            if (is_file($path) && filesize($path) > 0 && filesize($path) <= 3 * 1024 * 1024 && false !== @getimagesize($path)) $frames[] = $path;
+        }
+    } catch (Throwable $e) {
+        foreach (glob($directory . '/*') ?: [] as $path) @unlink($path);
+        @rmdir($directory);
+        throw $e;
+    }
+    if (!$frames) {
+        @rmdir($directory);
+        throw new RuntimeException('recipe_video_no_frames');
+    }
+    return [$frames, $directory];
+}
+
+function workerCallOpenAi(string $evidence, array $imagePaths = []): array {
     $schema = [
         'type' => 'object', 'additionalProperties' => false,
         'required' => ['ingredients'],
@@ -66,7 +102,7 @@ function workerCallOpenAi(string $evidence, ?string $imagePath = null): array {
         ]]],
     ];
     $content = [['type' => 'input_text', 'text' => $evidence]];
-    if (null !== $imagePath) {
+    foreach ($imagePaths as $imagePath) {
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($imagePath);
         $image = is_string($mime) ? file_get_contents($imagePath) : false;
         if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) || false === $image || '' === $image) {
@@ -102,18 +138,23 @@ $claim = $dbh->prepare("UPDATE recipe_imports SET state = 'processing', started_
 $claim->execute([':id' => $job['id']]);
 if (1 !== $claim->rowCount()) exit(0);
 try {
+    $temporaryFrames = [];
+    $temporaryDirectory = null;
     $sourceType = (string)$job['source_type'];
     $sourcePath = trim((string)($job['source_path'] ?? ''));
     if ('image' === $sourceType) {
         if ('' === $sourcePath || !is_file($sourcePath)) throw new RuntimeException('recipe_image_not_found');
         $evidence = 'A user shared this recipe image. Identify only visible recipe ingredients.';
     } elseif ('video' === $sourceType) {
-        throw new RuntimeException('recipe_video_processing_unavailable');
+        if ('' === $sourcePath || !is_file($sourcePath)) throw new RuntimeException('recipe_video_not_found');
+        [$temporaryFrames, $temporaryDirectory] = workerVideoFrames($sourcePath);
+        $evidence = 'A user shared these representative video frames from a recipe. Identify only visible recipe ingredients and mark uncertain items for review.';
     } else {
         $evidence = workerExtractRecipeEvidence((string)('url' === $sourceType ? $job['source_url'] : $job['source_text']), 'url' === $sourceType);
     }
     if ('' === trim($evidence)) throw new RuntimeException('no_usable_evidence');
-    [$result, $inputTokens, $outputTokens, $model] = workerCallOpenAi($evidence, 'image' === $sourceType ? $sourcePath : null);
+    $imagePaths = 'image' === $sourceType ? [$sourcePath] : $temporaryFrames;
+    [$result, $inputTokens, $outputTokens, $model] = workerCallOpenAi($evidence, $imagePaths);
     $cost = min(recipeImportMaximumCostUsd(), round(($inputTokens * 0.10 + $outputTokens * 0.50) / 1000000, 4));
     $usage = $dbh->prepare('INSERT INTO recipe_import_usage (recipe_import_id, operation, model, input_tokens, output_tokens, estimated_cost_usd) VALUES (:id, "extraction", :model, :input, :output, :cost)');
     $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
@@ -123,4 +164,7 @@ try {
     $failed = $dbh->prepare("UPDATE recipe_imports SET state = 'failed', failure_code = :code, failed_at = UTC_TIMESTAMP(), reserved_cost_usd = 0 WHERE id = :id");
     $failed->execute([':id' => $job['id'], ':code' => substr($e->getMessage(), 0, 64), ':id' => $job['id']]);
     error_log('Recipe import worker failed: ' . $e->getMessage());
+} finally {
+    foreach ($temporaryFrames ?? [] as $frame) @unlink($frame);
+    if (isset($temporaryDirectory) && is_string($temporaryDirectory)) @rmdir($temporaryDirectory);
 }
