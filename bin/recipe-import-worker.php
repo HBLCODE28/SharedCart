@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../htdocs/api/recipe_import_helper.php';
 require_once __DIR__ . '/../htdocs/api/recipe_import_fetcher.php';
+require_once __DIR__ . '/../htdocs/api/push_helper.php';
 
 function workerCompactRecipeEvidence(string $evidence): string {
     $lines = preg_split('/\R/u', html_entity_decode($evidence, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?: [];
@@ -172,6 +173,7 @@ try {
     $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
     $done = $dbh->prepare("UPDATE recipe_imports SET state = 'ready', result_json = :result, input_tokens = :input, output_tokens = :output, estimated_cost_usd = :cost, reserved_cost_usd = :cost, ready_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), source_path = NULL WHERE id = :id");
     $done->execute([':id' => $job['id'], ':result' => json_encode($result, JSON_UNESCAPED_UNICODE), ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
+    recipePushReady($dbh, (int)$job['user_id'], (string)$job['id']);
     if ('' !== $sourcePath && str_starts_with($sourcePath, recipeImportStorageDirectory() . '/') && is_file($sourcePath)) @unlink($sourcePath);
 } catch (Throwable $e) {
     $failed = $dbh->prepare("UPDATE recipe_imports SET state = 'failed', failure_code = :code, failed_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), reserved_cost_usd = 0 WHERE id = :id");

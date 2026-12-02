@@ -92,6 +92,7 @@ try {
         'items'         => require __DIR__ . '/routes/items.php',
         'kitchen'       => require __DIR__ . '/routes/kitchen.php',
         'notifications' => require __DIR__ . '/routes/notifications.php',
+        'push'          => require __DIR__ . '/routes/push.php',
         'activity'      => require __DIR__ . '/routes/activity.php',
         'reports'       => require __DIR__ . '/routes/reports.php',
         'recipe-imports' => require __DIR__ . '/routes/recipe-imports.php',
