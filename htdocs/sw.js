@@ -18,7 +18,6 @@ const APP_SHELL = [
   '/i18n/ur.js?v=20261126-4',
   '/favicon.svg',
   '/img/tabler-icons.svg',
-  '/img/tabler-icons.svg?v=20261202-recipe-icons-1',
   '/vendor/jquery-3.7.1.min.js?v=3.7.1-full-1',
   '/vendor/qrcode.min.js?v=1.0.0',
   '/vendor/jsQR.js?v=1.4.0'
