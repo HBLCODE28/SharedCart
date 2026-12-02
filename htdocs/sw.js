@@ -1,10 +1,10 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v13-recipe-launch';
+const CACHE_NAME = 'sharedcart-shell-v14-recipe-import-flow';
 const APP_SHELL = [
   '/index.html',
   '/style.css?v=20261202-recipe-launch-3',
-  '/app.js?v=20261202-recipe-launch-2',
+  '/app.js?v=20261202-recipe-import-flow-1',
   '/i18n/he.js?v=20261126-4',
   '/i18n/en.js?v=20261126-4',
   '/i18n/zh.js?v=20261126-4',
