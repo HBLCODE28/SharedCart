@@ -74,10 +74,25 @@ Keep the following values only in the protected server `config.php`; never put t
 const OPENAI_API_KEY = 'your-secret-key';
 const OPENAI_RECIPE_MODEL = 'gpt-6-luna';
 const OPENAI_TRANSCRIPTION_MODEL = 'gpt-transcribe';
+// USD per 1 million tokens. Keep only the models actually used by this app.
+const RECIPE_IMPORT_MODEL_RATES_USD = [
+    'gpt-6-luna' => [
+        'input' => 0.10,
+        'cached_input' => 0.01,
+        'output' => 0.50,
+    ],
+];
 const RECIPE_IMPORT_MONTHLY_BUDGET_USD = 15.00;
 const RECIPE_IMPORT_MAX_COST_USD = 0.03;
 const RECIPE_IMPORT_DAILY_QUOTA = 4;
 ```
+
+The rate keys are model IDs and the values are USD per one million tokens.
+Use the exact model returned by OpenAI, including any dated model suffix. If a
+model has no configured rate, SharedCart deliberately records its cost as
+unknown instead of treating it as zero. The example rates are OpenAI standard
+processing rates for `gpt-6-luna`; review the official OpenAI pricing page
+before changing models or processing modes.
 
 The recipe-import API reserves at most `$0.03` before processing each recipe and stops accepting new imports when the shared `$15` monthly budget is exhausted. Administrators can export the content-free JSON cost report from `GET /api/recipe-imports?report=1`.
 
