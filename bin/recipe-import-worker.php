@@ -169,6 +169,9 @@ function workerCallOpenAi(string $evidence, array $imagePaths = [], ?PDO $dbh = 
         'remaining_tokens' => (string)($headers['x-ratelimit-remaining-tokens'] ?? ''),
         'duration_ms' => (int)round((microtime(true) - $startedAt) * 1000),
     ];
+    $price = recipeImportCallPrice((string)($body['model'] ?? $payload['model']), (array)($body['usage'] ?? []));
+    if ($dbh && $importId) $price = recipeImportRecordCall($dbh, $importId, 'extraction', (string)($body['model'] ?? $payload['model']), (array)($body['usage'] ?? []), $status, (string)($headers['x-request-id'] ?? ''));
+    $diagnostic += $price;
     // cURL error number is recorded without raw URL or error text.
     if ($status < 200 || $status >= 300 || '' === $outputText) {
         if (is_array($body) && is_array($body['error'] ?? null)) {
@@ -185,7 +188,7 @@ function workerCallOpenAi(string $evidence, array $imagePaths = [], ?PDO $dbh = 
     foreach ($result['ingredients'] as $ingredient) {
         if (!is_array($ingredient) || '' === trim((string)($ingredient['name'] ?? '')) || (int)($ingredient['purchase_quantity'] ?? 0) < 1) throw new RuntimeException('invalid_model_output');
     }
-    return [recipeImportLocalizeIngredients($result), (int)($body['usage']['input_tokens'] ?? 0), (int)($body['usage']['output_tokens'] ?? 0), (string)($payload['model'])];
+    return [recipeImportLocalizeIngredients($result), (int)($body['usage']['input_tokens'] ?? 0), (int)($body['usage']['output_tokens'] ?? 0), (string)($payload['model']), $price['estimated_cost_usd']];
 }
 
 function workerFailureCode(Throwable $error): string {
@@ -217,7 +220,7 @@ if (PHP_SAPI === 'cli' && '--check-url' === ($argv[1] ?? '')) {
     try {
         $evidence = workerExtractRecipeEvidence($url, true);
         if ('' === trim($evidence)) throw new RuntimeException('no_usable_evidence');
-        [$result, $inputTokens, $outputTokens, $model] = workerCallOpenAi($evidence);
+        [$result, $inputTokens, $outputTokens, $model, $recordedCost] = workerCallOpenAi($evidence);
         fwrite(STDOUT, json_encode([
             'source_url' => $url,
             'model' => $model,
@@ -286,7 +289,8 @@ try {
         $cost = 0.0;
         recipeImportLogDiagnostic($dbh, (string)$job['id'], 'result_cache_hit', ['source_type' => $sourceType]);
     } else {
-        [$result, $inputTokens, $outputTokens, $model] = workerCallOpenAi($evidence, $imagePaths, $dbh, (string)$job['id']);
+        [$result, $inputTokens, $outputTokens, $model, $recordedCost] = workerCallOpenAi($evidence, $imagePaths, $dbh, (string)$job['id']);
+        // Keep the existing reservation policy separate from the uncapped call ledger.
         $cost = min(recipeImportMaximumCostUsd(), round(($inputTokens * 0.10 + $outputTokens * 0.50) / 1000000, 4));
         $usage = $dbh->prepare('INSERT INTO recipe_import_usage (recipe_import_id, operation, model, input_tokens, output_tokens, estimated_cost_usd) VALUES (:id, "extraction", :model, :input, :output, :cost)');
         $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);

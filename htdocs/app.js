@@ -339,10 +339,12 @@ function loadCurrentProfile() {
             } else {
                 setLanguage(profile.preferred_language || currentLanguage, { persistRemote: false });
             }
+            loadJoinExpiryNotices();
         })
         .fail(() => {
             if (profileStateVersion !== authStateVersion) return;
             hasAuthenticatedSession = false;
+            resetJoinExpiryNotices();
             currentUsername = '';
             currentUserRole = 'user';
             currentUserEmail = '';
@@ -407,6 +409,60 @@ let recipeImportPollInFlight = false;
 let recipeImportReviewData = null;
 let recipeAnnouncementReturnFocus = null;
 let recipeAnnouncementChecked = false;
+let joinExpiryNotices = [];
+let joinExpiryRequest = null;
+const JOIN_EXPIRY_COPY = {
+    he: {message: name => `בקשת ההצטרפות שלך${name ? ` לקבוצה "${name}"` : ''} פגה לאחר 4 ימים ללא אישור. כדי להצטרף, יש לבקש קישור הזמנה חדש.`, acknowledge: 'הבנתי', error: 'לא ניתן לסמן את ההתראה כנקראה. נסו שוב.', stale: 'בקשת ההצטרפות אינה זמינה או שפג תוקפה.'},
+    en: {message: name => `Your request to join${name ? ` "${name}"` : ' the group'} expired after 4 days without approval. Ask for a new invitation link to join.`, acknowledge: 'Got it', error: 'Could not acknowledge the notice. Try again.', stale: 'The join request is no longer available or has expired.'}
+};
+function joinExpiryCopy() { return JOIN_EXPIRY_COPY[currentLanguage] || JOIN_EXPIRY_COPY.en; }
+function resetJoinExpiryNotices() {
+    joinExpiryNotices = [];
+    joinExpiryRequest = null;
+    $('#joinExpiryNotices').empty().addClass('hidden');
+}
+function renderJoinExpiryNotices() {
+    const $container = $('#joinExpiryNotices').empty();
+    $container.toggleClass('hidden', !hasAuthenticatedSession || !joinExpiryNotices.length);
+    if (!hasAuthenticatedSession) return;
+    const copy = joinExpiryCopy();
+    joinExpiryNotices.forEach(notice => {
+        const $message = $('<span role="status">').text(copy.message(String(notice.group_name || '')));
+        const $button = $('<button type="button" class="offline-sync-retry">').text(copy.acknowledge);
+        $button.on('click', () => {
+            const user = currentUserId, version = authStateVersion;
+            $button.prop('disabled', true);
+            apiCall('POST', '/profile/join-expiry-notices', {notice_id: String(notice.id)})
+                .done(() => {
+                    if (!hasAuthenticatedSession || user !== currentUserId || version !== authStateVersion) return;
+                    joinExpiryRequest = null;
+                    joinExpiryNotices = joinExpiryNotices.filter(item => String(item.id) !== String(notice.id));
+                    renderJoinExpiryNotices();
+                    loadJoinExpiryNotices();
+                })
+                .fail(() => {
+                    if (!hasAuthenticatedSession || user !== currentUserId || version !== authStateVersion) return;
+                    $button.prop('disabled', false);
+                    alert(copy.error);
+                });
+        });
+        $container.append($('<div class="offline-sync-status">').append($message, $button));
+    });
+}
+function loadJoinExpiryNotices() {
+    if (!hasAuthenticatedSession || !currentUserId || !navigator.onLine || document.hidden || joinExpiryRequest) return;
+    const user = currentUserId, version = authStateVersion;
+    const request = apiCall('GET', '/profile/join-expiry-notices');
+    joinExpiryRequest = request;
+    request.done(response => {
+        if (!hasAuthenticatedSession || user !== currentUserId || version !== authStateVersion || joinExpiryRequest !== request) return;
+        const next = Array.isArray(response?.notices) ? response.notices : [];
+        if (JSON.stringify(next) !== JSON.stringify(joinExpiryNotices)) {
+            joinExpiryNotices = next;
+            renderJoinExpiryNotices();
+        }
+    }).always(() => { if (joinExpiryRequest === request) joinExpiryRequest = null; });
+}
 const shareLinkCache = new Map();
 const shareLinkRequests = new Map();
 
@@ -469,6 +525,7 @@ function setLanguage(language, { persistRemote = true } = {}) {
     } catch (error) {}
 
     applyMainLanguage();
+    renderJoinExpiryNotices();
     if (!$('#screenGroups').hasClass('hidden')) renderGroups(cachedGroups);
     if (currentGroupId && !$('#screenItems').hasClass('hidden')) renderVisibleItems();
     if (currentGroupId && !$('#screenActivity').hasClass('hidden')) loadActivity();
@@ -636,6 +693,7 @@ function visibleItemsWithPending() {
         const warnSync = isFailed || !navigator.onLine || offlineLoadFailed;
         const statusLabel = !warnSync ? '' : isFailed ? uiText('message059') : uiText('message060');
         if (action.type === 'add') {
+            if (items.some(item => item.client_request_id === action.id)) continue;
             const payload = action.payload || {};
             const temp = {
                 id: action.localId, name: payload.name, quantity: payload.quantity,
@@ -697,10 +755,12 @@ function updateOfflineStatus() {
     const failed = all.filter(a => a.state === 'failed').length;
     const pending = all.length - failed;
     const disconnected = !navigator.onLine || offlineLoadFailed;
+    const delayed = all.find(a => a.state === 'pending' && a.retryAt > Date.now());
     // Do not flash a warning for every normally connected, in-flight request.
-    if (!disconnected && !failed) { $bar.addClass('hidden'); return; }
+    if (!disconnected && !failed && !delayed) { $bar.addClass('hidden'); return; }
     let message = disconnected ? mainText('networkUnavailable') : '';
     if (pending) message += (message ? ' ' : '') + uiText('message062', [pending], [pending]);
+    if (delayed && !disconnected && !failed && delayed.error) message += ' (' + String(delayed.error).slice(0, 120) + ')';
     if (failed) {
         message += (message ? ' ' : '') + uiText('message063', [failed], [failed]);
         const detail = all.find(a => a.state === 'failed')?.error;
@@ -716,14 +776,40 @@ function removeOfflineEntry(id) {
     store.queue = store.queue.filter(entry => entry.id !== id);
     writeOfflineStore(store);
 }
+// Match confirmed additions by request UUID, never by product name.
+function reconcileConfirmedAdds(groupId, items) {
+    const confirmed = new Set(items.map(item => item.client_request_id).filter(Boolean));
+    if (!confirmed.size) return;
+    const store = readOfflineStore();
+    const remaining = store.queue.filter(entry => !(entry.type === 'add' && Number(entry.groupId) === Number(groupId) && confirmed.has(entry.id)));
+    if (remaining.length !== store.queue.length) { store.queue = remaining; writeOfflineStore(store); }
+}
+function offlineSyncError(xhr) {
+    const status = Number(xhr?.status) || 0;
+    if (status === 0) return mainText('networkUnavailable');
+    // A successful HTTP status with malformed JSON is not a network failure.
+    if (status >= 200 && status < 300) return currentLanguage === 'he' ? `תשובת שרת לא תקינה (HTTP ${status})` : `Invalid server response (HTTP ${status})`;
+    return `${apiErr(xhr)} (HTTP ${status})`;
+}
+function offlineRetryable(xhr) {
+    const status = Number(xhr?.status) || 0;
+    return status === 0 || status === 408 || status === 429 || status >= 500 || (status >= 200 && status < 300);
+}
 async function syncOfflineQueue() {
     if (offlineSyncRunning || !navigator.onLine || !hasAuthenticatedSession || !currentUserId) return;
     offlineSyncRunning = true;
     const userId = currentUserId;
+    const sessionVersion = authStateVersion;
+    const sameSession = () => hasAuthenticatedSession && userId === currentUserId && sessionVersion === authStateVersion;
+    let changed = false;
+    let attempted = false;
     try {
-        while (navigator.onLine && hasAuthenticatedSession && userId === currentUserId) {
-            const action = readOfflineStore().queue.find(entry => entry.state === 'pending');
+        while (navigator.onLine && sameSession()) {
+            // Preserve ordering for each group; another group can continue independently.
+            const pending = readOfflineStore().queue.filter(entry => entry.state === 'pending');
+            const action = pending.find((entry, i) => (!entry.retryAt || entry.retryAt <= Date.now()) && !pending.slice(0,i).some(previous => Number(previous.groupId) === Number(entry.groupId)));
             if (!action) break;
+            attempted = true;
             let request;
             if (action.type === 'add') {
                 request = apiCall('POST', '/items', {...action.payload, group_id: action.groupId, client_request_id: action.id});
@@ -732,48 +818,63 @@ async function syncOfflineQueue() {
             } else if (action.type === 'move') {
                 request = apiCall('PATCH', `/items/${action.itemId}/list-status`, action.payload);
             } else {
-                // Never silently drop an unknown queued action.
                 const store = readOfflineStore();
                 const entry = store.queue.find(item => item.id === action.id);
-                if (entry) { entry.state = 'failed'; entry.error = 'Unsupported action'; writeOfflineStore(store); }
+                if (entry) { entry.state = 'failed'; entry.error = 'Unsupported action'; if (!writeOfflineStore(store)) break; }
                 continue;
             }
             try {
                 const response = await request;
+                if (!sameSession()) break;
+                // Do not acknowledge an HTML login page or empty success response.
+                if (action.type === 'add' && !(Number(response?.id) > 0)) throw {status: 200};
                 removeOfflineEntry(action.id);
-                if (action.type === 'complete' && response?.email_notification === 'failed') {
-                    alert(uiText('message064'));
-                }
+                changed = true;
+                if (action.type === 'complete' && response?.email_notification === 'failed') alert(uiText('message064'));
                 offlineLoadFailed = false;
             } catch (xhr) {
-                if (isConnectionFailure(xhr) || Number(xhr.status) === 401) {
-                    offlineLoadFailed = true;
-                    break;
+                if (!sameSession()) break;
+                if (action.type === 'add' && navigator.onLine && Number(xhr?.status) !== 401) {
+                    try {
+                        const receipt = await apiCall('GET', `/items?group_id=${action.groupId}&client_request_id=${encodeURIComponent(action.id)}`);
+                        if (!sameSession()) break;
+                        if (receipt?.confirmed === true && Number(receipt.id) > 0) {
+                            removeOfflineEntry(action.id);
+                            changed = true;
+                            offlineLoadFailed = false;
+                            continue;
+                        }
+                    } catch (receiptError) { if (!sameSession()) break; }
                 }
+                if (Number(xhr?.status) === 401) break;
                 const store = readOfflineStore();
                 const entry = store.queue.find(item => item.id === action.id);
                 if (entry) {
-                    entry.state = 'failed';
-                    entry.error = mainText('networkUnavailable');
-                    writeOfflineStore(store);
+                    entry.error = offlineSyncError(xhr);
+                    if (offlineRetryable(xhr)) {
+                        entry.attempts = (Number(entry.attempts) || 0) + 1;
+                        // Backoff 5s, 10s, 20s ... up to 60s, using existing polling.
+                        entry.retryAt = Date.now() + Math.min(60000, 5000 * 2 ** Math.min(4, entry.attempts - 1));
+                        offlineLoadFailed = isConnectionFailure(xhr);
+                    } else { entry.state = 'failed'; }
+                    if (!writeOfflineStore(store)) break;
                 }
+                if (!navigator.onLine) break;
             }
-            if (Number(currentGroupId) === Number(action.groupId)) {
-                renderVisibleItems();
-                updateOfflineStatus();
-            }
+            if (Number(currentGroupId) === Number(action.groupId)) updateOfflineStatus();
         }
     } finally {
         offlineSyncRunning = false;
-        updateOfflineStatus();
-        if (navigator.onLine && hasAuthenticatedSession && currentGroupId && userId === currentUserId) {
-            loadItems();
+        if (sameSession()) {
+            updateOfflineStatus();
+            if (changed && navigator.onLine && currentGroupId) loadItems();
+            else if (attempted && currentGroupId) renderVisibleItems();
         }
     }
 }
 $('#btnOfflineSyncRetry').on('click', function () {
     const store = readOfflineStore();
-    store.queue.filter(a => Number(a.groupId) === Number(currentGroupId)).forEach(a => { a.state = 'pending'; delete a.error; });
+    store.queue.filter(a => Number(a.groupId) === Number(currentGroupId)).forEach(a => { a.state = 'pending'; delete a.error; delete a.retryAt; delete a.attempts; });
     if (writeOfflineStore(store)) { updateOfflineStatus(); syncOfflineQueue(); }
 });
 $('#btnOfflineSyncDiscard').on('click', async function () {
@@ -805,10 +906,12 @@ function refreshCurrentGroupSync() {
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
         refreshCurrentGroupSync();
+        loadJoinExpiryNotices();
         resumeRecipeImportPolling();
     }
 });
-window.addEventListener('focus', () => { refreshCurrentGroupSync(); resumeRecipeImportPolling(); });
+window.addEventListener('focus', () => { refreshCurrentGroupSync(); resumeRecipeImportPolling(); loadJoinExpiryNotices(); });
+setInterval(loadJoinExpiryNotices, 60000);
 window.addEventListener('pageshow', () => { refreshCurrentGroupSync(); resumeRecipeImportPolling(); });
 window.addEventListener('online', () => resumeRecipeImportPolling());
 window.addEventListener('storage', event => {
@@ -1630,6 +1733,7 @@ requestAnimationFrame(syncFixedUiOffsets);
 // returned token out of JavaScript storage limits its exposure to XSS.
 function saveToken() {
     authStateVersion += 1;
+    resetJoinExpiryNotices();
     hasAuthenticatedSession = true;
     currentUserId = null;
     currentUsername = '';
@@ -1641,6 +1745,7 @@ function getToken() {
 function clearToken() {
     authStateVersion += 1;
     hasAuthenticatedSession = false;
+    resetJoinExpiryNotices();
     currentUserId = null;
     currentUsername = '';
     currentUserEmail = '';
@@ -2081,6 +2186,7 @@ function loadGroups() {
     notificationsPanelOpen = false;
     $('#btnLeaveGroup, #btnDeleteGroup, #btnGroupManage, #mobileMenuManage, #mobileMenuLeave').addClass('hidden');
     showScreen('screenGroups');
+    loadJoinExpiryNotices();
 
     apiCall('GET', '/groups')
         .done(response => {
@@ -2903,22 +3009,25 @@ $(window).on('resize', updateAdminDashboardButton);
 function loadItems() {
     if (!currentGroupId) return;
     const requestedGroupId = currentGroupId;
+    const requestedUserId = currentUserId;
+    const requestedAuthVersion = authStateVersion;
     const requestId = ++itemsLoadRequestId;
 
     apiCall('GET', `/items?group_id=${requestedGroupId}`)
         .done(response => {
-            if (requestedGroupId !== currentGroupId || requestId !== itemsLoadRequestId) return;
+            if (requestedGroupId !== currentGroupId || requestedUserId !== currentUserId || requestedAuthVersion !== authStateVersion || requestId !== itemsLoadRequestId) return;
             const items = Array.isArray(response) ? response : response.items;
             if (!Array.isArray(response) && response.server_now) syncServerClock(response.server_now);
             const suggestions = !Array.isArray(response) && Array.isArray(response.suggestions) ? response.suggestions : [];
             if (suggestions.length) renderSuggestions(suggestions);
             offlineLoadFailed = false;
+            reconcileConfirmedAdds(requestedGroupId, items || []);
             cacheGroupItems(requestedGroupId, items || [], suggestions);
             renderItems(items || []);
             updateOfflineStatus();
         })
         .fail(xhr => {
-            if (requestedGroupId !== currentGroupId || requestId !== itemsLoadRequestId) return;
+            if (requestedGroupId !== currentGroupId || requestedUserId !== currentUserId || requestedAuthVersion !== authStateVersion || requestId !== itemsLoadRequestId) return;
             if (isConnectionFailure(xhr)) {
                 offlineLoadFailed = true;
                 if (!cachedGroupItems.length) loadCachedGroup(requestedGroupId);
@@ -3805,7 +3914,12 @@ function resolveJoinRequest(requestId, action) {
     if (!currentGroupId || !currentGroupCanRename) return;
     apiCall('POST', `/groups/${currentGroupId}/join-requests`, { request_id: requestId, action })
         .done(loadMembers)
-        .fail(xhr => alert(apiErr(xhr)));
+        .fail(xhr => {
+            if (xhr.status === 404 && xhr.responseJSON?.error === 'Join request not found or expired') {
+                loadMembers();
+                alert(joinExpiryCopy().stale);
+            } else alert(apiErr(xhr));
+        });
 }
 
 function renderGroupAdminMembers(members) {
