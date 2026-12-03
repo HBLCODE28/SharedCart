@@ -157,7 +157,20 @@ button{
   display:flex;
   flex-direction:column;
   gap:4px;
+  min-height:0;
+  flex:1 1 auto;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:var(--border) transparent;
+  padding:2px 4px 12px 0;
 }
+
+.admin-nav::-webkit-scrollbar{width:8px}
+.admin-nav::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
+.admin-nav-group{display:flex;flex-direction:column;gap:4px}
+.admin-nav-section-title{margin:18px 12px 6px;color:var(--text-muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.admin-nav-group:first-child .admin-nav-section-title{margin-top:4px}
 
 .admin-nav-item{
   width:100%;
@@ -1615,6 +1628,9 @@ html[dir="rtl"] .admin-nav-item{
     scrollbar-width:none;
     -webkit-overflow-scrolling:touch;
   }
+
+  .admin-nav-group{display:contents}
+  .admin-nav-section-title{display:none}
 
   .admin-nav::-webkit-scrollbar{
     display:none;
