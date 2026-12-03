@@ -35,6 +35,17 @@ function recipeImportOpenAiKeyConfigured(): bool {
     return defined('OPENAI_API_KEY') && '' !== trim((string)constant('OPENAI_API_KEY'));
 }
 
+function recipeImportSharedTextHasRecipeContent(string $text): bool {
+    $withoutUrls = trim((string)preg_replace('~https?://[^\s<>"\']+~iu', '', $text));
+    if ('' === $withoutUrls) return false;
+
+    $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', $withoutUrls) ?: [])));
+    if (count($lines) >= 2 && mb_strlen($withoutUrls, 'UTF-8') >= 12) return true;
+
+    return mb_strlen($withoutUrls, 'UTF-8') >= 20 &&
+        (bool)preg_match('/(?:^|[^a-z])ingredients?(?:$|[^a-z])|מצרכים|מרכיבים/iu', $withoutUrls);
+}
+
 function recipeImportStorageDirectory(): string {
     return defined('RECIPE_IMPORT_STORAGE_DIR')
         ? rtrim((string)constant('RECIPE_IMPORT_STORAGE_DIR'), '/')
