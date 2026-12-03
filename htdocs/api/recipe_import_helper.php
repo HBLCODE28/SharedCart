@@ -115,6 +115,15 @@ function ensureRecipeImportSchema(PDO $dbh): void {
         KEY idx_recipe_import_diagnostic_import (recipe_import_id, created_at),
         KEY idx_recipe_import_diagnostic_event (event_name, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_import_translations (
+        recipe_import_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        language CHAR(5) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        source_name VARCHAR(200) NOT NULL,
+        translated_name VARCHAR(200) NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (recipe_import_id, language, source_name),
+        KEY idx_recipe_import_translation_created (created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $shareColumns = $dbh->query('SHOW COLUMNS FROM recipe_import_shares')->fetchAll(PDO::FETCH_COLUMN);
     foreach ([
         'source_type' => "ALTER TABLE recipe_import_shares ADD COLUMN source_type ENUM('url','text','image','video') NOT NULL DEFAULT 'text' AFTER id",
@@ -154,6 +163,44 @@ function recipeImportLogDiagnostic(PDO $dbh, ?string $importId, string $eventNam
     } catch (Throwable $e) {
         error_log('Recipe import diagnostic logging failed: ' . $e->getMessage());
     }
+}
+
+function recipeImportTranslateNames(array $names, string $language, PDO $dbh, string $importId): array {
+    $names = array_values(array_unique(array_filter(array_map(static fn($name): string => trim((string)$name), $names))));
+    if (!$names || !recipeImportOpenAiKeyConfigured() || !function_exists('curl_init')) return [];
+    $languageNames = ['en' => 'English', 'zh' => 'Simplified Chinese', 'hi' => 'Hindi', 'es' => 'Spanish', 'fr' => 'French', 'ar' => 'Arabic', 'bn' => 'Bengali', 'pt' => 'Portuguese', 'ru' => 'Russian', 'ur' => 'Urdu'];
+    if (!isset($languageNames[$language])) return [];
+    $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['translations'], 'properties' => ['translations' => ['type' => 'array', 'maxItems' => count($names), 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['source', 'translated'], 'properties' => ['source' => ['type' => 'string'], 'translated' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 200]]]]]];
+    $payload = [
+        'model' => defined('OPENAI_RECIPE_MODEL') ? (string)OPENAI_RECIPE_MODEL : 'gpt-6-luna',
+        'instructions' => 'Translate only the supplied grocery product names into ' . $languageNames[$language] . '. Return concise shopping-list names. Do not add, remove, explain, or infer products.',
+        'input' => implode("\n", $names),
+        'text' => ['format' => ['type' => 'json_schema', 'name' => 'ingredient_translations', 'strict' => true, 'schema' => $schema]],
+        'max_output_tokens' => 600,
+    ];
+    recipeImportLogDiagnostic($dbh, $importId, 'translation_started', ['language' => $language, 'name_count' => count($names)]);
+    $curl = curl_init('https://api.openai.com/v1/responses');
+    curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . OPENAI_API_KEY]]);
+    $response = curl_exec($curl);
+    $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    curl_close($curl);
+    $body = is_string($response) ? json_decode($response, true) : null;
+    $output = trim((string)($body['output_text'] ?? ''));
+    if ('' === $output) foreach ((array)($body['output'] ?? []) as $message) foreach ((array)($message['content'] ?? []) as $content) if ('output_text' === ($content['type'] ?? '')) $output .= (string)($content['text'] ?? '');
+    $result = json_decode($output, true);
+    if ($status < 200 || $status >= 300 || !is_array($result['translations'] ?? null)) {
+        recipeImportLogDiagnostic($dbh, $importId, 'translation_failed', ['status_code' => $status]);
+        return [];
+    }
+    $allowed = array_flip($names);
+    $translations = [];
+    foreach ($result['translations'] as $translation) {
+        $source = trim((string)($translation['source'] ?? ''));
+        $translated = trim((string)($translation['translated'] ?? ''));
+        if (isset($allowed[$source]) && '' !== $translated && mb_strlen($translated, 'UTF-8') <= 200) $translations[$source] = $translated;
+    }
+    recipeImportLogDiagnostic($dbh, $importId, 'translation_completed', ['status_code' => $status, 'language' => $language, 'name_count' => count($translations), 'input_tokens' => (int)($body['usage']['input_tokens'] ?? 0), 'output_tokens' => (int)($body['usage']['output_tokens'] ?? 0)]);
+    return $translations;
 }
 
 function recipeImportMonthlySpend(PDO $dbh): float {

@@ -59,6 +59,35 @@ if ('GET' === $method && null !== $id) {
     jsonOut($import);
 }
 
+if ('POST' === $method && null !== $id && 'translate' === $sub) {
+    $body = json_decode(file_get_contents('php://input'), true);
+    $language = strtolower(trim((string)($body['language'] ?? '')));
+    $requestedNames = array_values(array_unique(array_filter(array_map(static fn($name): string => trim((string)$name), (array)($body['names'] ?? [])))));
+    if (!in_array($language, ['en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'], true) || count($requestedNames) > 30) jsonError('Invalid recipe translation request', 422);
+    $statement = $dbh->prepare('SELECT state, result_json FROM recipe_imports WHERE id = :id AND user_id = :user_id LIMIT 1');
+    $statement->execute([':id' => (string)$id, ':user_id' => $uid]);
+    $import = $statement->fetch();
+    if (!$import || RECIPE_IMPORT_STATE_READY !== $import['state']) jsonError('Recipe import is not ready for translation', 409);
+    $result = json_decode((string)$import['result_json'], true);
+    $allowedNames = array_flip(array_map(static fn(array $ingredient): string => trim((string)($ingredient['name'] ?? '')), (array)($result['ingredients'] ?? [])));
+    $requestedNames = array_values(array_filter($requestedNames, static fn(string $name): bool => isset($allowedNames[$name]) && mb_strlen($name, 'UTF-8') <= 200));
+    if (!$requestedNames) jsonOut(['translations' => []]);
+    $cachedStatement = $dbh->prepare('SELECT source_name, translated_name FROM recipe_import_translations WHERE recipe_import_id = :id AND language = :language');
+    $cachedStatement->execute([':id' => (string)$id, ':language' => $language]);
+    $translations = [];
+    foreach ($cachedStatement->fetchAll() as $row) $translations[(string)$row['source_name']] = (string)$row['translated_name'];
+    $missing = array_values(array_filter($requestedNames, static fn(string $name): bool => !isset($translations[$name])));
+    if ($missing && recipeImportBudgetStatus($dbh)['remaining_usd'] > 0) {
+        $newTranslations = recipeImportTranslateNames($missing, $language, $dbh, (string)$id);
+        $save = $dbh->prepare('INSERT INTO recipe_import_translations (recipe_import_id, language, source_name, translated_name) VALUES (:id, :language, :source, :translated) ON DUPLICATE KEY UPDATE translated_name = VALUES(translated_name)');
+        foreach ($newTranslations as $source => $translated) {
+            $save->execute([':id' => (string)$id, ':language' => $language, ':source' => $source, ':translated' => $translated]);
+            $translations[$source] = $translated;
+        }
+    }
+    jsonOut(['translations' => array_intersect_key($translations, array_flip($requestedNames))]);
+}
+
 if ('POST' === $method && null !== $id && 'confirm' === $sub) {
     $body = json_decode(file_get_contents('php://input'), true);
     if (!is_array($body) || !is_array($body['items'] ?? null)) jsonError('Recipe review items are required', 400);

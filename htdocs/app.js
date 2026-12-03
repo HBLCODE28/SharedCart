@@ -404,6 +404,7 @@ let recipeImportPollTimer = null;
 let recipeImportProgressTimer = null;
 let recipeImportStartedAt = 0;
 let recipeImportPollInFlight = false;
+let recipeImportReviewData = null;
 let recipeAnnouncementReturnFocus = null;
 let recipeAnnouncementChecked = false;
 const shareLinkCache = new Map();
@@ -475,6 +476,7 @@ function setLanguage(language, { persistRemote = true } = {}) {
     if (currentGroupId && !$('#screenMembers').hasClass('hidden')) loadMembers();
     if (currentGroupId && !$('#screenGroupAdmin').hasClass('hidden')) loadGroupManagement();
     if (notificationsPanelOpen) loadNotifications();
+    if (recipeImportReviewData && !$('#recipeImportReviewStep').hasClass('hidden')) renderRecipeImportReview(recipeImportReviewData);
     refreshRelativeTimes();
     updateOfflineStatus();
 
@@ -2222,6 +2224,7 @@ function closeRecipeImportModal() {
     clearInterval(recipeImportPollTimer);
     recipeImportPollTimer = null;
     resetRecipeImportProgress();
+    recipeImportReviewData = null;
     $('#recipeImportModal').addClass('hidden');
     $('body').removeClass('report-modal-open');
     if (recipeImportReturnFocus instanceof HTMLElement) recipeImportReturnFocus.focus();
@@ -2425,6 +2428,7 @@ function resumeRecipeImportPolling() {
 
 function renderRecipeImportReview(recipeImport) {
     resetRecipeImportProgress();
+    recipeImportReviewData = recipeImport;
     recipeImportGroupId = Number(recipeImport.group_id || recipeImportGroupId);
     const ingredients = Array.isArray(recipeImport.result?.ingredients) ? recipeImport.result.ingredients : [];
     $('#recipeImportTitle').text('בדיקת מרכיבי המתכון');
@@ -2437,13 +2441,14 @@ function renderRecipeImportReview(recipeImport) {
         const existing = new Set((list.items || []).map(item => String(item.name || '').trim().toLocaleLowerCase()));
         ingredients.forEach((ingredient, index) => {
             const name = String(ingredient.name || '').trim();
-            const duplicate = existing.has(name.toLocaleLowerCase());
-            const $row = $('<div class="recipe-import-row">').attr('data-source-index', index);
+            const translatedName = recipeImportDisplayName(String(recipeImport.id || ''), name);
+            const duplicate = existing.has(translatedName.toLocaleLowerCase());
+            const $row = $('<div class="recipe-import-row">').attr({'data-source-index': index, 'data-source-name': name});
             const $selection = $('<label class="recipe-import-selection">');
             $selection.append($('<input type="checkbox" class="recipe-import-selected">').prop('checked', !ingredient.needs_review).attr('aria-label', `הוסף ${name}`));
             $selection.append($('<span aria-hidden="true">✓</span>'));
             const $details = $('<div class="recipe-import-details">');
-            const $name = $('<input type="text" class="recipe-import-name" maxlength="200">').val(name).attr('aria-label', 'שם מוצר');
+            const $name = $('<input type="text" class="recipe-import-name" maxlength="200">').val(translatedName).attr('aria-label', 'שם מוצר');
             const $quantity = $('<input type="number" class="recipe-import-quantity" min="1" max="999">').val(Math.max(1, Number(ingredient.purchase_quantity) || 1)).attr('aria-label', 'כמות');
             $details.append($('<label class="recipe-import-name-field"><span>מוצר</span></label>').append($name));
             $details.append($('<label class="recipe-import-quantity-field"><span>כמות</span></label>').append($quantity));
@@ -2455,7 +2460,43 @@ function renderRecipeImportReview(recipeImport) {
             }
             $('#recipeImportReviewRows').append($row);
         });
+        requestRecipeImportTranslations(recipeImport, ingredients);
     }).fail(xhr => $('#recipeImportError').text(apiErr(xhr)).removeClass('hidden'));
+}
+
+function recipeImportTranslationCacheKey(importId, language) {
+    return `recipe_import_translation_${importId}_${language}`;
+}
+
+function recipeImportTranslationCache(importId, language = currentLanguage) {
+    try { return JSON.parse(localStorage.getItem(recipeImportTranslationCacheKey(importId, language)) || '{}') || {}; } catch (error) { return {}; }
+}
+
+function recipeImportDisplayName(importId, sourceName) {
+    if ('he' === currentLanguage) return sourceName;
+    const manual = window.SharedCartRecipeIngredientTranslations?.[currentLanguage]?.[sourceName];
+    return manual || recipeImportTranslationCache(importId)[sourceName] || sourceName;
+}
+
+function requestRecipeImportTranslations(recipeImport, ingredients) {
+    const importId = String(recipeImport.id || '');
+    if (!importId || 'he' === currentLanguage) return;
+    const manual = window.SharedCartRecipeIngredientTranslations?.[currentLanguage] || {};
+    const cached = recipeImportTranslationCache(importId);
+    const names = [...new Set(ingredients.map(ingredient => String(ingredient.name || '').trim()).filter(name => name && !manual[name] && !cached[name]))];
+    if (!names.length) return;
+    apiCall('POST', `/recipe-imports/${encodeURIComponent(importId)}/translate`, { language: currentLanguage, names })
+        .done(response => {
+            const translations = response?.translations && typeof response.translations === 'object' ? response.translations : {};
+            if (!Object.keys(translations).length) return;
+            const next = { ...cached, ...translations };
+            try { localStorage.setItem(recipeImportTranslationCacheKey(importId, currentLanguage), JSON.stringify(next)); } catch (error) {}
+            $('#recipeImportReviewRows .recipe-import-row').each(function () {
+                const $row = $(this);
+                const sourceName = String($row.attr('data-source-name') || '');
+                if (translations[sourceName]) $row.find('.recipe-import-name').val(translations[sourceName]);
+            });
+        });
 }
 
 function confirmRecipeImport() {
