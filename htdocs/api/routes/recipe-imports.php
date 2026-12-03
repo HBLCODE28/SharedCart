@@ -155,12 +155,11 @@ if ('POST' === $method && null !== $id && 'confirm' === $sub) {
                 continue;
             }
             if ('' !== $decision) jsonError('Duplicate decision is only valid for an existing ingredient', 422);
-            $staple = !empty($ingredients[$index]['is_staple']) ? 1 : 0;
             $createStatement = $dbh->prepare(
                 'INSERT INTO grocery_items (group_id, created_by, name, is_staple, is_not_needed, quantity)
-                 VALUES (:group_id, :user_id, :name, :is_staple, 0, :quantity)'
+                 VALUES (:group_id, :user_id, :name, 0, 0, :quantity)'
             );
-            $createStatement->execute([':group_id' => $groupId, ':user_id' => $uid, ':name' => $name, ':is_staple' => $staple, ':quantity' => $quantity]);
+            $createStatement->execute([':group_id' => $groupId, ':user_id' => $uid, ':name' => $name, ':quantity' => $quantity]);
             $itemId = (int)$dbh->lastInsertId();
             $activity = $dbh->prepare('INSERT INTO activity_log (group_id, user_id, item_id, action, item_name, quantity) VALUES (:group_id, :user_id, :item_id, "added", :name, :quantity)');
             $activity->execute([':group_id' => $groupId, ':user_id' => $uid, ':item_id' => $itemId, ':name' => $name, ':quantity' => $quantity]);

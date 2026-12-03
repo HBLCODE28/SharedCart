@@ -1883,8 +1883,7 @@ body.report-modal-open{overflow:hidden}
 .recipe-import-name-field,.recipe-import-quantity-field,.recipe-import-duplicate{display:grid;gap:4px;color:var(--text-2);font-size:11px;font-weight:700}
 .recipe-import-row input[type="text"],.recipe-import-row input[type="number"],.recipe-import-row select{min-width:0;margin:0;background:#fff}
 .recipe-import-duplicate{grid-column:1 / -1;margin-top:2px;padding-top:9px;border-top:1px dashed var(--border)}
-.recipe-import-staple-notice,.recipe-import-review-notice{grid-column:1 / -1;margin:0;padding:7px 9px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.4}
-.recipe-import-staple-notice{background:#fff2e5;color:#a84e13;border:1px solid #f5c79c}
+.recipe-import-review-notice{grid-column:1 / -1;margin:0;padding:7px 9px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.4}
 .recipe-import-review-notice{background:var(--cyan-light);color:var(--cyan-dark);border:1px solid rgba(8,145,178,.18)}
 @media(max-width:430px){.recipe-import-details{grid-template-columns:minmax(0,1fr) 64px}.recipe-import-row{padding:11px}.recipe-import-selection{margin-top:20px}}
 @media(prefers-reduced-motion:reduce){.recipe-import-progress-track span{transition:none}}

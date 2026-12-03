@@ -2460,7 +2460,6 @@ function renderRecipeImportReview(recipeImport) {
             const $quantity = $('<input type="number" class="recipe-import-quantity" min="1" max="999">').val(Math.max(1, Number(ingredient.purchase_quantity) || 1)).attr('aria-label', 'כמות');
             $details.append($('<label class="recipe-import-name-field"><span>מוצר</span></label>').append($name));
             $details.append($('<label class="recipe-import-quantity-field"><span>כמות</span></label>').append($quantity));
-            if (ingredient.is_staple) $details.append($('<p class="recipe-import-staple-notice" role="status">').text('מוצר ברזל — יתווסף לרשימה כמוצר קבוע.'));
             if (ingredient.needs_review) $details.append($('<p class="recipe-import-review-notice" role="status">').text('מומלץ לבדוק את התרגום או את הכמות לפני ההוספה.'));
             $row.append($selection, $details);
             if (duplicate) {
