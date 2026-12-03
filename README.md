@@ -87,6 +87,15 @@ Verify that the worker can authenticate to OpenAI and access the configured reci
 sudo -u www-data /usr/bin/php /var/www/sharedcart.h1la.com/bin/recipe-import-worker.php --health-check
 ```
 
+For safe server-side recipe-import QA and diagnostics (no recipe content, API key, image, or full URL is printed), run:
+
+```bash
+sudo -u www-data /usr/bin/php /var/www/sharedcart.h1la.com/bin/recipe-import-qa.php
+sudo -u www-data /usr/bin/php /var/www/sharedcart.h1la.com/bin/recipe-import-qa.php --with-openai
+```
+
+The second command additionally runs the read-only OpenAI model health check. The diagnostic report contains job states, recent sanitized failures, OpenAI HTTP status/timing/request IDs, and remaining-rate-limit headers when available. Diagnostic records are automatically kept for 30 days.
+
 Configuration, credentials, uploads, and generated reports are intentionally excluded from Git. Do not commit them.
 
 ## Quality checks

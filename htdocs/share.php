@@ -4,6 +4,13 @@ declare(strict_types=1);
 require_once __DIR__ . '/api/recipe_import_helper.php';
 require_once __DIR__ . '/api/recipe_import_fetcher.php';
 
+function recipeShareErrorRedirect(string $code): never {
+    $code = preg_replace('/:.*/', '', $code) ?: 'recipe_url_fetch_failed';
+    header('Cache-Control: no-store');
+    header('Location: /index.html?recipe_share_error=' . rawurlencode($code), true, 303);
+    exit;
+}
+
 if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? 'GET')) {
     http_response_code(405);
     header('Allow: POST');
@@ -23,8 +30,7 @@ if ('' !== $url) {
     try {
         recipeImportNormalizeFetchUrl($url);
     } catch (Throwable $e) {
-        http_response_code(422);
-        exit('Shared recipe link is invalid.');
+        recipeShareErrorRedirect($e->getMessage());
     }
 }
 if ('' === $url && '' === $text && !is_array($file)) {
@@ -63,6 +69,7 @@ try {
         chmod($sourcePath, 0600);
         $sourceMime = $mime;
     }
+    if ('url' === $sourceType) recipeImportFetchUrl($url);
     $statement = $dbh->prepare(
         'INSERT INTO recipe_import_shares (id, source_type, source_url, source_text, source_path, source_mime, expires_at)
          VALUES (:id, :source_type, :url, :text, :source_path, :source_mime, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 HOUR))'
@@ -73,6 +80,9 @@ try {
 } catch (Throwable $e) {
     if (isset($sourcePath) && is_string($sourcePath) && is_file($sourcePath)) @unlink($sourcePath);
     error_log('Recipe share staging failed: ' . $e->getMessage());
+    if (str_starts_with($e->getMessage(), 'recipe_') || str_starts_with($e->getMessage(), 'unsafe_recipe_') || str_starts_with($e->getMessage(), 'invalid_recipe_')) {
+        recipeShareErrorRedirect($e->getMessage());
+    }
     http_response_code(503);
     exit('Recipe sharing is temporarily unavailable.');
 }
