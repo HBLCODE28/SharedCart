@@ -14,6 +14,7 @@ I18N.en.pendingJoinRequests = 'Pending join requests';
 Object.assign(I18N.he,{fullSecurityCheck:'אבחון מערכת',runFullCheck:'הרצת אבחון',runningScan:'מאבחן את המערכת...',scanExplanation:'אבחון קריאה בלבד של האתר הציבורי, Cloudflare, Apache/PHP, מסד הנתונים, ההעלאות, איפוס הסיסמה והאימייל. ניתן להוריד או להעתיק דוח בטוח לשיתוף.',copySecurityReport:'העתקת דוח תמיכה',securityReportCopied:'דוח התמיכה הועתק'});
 Object.assign(I18N.en,{fullSecurityCheck:'System diagnostics',runFullCheck:'Run diagnostics',runningScan:'Running diagnostics...',scanExplanation:'A read-only diagnostic of the public site, Cloudflare, Apache/PHP, database, uploads, password reset, and email. Download or copy a safe report to share for support.',copySecurityReport:'Copy support report',securityReportCopied:'Support report copied'});
 
+I18N.he.ai='API של AI'; I18N.en.ai='AI API';
 const state={language:'he',view:'overview',period:30,search:'',page:1,userStatus:'all',groupStatus:'active',contentKind:'items',contentStatus:'all',moderationTab:'terms',moderationStatus:'open',lastRows:[]};
 let searchTimer=null;
 let lastSecurityScan=null;
@@ -221,7 +222,7 @@ async function loadMe(){const me=await api('/admin/me');document.getElementById(
 
 function updateToolbar(){
   const toolbar=document.getElementById('adminToolbar');
-  toolbar.hidden=state.view==='overview'||state.view==='health';
+  toolbar.hidden=state.view==='overview'||state.view==='health'||state.view==='ai';
   document.getElementById('adminSearch').value=state.search;
   const filters=document.getElementById('viewFilters');
   filters.innerHTML='';
@@ -238,10 +239,10 @@ function updateToolbar(){
   }
 }
 
-async function loadView(){document.getElementById('pageTitle').textContent=t(state.view);updateToolbar();loading();try{if(state.view==='overview')await renderOverview();else if(state.view==='users')await renderUsers();else if(state.view==='groups')await renderGroups();else if(state.view==='content')await renderContent();else if(state.view==='moderation')await renderModeration();else if(state.view==='audit')await renderAudit();else if(state.view==='health')await renderHealth()}catch(err){if(err.status===401||err.status===403){location.replace('index.html?admin_access=denied');return}renderError(err)}}
+async function loadView(){document.getElementById('pageTitle').textContent=t(state.view);updateToolbar();loading();try{if(state.view==='overview')await renderOverview();else if(state.view==='users')await renderUsers();else if(state.view==='groups')await renderGroups();else if(state.view==='content')await renderContent();else if(state.view==='moderation')await renderModeration();else if(state.view==='audit')await renderAudit();else if(state.view==='health')await renderHealth();else if(state.view==='ai')await renderAi()}catch(err){if(err.status===401||err.status===403){location.replace('index.html?admin_access=denied');return}renderError(err)}}
 
 async function renderOverview(){
-  const [d,recipeReport]=await Promise.all([api(`/admin/overview?period=${state.period}`),api('/recipe-imports?report=1')]);
+  const d=await api(`/admin/overview?period=${state.period}`);
   state.lastRows=d.popular_items||[];
   const daily=d.daily_activity||[];
   const pendingJoinRequests=d.pending_join_requests||[];
@@ -271,7 +272,6 @@ async function renderOverview(){
       <article class="panel"><div class="panel-header"><h2 class="panel-title">${t('topGroups')}</h2></div>${rankList((d.top_groups||[]).map(x=>({...x,count:x.actions})), 'count',x=>`${formatNumber(x.members)} ${t('members')} · ${formatNumber(x.items)} ${t('items')}`)}</article>
       <article class="panel"><div class="panel-header"><h2 class="panel-title">${t('anomalies')}</h2></div>${rankList((d.anomalies||[]).map(x=>({...x,name:x.username,count:x.actions})),'count',x=>x.day)}</article>
     </section>
-    <section class="panel recipe-usage-panel"><div class="panel-header"><div><h2 class="panel-title">${state.language==='he'?'ייבוא מתכונים ו-AI':'Recipe imports and AI'}</h2><p class="panel-subtitle">${state.language==='he'?'שימוש, טוקנים ועלויות משוערות':'Usage, tokens and estimated cost'}</p></div></div><div class="recipe-usage-grid"><div><strong>${formatNumber(recipeReport.totals?.recipe_count||0)}</strong><span>${state.language==='he'?'ייבואים':'imports'}</span></div><div><strong>${formatNumber((recipeReport.recipes||[]).reduce((n,row)=>n+Number(row.input_tokens||0),0))}</strong><span>${state.language==='he'?'טוקני קלט':'input tokens'}</span></div><div><strong>${formatNumber((recipeReport.recipes||[]).reduce((n,row)=>n+Number(row.output_tokens||0),0))}</strong><span>${state.language==='he'?'טוקני פלט':'output tokens'}</span></div><div><strong>$${Number(recipeReport.budget?.reserved_usd||0).toFixed(2)}</strong><span>${state.language==='he'?'שמור החודש':'reserved this month'}</span></div><div><strong>$${Number(recipeReport.budget?.remaining_usd||0).toFixed(2)}</strong><span>${state.language==='he'?'נותר בתקציב':'budget remaining'}</span></div></div></section>
     ${pendingJoinRequests.length?`<section class="panel"><div class="panel-header"><h2 class="panel-title">${t('pendingJoinRequests')}</h2><span>${formatNumber(pendingJoinRequests.length)}</span></div><div class="rank-list">${pendingJoinRequests.map(request=>`<div class="rank-row"><div><div class="rank-name">${escapeHtml(request.username)}</div><div class="rank-meta">${escapeHtml(request.group_name)}</div></div><span class="rank-value">${formatDate(request.requested_at)}</span></div>`).join('')}</div></section>`:''}`;
 }
 function userStatus(row){if(row.deleted_at)return ['deleted','deleted'];if(row.blocked_until&&new Date(row.blocked_until.replace(' ','T')+'Z')>new Date())return ['blocked','blocked'];if(row.role==='admin')return ['admin','admins'];return ['','active']}
@@ -479,11 +479,56 @@ async function renderHealth(){
   };
 }
 
+let aiSelectedId='', aiFilter='all', aiHealthResult=null, aiRenderSequence=0;
+const aiLabel=(he,en)=>state.language==='he'?he:en;
+function aiIsError(e){return /failed|timeout|rejected/.test(e.event||'')||Number(e.http_status)>=400||e.http_status===0}
+function aiJson(data){return JSON.stringify(data,null,2)}
+async function aiCopy(data){const text=typeof data==='string'?data:aiJson(data);try{await navigator.clipboard.writeText(text);toast(aiLabel('הועתק ללוח','Copied'))}catch{showModal(aiLabel('העתקה ידנית','Copy manually'),`<textarea class="ai-copy-area" readonly dir="ltr">${escapeHtml(text)}</textarea>`);document.querySelector('.ai-copy-area')?.select()}}
+function aiDownload(data){const url=URL.createObjectURL(new Blob([aiJson(data)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`sharedcart-ai-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function aiTable(headers,rows){return `<div class="data-table-wrap"><table class="data-table ai-table"><thead><tr>${headers.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${headers.length}">${t('noData')}</td></tr>`}</tbody></table></div>`}
+function aiCell(v){return `<td>${escapeHtml(v??'-')}</td>`}
+function aiMoney(v){return '$'+Number(v||0).toFixed(4)}
+async function renderAi(){
+  const sequence=++aiRenderSequence;
+  const query=new URLSearchParams({period:String(state.period)});if(aiSelectedId)query.set('import_id',aiSelectedId);
+  const d=await api('/admin/ai?'+query);if(state.view!=='ai'||sequence!==aiRenderSequence)return;
+  const L=aiLabel,c=d.configuration||{},b=d.budget||{},p=d.period_totals||{},counts=Object.fromEntries((d.state_counts||[]).map(x=>[x.state,Number(x.count)])),ec=Object.fromEntries((d.event_counts||[]).map(x=>[x.event_name,Number(x.count)]));
+  const selectedEvents=(d.events||[]).filter(e=>aiFilter==='all'||(aiFilter==='errors'?aiIsError(e):!aiIsError(e)));
+  const active=d.active_imports||[],stale=active.filter(x=>Number(x.age_seconds)>=Number(c.processing_timeout_minutes)*60&&x.state!=='needs_input');
+  const report=()=>({...d,openai_health_check:aiHealthResult});
+  const jobs=d.recent_imports||[];
+  const panel=(title,body,sub='')=>`<section class="panel ai-panel"><div class="panel-header"><div><h2 class="panel-title">${escapeHtml(title)}</h2>${sub?`<p class="panel-subtitle">${escapeHtml(sub)}</p>`:''}</div></div>${body}</section>`;
+  const jobRows=jobs.map((j,i)=>`<tr>${aiCell(formatDate(j.created_at))}${aiCell(j.source_type)}${aiCell(j.state)}${aiCell(j.failure_code)}${aiCell(aiMoney(j.estimated_cost_usd))}<td><button class="md-button secondary" data-ai-job="${i}">${L('פרטים','Details')}</button></td></tr>`);
+  const eventRows=selectedEvents.map((e,i)=>`<tr>${aiCell(formatDate(e.created_at))}<td><span class="${aiIsError(e)?'health-bad':''}">${escapeHtml(e.event)}</span></td>${aiCell(e.http_status)}${aiCell(e.details?.duration_ms)}${aiCell(e.details?.api_error_code||e.details?.failure_code)}<td><button class="md-button secondary" data-ai-event="${i}">${L('פרטים / העתקה','Details / copy')}</button></td></tr>`);
+  const health=aiHealthResult?`<p class="${aiHealthResult.ok?'health-ok':'health-bad'}">${aiHealthResult.ok?L('בדיקת גישה הצליחה','Access check passed'):L('בדיקת גישה נכשלה','Access check failed')}</p><pre class="ai-json" dir="ltr">${escapeHtml(aiJson(aiHealthResult))}</pre>`:`<p>${L('טרם הורצה בדיקת חיבור בסשן זה.','No connection check in this session.')}</p>`;
+  document.getElementById('adminContent').innerHTML=`
+    <section class="panel ai-panel"><div class="panel-header"><div><h2 class="panel-title">${L('מרכז אבחון OpenAI','OpenAI diagnostics')}</h2><p class="panel-subtitle">${L('נתוני היישום בלבד; ללא תוכן מתכונים, מפתחות או פרטי משתמשים.','Application data only; no recipe content, keys or user identities.')}</p></div></div><div class="ai-actions"><button id="aiRefresh" class="md-button secondary">${L('רענן','Refresh')}</button><button id="aiCopy" class="md-button primary">${L('העתק דוח ל-Codex','Copy report for Codex')}</button><button id="aiDownload" class="md-button secondary">${L('הורד JSON','Download JSON')}</button></div><p>${L('עדכון אחרון','Generated')}: ${escapeHtml(formatDate(d.generated_at))} | ${d.period_days} ${t('days')}</p></section>
+    <section class="metrics-grid">${metric(L('ייבואים בתקופה','Imports in period'),p.imports,'activity')}${metric(L('ייבואים שנכשלו','Failed imports'),p.failed_imports,'alert-triangle')}${metric(L('קריאות חילוץ שהסתיימו','Completed extraction calls'),ec.openai_request_completed||0,'check')}${metric(L('קריאות חילוץ שנכשלו','Failed extraction calls'),ec.openai_request_failed||0,'alert-triangle')}${metric(L('בקשות שנדחו לפני התור','Pre-queue rejections'),ec.import_rejected||0,'alert-triangle')}${metric(L('טוקני קלט','Input tokens'),p.input_tokens,'activity')}${metric(L('טוקני פלט','Output tokens'),p.output_tokens,'activity')}</section>
+    ${panel(L('תקציב ושימוש','Budget and usage'),`<div class="recipe-usage-grid"><div><strong>${aiMoney(b.monthly_budget_usd)}</strong><span>${L('תקציב חודשי','Monthly budget')}</span></div><div><strong>${aiMoney(b.reserved_usd)}</strong><span>${L('שמור לפי מנגנון האתר','Reserved by app')}</span></div><div><strong>${aiMoney(b.remaining_usd)}</strong><span>${L('נותר','Remaining')}</span></div><div><strong>${aiMoney(p.estimated_cost_usd)}</strong><span>${L('עלות משוערת בתקופה','Period estimated cost')}</span></div></div><p>${L('העלות היא הערכה של האתר ואינה חשבונית OpenAI. תרגומים אינם בהכרח כלולים בעלות.','App estimates, not the OpenAI invoice. Translation costs may be excluded.')}</p>${aiTable(['Model','Operation','Recorded calls','Input tokens','Output tokens','Estimated USD'],(d.recorded_usage||[]).map(x=>`<tr>${aiCell(x.model)}${aiCell(x.operation)}${aiCell(x.recorded_calls)}${aiCell(x.input_tokens)}${aiCell(x.output_tokens)}${aiCell(aiMoney(x.estimated_cost_usd))}</tr>`))}`)}
+    ${panel(L('תצורה ובדיקת חיבור','Configuration and connectivity'),`<div class="health-grid">${[['Model',c.model],[L('מפתח מוגדר','Key configured'),c.key_configured],[L('גרסת PHP','PHP version'),c.php_version],['cURL',c.curl],['mbstring',c.mbstring],['DOM',c.dom],[L('אחסון ניתן לכתיבה','Storage writable'),c.storage_writable],[L('מגבלה יומית למשתמש','Daily user quota'),c.daily_quota_per_user]].map(([k,v])=>`<article class="health-card"><strong>${escapeHtml(k)}</strong><p class="${typeof v==='boolean'?(v?'health-ok':'health-bad'):''}">${escapeHtml(typeof v==='boolean'?(v?t('yes'):t('no')):v??'-')}</p></article>`).join('')}</div><div class="ai-actions"><button id="aiCheck" class="md-button primary">${L('בדוק חיבור ל-OpenAI','Check OpenAI access')}</button></div><p>${L('בדיקת הרשאת גישה למודל בלבד, ללא יצירת טוקנים.','Checks model access only, without generating tokens.')}</p>${health}`)}
+    ${panel(L('תור הייבוא וה-Worker','Queue and worker'),`<p>${L('ייבואים פעילים מוצגים','Active imports shown')}: ${active.length} | ${L('חריגה מסף זמן','Past timeout')}: <b class="${stale.length?'health-bad':''}">${stale.length}</b> | ${L('סף בדקות','Timeout minutes')}: ${escapeHtml(c.processing_timeout_minutes)}</p><p>${L('קליטת עבודה אחרונה','Last worker claim')}: ${escapeHtml(formatDate(d.last_worker_claim))} (${L('לא בדיקת חיים של Worker','not a worker heartbeat')})</p>${aiTable([L('מזהה ייבוא','Import ID'),t('status'),L('מקור','Source'),L('גיל בשניות','Age seconds'),t('details')],active.map((x,i)=>`<tr>${aiCell(x.id)}${aiCell(x.state)}${aiCell(x.source_type)}${aiCell(x.age_seconds)}<td><button class="md-button secondary" data-ai-active="${i}">${L('מעקב','Trace')}</button></td></tr>`))}<p dir="ltr">${escapeHtml(Object.entries(counts).map(([k,v])=>`${k}: ${v}`).join(' | '))}</p>`)}
+    ${panel(L('ייבואים ואבחון לפי מזהה','Imports and trace by ID'),`<form id="aiTraceForm" class="ai-actions"><label for="aiTraceId">${L('מזהה ייבוא','Import ID')}</label><input class="filter-select ai-id-input" id="aiTraceId" dir="ltr" value="${escapeHtml(aiSelectedId)}" placeholder="UUID"><button class="md-button primary" type="submit">${L('הצג','Show')}</button><button class="md-button secondary" id="aiClear" type="button">${L('נקה סינון','Clear')}</button></form>${aiTable([t('date'),L('מקור','Source'),t('status'),L('קוד שגיאה','Failure code'),L('עלות','Cost'),t('details')],jobRows)}`,L('עד 100 ייבואים. נתוני הסיכום נשארים לפי התקופה.','Up to 100 imports. Summary remains period-wide.'))}
+    ${panel(L('יומן אירועי AI','AI event log'),`<div class="ai-actions"><label for="aiEventFilter">${L('סינון','Filter')}</label><select class="filter-select" id="aiEventFilter"><option value="all">${t('all')}</option><option value="errors">${L('שגיאות בלבד','Errors only')}</option><option value="other">${L('ללא שגיאות','Non-errors')}</option></select></div>${aiTable([t('date'),L('אירוע','Event'),'HTTP','ms',L('קוד שגיאה','Error code'),t('details')],eventRows)}${d.events_truncated?`<p>${L('מוצגים 200 האירועים האחרונים בלבד. אפשר לסנן לפי מזהה ייבוא.','Only the latest 200 events are included. Filter by import ID for more context.')}</p>`:''}`,L('שמירה עד 30 יום. ניתן להעתיק כל אירוע או את הדוח המלא.','Retained for up to 30 days. Copy individual events or the full report.'))}
+  `;
+  document.getElementById('aiRefresh').onclick=()=>loadView();document.getElementById('aiCopy').onclick=()=>aiCopy(report());document.getElementById('aiDownload').onclick=()=>aiDownload(report());
+  document.getElementById('aiCheck').onclick=async e=>{const button=e.currentTarget;button.disabled=true;try{aiHealthResult=await api('/admin/ai/health',{method:'POST',body:{}});if(state.view==='ai')await renderAi()}catch(err){toast(err.message,true)}finally{button.disabled=false}};
+  function trace(id){aiSelectedId=id;aiFilter='all';loadView()}
+  document.getElementById('aiTraceForm').onsubmit=e=>{e.preventDefault();const id=document.getElementById('aiTraceId').value.trim().toLowerCase();if(id&&!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)){toast(L('מזהה לא תקין','Invalid import ID'),true);return}trace(id)};
+  document.getElementById('aiClear').onclick=()=>trace('');document.getElementById('aiEventFilter').value=aiFilter;document.getElementById('aiEventFilter').onchange=e=>{aiFilter=e.target.value;loadView()};
+  document.querySelectorAll('[data-ai-active]').forEach(el=>el.onclick=()=>trace(active[Number(el.dataset.aiActive)].id));
+  document.querySelectorAll('[data-ai-job]').forEach(el=>el.onclick=()=>{const j=jobs[Number(el.dataset.aiJob)];showModal(L('פרטי ייבוא','Import details'),`<pre class="ai-json" dir="ltr">${escapeHtml(aiJson(j))}</pre>`,[{label:L('העתק JSON','Copy JSON'),onClick:()=>aiCopy({import:j,events:(d.events||[]).filter(e=>e.import_id===j.id)})},{label:L('כל האירועים','All events'),onClick:()=>{closeModal();trace(j.id)}}])});
+  document.querySelectorAll('[data-ai-event]').forEach(el=>el.onclick=()=>{const event=selectedEvents[Number(el.dataset.aiEvent)];showModal(L('פרטי אירוע','Event details'),`<pre class="ai-json" dir="ltr">${escapeHtml(aiJson(event))}</pre>`,[{label:L('העתק ל-Codex','Copy for Codex'),onClick:()=>aiCopy({event,configuration:c,investigate_files:d.investigate_files})},...(event.import_id?[{label:L('מעקב ייבוא','Trace import'),onClick:()=>{closeModal();trace(event.import_id)}}]:[])])});
+  installIcons();
+}
+
 function bindPaging(){document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{state.page=Math.max(1,Number(b.dataset.page));loadView()})}
 function exportCsv(){if(!state.lastRows.length){toast(t('noData'),true);return}const keys=[...new Set(state.lastRows.flatMap(Object.keys))];const csv=[keys.join(','),...state.lastRows.map(row=>keys.map(k=>`"${String(row[k]??'').replace(/"/g,'""')}"`).join(','))].join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`sharedcart-${state.view}-${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(a.href)}
 
 function syncDesktopGuard(){document.getElementById('adminApp').hidden=false;return true}
 function bootEvents(){
+  // The protected admin HTML is deployed separately; add the navigation item here.
+  const nav=document.querySelector('.admin-nav')||document.querySelector('.admin-nav-item')?.parentElement;
+  if(nav&&!nav.querySelector('[data-view="ai"]')){const b=document.createElement('button');b.type='button';b.className='admin-nav-item';b.dataset.view='ai';b.innerHTML=`${icon('activity')}<span>${escapeHtml(t('ai'))}</span>`;nav.appendChild(b)}
   document.querySelectorAll('.admin-nav-item').forEach(b=>b.onclick=()=>switchAdminView(b.dataset.view));
   document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{state.period=Number(b.dataset.period);document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));loadView()});
   document.getElementById('btnRefreshAdmin').onclick=loadView;

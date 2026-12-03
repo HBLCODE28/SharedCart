@@ -218,18 +218,25 @@ function recipeImportTranslateNames(array $names, string $language, PDO $dbh, st
         'text' => ['format' => ['type' => 'json_schema', 'name' => 'ingredient_translations', 'strict' => true, 'schema' => $schema]],
         'max_output_tokens' => 600,
     ];
-    recipeImportLogDiagnostic($dbh, $importId, 'translation_started', ['language' => $language, 'name_count' => count($names)]);
+    recipeImportLogDiagnostic($dbh, $importId, 'translation_started', ['language' => $language, 'name_count' => count($names), 'model' => $payload['model']]);
+    $headers = [];
+    $startedAt = microtime(true);
     $curl = curl_init('https://api.openai.com/v1/responses');
-    curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . OPENAI_API_KEY]]);
+    curl_setopt_array($curl, [CURLOPT_HEADERFUNCTION => static function ($handle, string $line) use (&$headers): int {
+        if (str_contains($line, ':')) { [$name, $value] = explode(':', $line, 2); $headers[strtolower(trim($name))] = trim($value); }
+        return strlen($line);
+    }, CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . OPENAI_API_KEY]]);
     $response = curl_exec($curl);
     $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    $errno = curl_errno($curl);
     curl_close($curl);
     $body = is_string($response) ? json_decode($response, true) : null;
+    $diagnostic = ['model' => $payload['model'], 'language' => $language, 'status_code' => $status, 'curl_errno' => $errno, 'openai_request_id' => (string)($headers['x-request-id'] ?? ''), 'duration_ms' => (int)round((microtime(true)-$startedAt)*1000), 'remaining_requests' => (string)($headers['x-ratelimit-remaining-requests'] ?? ''), 'remaining_tokens' => (string)($headers['x-ratelimit-remaining-tokens'] ?? ''), 'input_tokens' => (int)($body['usage']['input_tokens'] ?? 0), 'output_tokens' => (int)($body['usage']['output_tokens'] ?? 0), 'api_error_code' => (string)($body['error']['code'] ?? ''), 'api_error_type' => (string)($body['error']['type'] ?? '')];
     $output = trim((string)($body['output_text'] ?? ''));
     if ('' === $output) foreach ((array)($body['output'] ?? []) as $message) foreach ((array)($message['content'] ?? []) as $content) if ('output_text' === ($content['type'] ?? '')) $output .= (string)($content['text'] ?? '');
     $result = json_decode($output, true);
     if ($status < 200 || $status >= 300 || !is_array($result['translations'] ?? null)) {
-        recipeImportLogDiagnostic($dbh, $importId, 'translation_failed', ['status_code' => $status]);
+        recipeImportLogDiagnostic($dbh, $importId, 'translation_failed', $diagnostic);
         return [];
     }
     $allowed = array_flip($names);
@@ -239,7 +246,7 @@ function recipeImportTranslateNames(array $names, string $language, PDO $dbh, st
         $translated = trim((string)($translation['translated'] ?? ''));
         if (isset($allowed[$source]) && '' !== $translated && mb_strlen($translated, 'UTF-8') <= 200) $translations[$source] = $translated;
     }
-    recipeImportLogDiagnostic($dbh, $importId, 'translation_completed', ['status_code' => $status, 'language' => $language, 'name_count' => count($translations), 'input_tokens' => (int)($body['usage']['input_tokens'] ?? 0), 'output_tokens' => (int)($body['usage']['output_tokens'] ?? 0)]);
+    recipeImportLogDiagnostic($dbh, $importId, 'translation_completed', $diagnostic + ['name_count' => count($translations)]);
     return $translations;
 }
 

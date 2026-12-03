@@ -176,33 +176,39 @@ if ('POST' === $method && null !== $id && 'confirm' === $sub) {
 }
 
 if ('POST' === $method && null === $id) {
-    if (!recipeImportOpenAiKeyConfigured()) jsonError('Recipe import is not configured', 503);
+    // Record pre-queue failures without user IDs, group IDs, URLs or recipe text.
+    $reject = static function (string $reason, string $message, int $status) use ($dbh): void {
+        if ($dbh->inTransaction()) $dbh->rollBack();
+        recipeImportLogDiagnostic($dbh, null, 'import_rejected', ['failure_code' => $reason, 'status_code' => $status]);
+        jsonError($message, $status);
+    };
+    if (!recipeImportOpenAiKeyConfigured()) $reject('key_not_configured', 'Recipe import is not configured', 503);
     $body = json_decode(file_get_contents('php://input'), true);
-    if (!is_array($body)) jsonError('JSON request body required', 400);
+    if (!is_array($body)) $reject('invalid_json_body', 'JSON request body required', 400);
 
     $groupId = (int)($body['group_id'] ?? 0);
     $sourceUrl = trim((string)($body['url'] ?? ''));
     $sourceText = trim((string)($body['text'] ?? ''));
     $shareId = trim((string)($body['share_id'] ?? ''));
-    if ($groupId <= 0 || !recipeImportUserCanAdd($dbh, $uid, $groupId)) jsonError('A permitted shopping group is required', 403);
-    if ('' !== $shareId && !preg_match('/^[a-f0-9-]{36}$/i', $shareId)) jsonError('Invalid shared recipe', 422);
+    if ($groupId <= 0 || !recipeImportUserCanAdd($dbh, $uid, $groupId)) $reject('group_not_permitted', 'A permitted shopping group is required', 403);
+    if ('' !== $shareId && !preg_match('/^[a-f0-9-]{36}$/i', $shareId)) $reject('invalid_share', 'Invalid shared recipe', 422);
     if ('' === $shareId) {
         $source = recipeImportResolveTextSource($sourceUrl, $sourceText);
         $sourceUrl = $source['source_url'];
         $sourceText = $source['source_text'];
         $sourceType = $source['source_type'];
     }
-    if ('' === $shareId && '' === $sourceUrl && '' === $sourceText) jsonError('A recipe URL or text is required', 422);
+    if ('' === $shareId && '' === $sourceUrl && '' === $sourceText) $reject('missing_source', 'A recipe URL or text is required', 422);
     if ('' !== $sourceUrl && (!filter_var($sourceUrl, FILTER_VALIDATE_URL) || !in_array(parse_url($sourceUrl, PHP_URL_SCHEME), ['http', 'https'], true))) {
-        jsonError('Invalid recipe URL', 422);
+        $reject('invalid_recipe_url', 'Invalid recipe URL', 422);
     }
-    if (strlen($sourceText) > 200000) jsonError('Recipe text is too long', 422);
+    if (strlen($sourceText) > 200000) $reject('recipe_text_too_long', 'Recipe text is too long', 422);
     if ('' !== $sourceUrl && '' === $shareId) {
         try {
             recipeImportFetchUrl($sourceUrl);
         } catch (Throwable $e) {
             $code = preg_replace('/:.*/', '', $e->getMessage()) ?: 'recipe_url_fetch_failed';
-            jsonError($code, 422);
+            $reject('recipe_url_fetch_failed', $code, 422);
         }
     }
 
@@ -218,7 +224,7 @@ if ('POST' === $method && null === $id) {
             );
             $share->execute([':id' => strtolower($shareId)]);
             $sharedSource = $share->fetch();
-            if (!$sharedSource) jsonError('Shared recipe expired or was already used', 410);
+            if (!$sharedSource) $reject('share_expired_or_used', 'Shared recipe expired or was already used', 410);
             $sourceUrl = trim((string)($sharedSource['source_url'] ?? ''));
             $sourceText = trim((string)($sharedSource['source_text'] ?? ''));
             $sourcePath = trim((string)($sharedSource['source_path'] ?? ''));
@@ -232,18 +238,18 @@ if ('POST' === $method && null === $id) {
             }
             if (!in_array($sourceType, ['url', 'text', 'image', 'video'], true) ||
                 ('image' !== $sourceType && 'video' !== $sourceType && '' === $sourceUrl && '' === $sourceText) ||
-                (in_array($sourceType, ['image', 'video'], true) && '' === $sourcePath)) jsonError('Shared recipe has no usable content', 422);
+                (in_array($sourceType, ['image', 'video'], true) && '' === $sourcePath)) $reject('missing_source', 'Shared recipe has no usable content', 422);
             $claimShare = $dbh->prepare('UPDATE recipe_import_shares SET claimed_at = UTC_TIMESTAMP() WHERE id = :id AND claimed_at IS NULL');
             $claimShare->execute([':id' => strtolower($shareId)]);
         }
         if ('' !== $sourceUrl && (!filter_var($sourceUrl, FILTER_VALIDATE_URL) || !in_array(parse_url($sourceUrl, PHP_URL_SCHEME), ['http', 'https'], true))) {
-            jsonError('Invalid recipe URL', 422);
+            $reject('invalid_recipe_url', 'Invalid recipe URL', 422);
         }
-        if (strlen($sourceText) > 200000) jsonError('Recipe text is too long', 422);
-        if (recipeImportDailyCount($dbh, $uid) >= recipeImportDailyQuota()) jsonError('Daily recipe import quota reached', 429);
-        if (recipeImportActiveExists($dbh, $uid)) jsonError('Another recipe import is still processing', 409);
+        if (strlen($sourceText) > 200000) $reject('recipe_text_too_long', 'Recipe text is too long', 422);
+        if (recipeImportDailyCount($dbh, $uid) >= recipeImportDailyQuota()) $reject('daily_quota_reached', 'Daily recipe import quota reached', 429);
+        if (recipeImportActiveExists($dbh, $uid)) $reject('import_already_active', 'Another recipe import is still processing', 409);
         $budget = recipeImportBudgetStatus($dbh);
-        if (!$budget['accepting_imports']) jsonError('Monthly recipe import budget reached', 429);
+        if (!$budget['accepting_imports']) $reject('monthly_budget_reached', 'Monthly recipe import budget reached', 429);
 
         $importId = recipeImportId();
         $statement = $dbh->prepare(
