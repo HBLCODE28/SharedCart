@@ -97,6 +97,7 @@ function recipeImportFetchUrl(string $url): array {
             CURLOPT_RETURNTRANSFER => false,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROXY => '',
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
             CURLOPT_CONNECTTIMEOUT => RECIPE_IMPORT_FETCH_CONNECT_TIMEOUT,
             CURLOPT_TIMEOUT => RECIPE_IMPORT_FETCH_TIMEOUT,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
