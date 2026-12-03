@@ -1,10 +1,10 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v24-share-url-recovery';
+const CACHE_NAME = 'sharedcart-shell-v25-recipe-import-staples';
 const APP_SHELL = [
   '/index.html',
   '/style.css?v=20261203-recipe-review-translation-1',
-  '/app.js?v=20261203-share-url-recovery-1',
+  '/app.js?v=20261203-recipe-import-staples-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261126-4',
   '/i18n/en.js?v=20261126-4',
