@@ -10,6 +10,7 @@ function expectRecipeEvidence(bool $condition, string $message): void {
 
 $worker = (string)file_get_contents(__DIR__ . '/recipe-import-worker.php');
 expectRecipeEvidence(!str_contains($worker, 'estimated_cost_usd = :cost, reserved_cost_usd = :cost'), 'worker reuses a PDO named placeholder');
+expectRecipeEvidence(str_contains($worker, "recipeImportLogDiagnostic(\$dbh, (string)\$job['id'], 'push_failed'"), 'push failure can fail a completed recipe import');
 
 if (!class_exists('DOMDocument')) {
     fwrite(STDOUT, "recipe import evidence checks skipped: PHP DOM extension is unavailable\n");

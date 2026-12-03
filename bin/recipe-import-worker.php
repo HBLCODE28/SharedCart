@@ -279,7 +279,12 @@ try {
         'output_tokens' => $outputTokens,
         'estimated_cost_usd' => $cost,
     ]);
-    recipePushReady($dbh, (int)$job['user_id'], (string)$job['id']);
+    try {
+        recipePushReady($dbh, (int)$job['user_id'], (string)$job['id']);
+    } catch (Throwable $pushError) {
+        recipeImportLogDiagnostic($dbh, (string)$job['id'], 'push_failed', ['message' => $pushError->getMessage()]);
+        error_log('Recipe import notification failed: ' . recipeImportSafeDiagnosticText($pushError->getMessage()));
+    }
     if ('' !== $sourcePath && str_starts_with($sourcePath, recipeImportStorageDirectory() . '/') && is_file($sourcePath)) @unlink($sourcePath);
 } catch (Throwable $e) {
     $failureCode = workerFailureCode($e);
