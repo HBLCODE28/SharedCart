@@ -26,6 +26,12 @@ ensureAdminSchema($dbh);
 ensureGroupGovernanceSchema($dbh);
 ensureGroupJoinRequestsTable($dbh);
 
+function groupNameMaximumLength(): int {
+    return defined('MAX_GROUP_NAME_LEN')
+        ? min(100, max(1, (int)constant('MAX_GROUP_NAME_LEN')))
+        : 100;
+}
+
 // Group creator management panel.
 // GET   /api/groups/{id}/management - return settings, members and active content.
 // PATCH /api/groups/{id}/management - update creator-only group settings.
@@ -322,7 +328,7 @@ if (null !== $id && 'PATCH' === $method && '' === $sub) {
     $body = json_decode(file_get_contents('php://input'), true) ?? [];
     $name = trim((string)($body['name'] ?? ''));
     if ('' === $name) jsonError('Group name required');
-    if (strlen($name) > MAX_GROUP_NAME_LEN) jsonError('Name too long');
+    if (strlen($name) > groupNameMaximumLength()) jsonError('Name too long');
     assertSafeDisplayName($name);
     assertContentAllowed($dbh, $name, $uid, 'group_name', 'group', $id);
 
@@ -363,7 +369,7 @@ if ('POST' === $method && null === $id) {
     $body = json_decode(file_get_contents('php://input'), true) ?? [];
     $name = trim((string)($body['name'] ?? ''));
     if ('' === $name) jsonError('Group name required');
-    if (strlen($name) > MAX_GROUP_NAME_LEN) jsonError('Name too long');
+    if (strlen($name) > groupNameMaximumLength()) jsonError('Name too long');
     assertSafeDisplayName($name);
     assertContentAllowed($dbh, $name, $uid, 'group_name', 'group');
 
