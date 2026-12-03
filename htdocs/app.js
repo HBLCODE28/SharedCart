@@ -2213,6 +2213,7 @@ function dismissRecipeImportModal() {
 
 function showRecipeImportModal() {
     recipeImportReturnFocus = document.activeElement;
+    $('.recipe-import-dismiss-action').removeClass('hidden');
     $('body').addClass('report-modal-open');
     $('#recipeImportModal').removeClass('hidden');
 }
@@ -2430,6 +2431,7 @@ function renderRecipeImportReview(recipeImport) {
     $('#recipeImportStatus').text('אשרו את המרכיבים שברצונכם להוסיף לרשימה.');
     $('#recipeImportReviewRows').empty();
     $('#recipeImportError').text('').addClass('hidden');
+    $('.recipe-import-dismiss-action').addClass('hidden');
     $('#recipeImportReviewStep').removeClass('hidden');
     apiCall('GET', `/items?group_id=${encodeURIComponent(recipeImportGroupId)}`).done(list => {
         const existing = new Set((list.items || []).map(item => String(item.name || '').trim().toLocaleLowerCase()));
@@ -2437,11 +2439,19 @@ function renderRecipeImportReview(recipeImport) {
             const name = String(ingredient.name || '').trim();
             const duplicate = existing.has(name.toLocaleLowerCase());
             const $row = $('<div class="recipe-import-row">').attr('data-source-index', index);
-            $row.append($('<input type="checkbox" class="recipe-import-selected">').prop('checked', !ingredient.is_staple && !ingredient.needs_review).attr('aria-label', `הוסף ${name}`));
-            $row.append($('<input type="text" class="recipe-import-name" maxlength="200">').val(name).attr('aria-label', 'שם מוצר'));
-            $row.append($('<input type="number" class="recipe-import-quantity" min="1" max="999">').val(Math.max(1, Number(ingredient.purchase_quantity) || 1)).attr('aria-label', 'כמות'));
+            const $selection = $('<label class="recipe-import-selection">');
+            $selection.append($('<input type="checkbox" class="recipe-import-selected">').prop('checked', !ingredient.needs_review).attr('aria-label', `הוסף ${name}`));
+            $selection.append($('<span aria-hidden="true">✓</span>'));
+            const $details = $('<div class="recipe-import-details">');
+            const $name = $('<input type="text" class="recipe-import-name" maxlength="200">').val(name).attr('aria-label', 'שם מוצר');
+            const $quantity = $('<input type="number" class="recipe-import-quantity" min="1" max="999">').val(Math.max(1, Number(ingredient.purchase_quantity) || 1)).attr('aria-label', 'כמות');
+            $details.append($('<label class="recipe-import-name-field"><span>מוצר</span></label>').append($name));
+            $details.append($('<label class="recipe-import-quantity-field"><span>כמות</span></label>').append($quantity));
+            if (ingredient.is_staple) $details.append($('<p class="recipe-import-staple-notice" role="status">').text('מוצר ברזל — יתווסף לרשימה כמוצר קבוע.'));
+            if (ingredient.needs_review) $details.append($('<p class="recipe-import-review-notice" role="status">').text('מומלץ לבדוק את התרגום או את הכמות לפני ההוספה.'));
+            $row.append($selection, $details);
             if (duplicate) {
-                $row.append($('<select class="recipe-import-duplicate" aria-label="טיפול בכפילות"><option value="">בחרו טיפול בכפילות</option><option value="keep">השאר את הקיים</option><option value="increase">הגדל כמות</option><option value="replace">החלף כמות</option></select>'));
+                $row.append($('<label class="recipe-import-duplicate"><span>כבר קיים ברשימה</span><select aria-label="טיפול בכפילות"><option value="">בחרו פעולה</option><option value="keep">השאירו את הקיים</option><option value="increase">הגדילו כמות</option><option value="replace">החליפו כמות</option></select></label>'));
             }
             $('#recipeImportReviewRows').append($row);
         });
@@ -2459,7 +2469,7 @@ function confirmRecipeImport() {
             selected: $row.find('.recipe-import-selected').is(':checked'),
             name: $row.find('.recipe-import-name').val(),
             purchase_quantity: Number($row.find('.recipe-import-quantity').val()),
-            duplicate_decision: $row.find('.recipe-import-duplicate').val() || ''
+            duplicate_decision: $row.find('.recipe-import-duplicate select').val() || ''
         });
     });
     $('#btnConfirmRecipeImport').prop('disabled', true);

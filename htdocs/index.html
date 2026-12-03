@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261202-recipe-import-resume-1">
+  <link rel="stylesheet" href="style.css?v=20261203-recipe-review-translation-1">
   </head>
   <body>
 
@@ -548,8 +548,7 @@
       <button id="reportClose" type="button" class="report-close" aria-label="סגור דיווח"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
       <h2 id="reportTitle" class="report-title">דיווח</h2>
       <p id="reportTarget" class="report-target"></p>
-      <label for="reportReason" class="report-label">סיבת הדיווח</label>
-      <textarea id="reportReason" class="report-reason" maxlength="500" rows="5" placeholder="תארו בקצרה מה הבעיה" aria-describedby="reportError"></textarea>
+      <textarea id="reportReason" class="report-reason" maxlength="500" rows="5" placeholder="תארו בקצרה מה הבעיה" aria-label="תיאור הדיווח" aria-describedby="reportError"></textarea>
       <p id="reportError" class="report-error hidden" role="alert"></p>
       <div class="report-actions">
         <button id="btnSubmitReport" type="button" class="btn-primary">שלח דיווח</button>
@@ -616,7 +615,7 @@
         <div class="report-actions"><button id="btnStartRecipeImport" type="button" class="btn-primary">התחל ייבוא</button></div>
       </div>
       <div id="recipeImportReviewStep" class="hidden">
-        <p class="report-label">בחרו מרכיבים, ערכו שם או כמות, וטפלו בכפילויות לפני ההוספה.</p>
+        <p class="recipe-import-review-intro">בחרו מרכיבים, ערכו שם או כמות, וטפלו בכפילויות לפני ההוספה.</p>
         <div id="recipeImportReviewRows"></div>
         <div class="report-actions"><button id="btnConfirmRecipeImport" type="button" class="btn-primary">הוסף לרשימה</button></div>
       </div>
@@ -675,6 +674,6 @@
   <script src="i18n/pt.js?v=20261126-4"></script>
   <script src="i18n/ru.js?v=20261126-4"></script>
   <script src="i18n/ur.js?v=20261126-4"></script>
-  <script src="app.js?v=20261203-recipe-import-diagnostics-1"></script>
+  <script src="app.js?v=20261203-recipe-review-translation-1"></script>
   </body>
   </html>

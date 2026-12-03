@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../recipe_import_helper.php';
+require_once __DIR__ . '/../recipe_import_evidence.php';
 require_once __DIR__ . '/../recipe_import_fetcher.php';
 
 $auth = requireAuth();
@@ -53,6 +54,7 @@ if ('GET' === $method && null !== $id) {
         jsonError('Recipe import expired', 410);
     }
     $import['result'] = $import['result_json'] ? json_decode((string)$import['result_json'], true) : null;
+    if (is_array($import['result'])) $import['result'] = recipeImportLocalizeIngredients($import['result']);
     unset($import['result_json']);
     jsonOut($import);
 }
