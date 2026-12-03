@@ -102,6 +102,19 @@ function ensureRecipeImportSchema(PDO $dbh): void {
         PRIMARY KEY (id),
         KEY idx_recipe_import_share_expiry (expires_at, claimed_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_import_diagnostics (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        recipe_import_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
+        event_name VARCHAR(64) NOT NULL,
+        status_code SMALLINT UNSIGNED NULL,
+        openai_request_id VARCHAR(128) NULL,
+        details_json TEXT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        KEY idx_recipe_import_diagnostic_import (recipe_import_id, created_at),
+        KEY idx_recipe_import_diagnostic_event (event_name, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $shareColumns = $dbh->query('SHOW COLUMNS FROM recipe_import_shares')->fetchAll(PDO::FETCH_COLUMN);
     foreach ([
         'source_type' => "ALTER TABLE recipe_import_shares ADD COLUMN source_type ENUM('url','text','image','video') NOT NULL DEFAULT 'text' AFTER id",
@@ -112,6 +125,35 @@ function ensureRecipeImportSchema(PDO $dbh): void {
     }
 
     $ready = true;
+}
+
+function recipeImportSafeDiagnosticText(string $value): string {
+    $value = preg_replace('/Bearer\\s+[^\\s]+/i', 'Bearer [redacted]', $value) ?: '';
+    $value = preg_replace('/sk-[A-Za-z0-9_-]+/', '[redacted]', $value) ?: '';
+    return mb_substr(trim($value), 0, 400, 'UTF-8');
+}
+
+function recipeImportLogDiagnostic(PDO $dbh, ?string $importId, string $eventName, array $details = []): void {
+    try {
+        $safeDetails = [];
+        foreach ($details as $key => $value) {
+            if (is_string($value)) $safeDetails[$key] = recipeImportSafeDiagnosticText($value);
+            elseif (is_int($value) || is_float($value) || is_bool($value) || null === $value) $safeDetails[$key] = $value;
+        }
+        $statement = $dbh->prepare(
+            'INSERT INTO recipe_import_diagnostics (recipe_import_id, event_name, status_code, openai_request_id, details_json)
+             VALUES (:import_id, :event_name, :status_code, :request_id, :details_json)'
+        );
+        $statement->execute([
+            ':import_id' => $importId,
+            ':event_name' => substr($eventName, 0, 64),
+            ':status_code' => isset($safeDetails['status_code']) ? (int)$safeDetails['status_code'] : null,
+            ':request_id' => isset($safeDetails['openai_request_id']) ? substr((string)$safeDetails['openai_request_id'], 0, 128) : null,
+            ':details_json' => json_encode($safeDetails, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+    } catch (Throwable $e) {
+        error_log('Recipe import diagnostic logging failed: ' . $e->getMessage());
+    }
 }
 
 function recipeImportMonthlySpend(PDO $dbh): float {

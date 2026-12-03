@@ -2267,6 +2267,12 @@ function recipeImportRequestError(xhr) {
         'Monthly recipe import budget reached': 'תקציב ייבוא המתכונים החודשי נוצל.',
         'Daily recipe import quota reached': 'הגעתם למכסת ייבוא המתכונים היומית.',
         'Shared recipe expired or was already used': 'קישור המתכון פג תוקף או שכבר נעשה בו שימוש.',
+        recipe_url_http_403: 'אתר המתכון חסם גישה אוטומטית. נסו לשתף את טקסט המרכיבים במקום קישור.',
+        recipe_url_fetch_failed: 'לא ניתן להתחבר לאתר המתכון. נסו שוב או שתפו את טקסט המרכיבים.',
+        recipe_url_unsupported_content: 'הקישור אינו מפנה לעמוד מתכון נתמך.',
+        recipe_url_empty: 'לא נמצאו פרטי מתכון בקישור.',
+        unsafe_recipe_url: 'קישור המתכון אינו בטוח לייבוא.',
+        invalid_recipe_url: 'קישור המתכון אינו תקין.',
     };
     return messages[message] || apiErr(xhr);
 }
@@ -2283,6 +2289,20 @@ function recipeImportFailureText(code) {
         invalid_model_output: 'לא ניתן היה לאמת את תוצאת ניתוח המתכון. נסו מקור אחר.',
     };
     return messages[code] || `פרטי תקלה: ${code}`;
+}
+
+function showRecipeShareError(code) {
+    if (!code) return;
+    const messages = {
+        recipe_url_http_403: 'אתר המתכון חסם גישה אוטומטית. נסו לשתף את טקסט המרכיבים במקום קישור.',
+        recipe_url_fetch_failed: 'לא ניתן להתחבר לאתר המתכון. נסו שוב או שתפו את טקסט המרכיבים.',
+        recipe_url_unsupported_content: 'הקישור אינו מפנה לעמוד מתכון נתמך.',
+        recipe_url_empty: 'לא נמצאו פרטי מתכון בקישור.',
+        unsafe_recipe_url: 'קישור המתכון אינו בטוח לייבוא.',
+        invalid_recipe_url: 'קישור המתכון אינו תקין.',
+        recipe_url_dns_failed: 'לא ניתן למצוא את אתר המתכון.',
+    };
+    showStyledAlert('לא ניתן לייבא את הקישור', messages[code] || 'לא ניתן לקרוא את הקישור שנשלח. נסו לשתף את טקסט המרכיבים.');
 }
 
 function openPendingRecipeShare() {
@@ -4440,6 +4460,7 @@ $(function () {
     const inviteToken = params.get('t');
     const recipeShare = params.get('recipe_share');
     const recipeImport = params.get('recipe_import');
+    const recipeShareError = params.get('recipe_share_error');
 
     if (inviteToken) {
         sessionStorage.setItem('pending_invite', inviteToken);
@@ -4455,10 +4476,19 @@ $(function () {
         sessionStorage.removeItem('dismissed_recipe_import');
         history.replaceState(null, '', location.pathname);
     }
+    if (recipeShareError && /^[a-z0-9_:-]{1,80}$/i.test(recipeShareError)) {
+        sessionStorage.setItem('recipe_share_error', recipeShareError);
+        history.replaceState(null, '', location.pathname);
+    }
 
     applyMainLanguage();
     loadCurrentProfile()
         .done(() => {
+            const recipeShareError = sessionStorage.getItem('recipe_share_error') || '';
+            if (recipeShareError) {
+                sessionStorage.removeItem('recipe_share_error');
+                showRecipeShareError(recipeShareError);
+            }
             // Resume unsent actions even when the app starts on the group list.
             syncOfflineQueue();
             if (!redeemPendingInvite()) {

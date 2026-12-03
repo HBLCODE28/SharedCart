@@ -133,7 +133,7 @@ function workerOpenAiHealthCheck(): string {
     return $model;
 }
 
-function workerCallOpenAi(string $evidence, array $imagePaths = []): array {
+function workerCallOpenAi(string $evidence, array $imagePaths = [], ?PDO $dbh = null, ?string $importId = null): array {
     $schema = [
         'type' => 'object', 'additionalProperties' => false,
         'required' => ['ingredients'],
@@ -163,18 +163,64 @@ function workerCallOpenAi(string $evidence, array $imagePaths = []): array {
         'text' => ['format' => ['type' => 'json_schema', 'name' => 'recipe_ingredients', 'strict' => true, 'schema' => $schema]],
         'max_output_tokens' => 2500,
     ];
+    if ($dbh && $importId) {
+        recipeImportLogDiagnostic($dbh, $importId, 'openai_request_started', [
+            'model' => (string)$payload['model'],
+            'evidence_characters' => mb_strlen($evidence, 'UTF-8'),
+            'image_count' => count($imagePaths),
+        ]);
+    }
+    $headers = [];
+    $startedAt = microtime(true);
     $curl = curl_init('https://api.openai.com/v1/responses');
-    curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 45, CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . OPENAI_API_KEY]]);
-    $response = curl_exec($curl); $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE); curl_close($curl);
+    $requestHeaders = ['Content-Type: application/json', 'Authorization: Bearer ' . OPENAI_API_KEY];
+    if ($importId) $requestHeaders[] = 'X-Client-Request-Id: ' . $importId;
+    curl_setopt_array($curl, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 45,
+        CURLOPT_HTTPHEADER => $requestHeaders,
+        CURLOPT_HEADERFUNCTION => static function ($handle, string $line) use (&$headers): int {
+            if (str_contains($line, ':')) {
+                [$name, $value] = explode(':', $line, 2);
+                $headers[strtolower(trim($name))] = trim($value);
+            }
+            return strlen($line);
+        },
+    ]);
+    $response = curl_exec($curl);
+    $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    $curlError = curl_error($curl);
+    curl_close($curl);
     $body = is_string($response) ? json_decode($response, true) : null;
     $outputText = is_array($body) ? workerOpenAiOutputText($body) : '';
-    if ($status < 200 || $status >= 300 || '' === $outputText) throw new RuntimeException('openai_request_failed');
+    $diagnostic = [
+        'status_code' => $status,
+        'openai_request_id' => (string)($headers['x-request-id'] ?? ''),
+        'processing_ms' => (string)($headers['openai-processing-ms'] ?? ''),
+        'remaining_requests' => (string)($headers['x-ratelimit-remaining-requests'] ?? ''),
+        'remaining_tokens' => (string)($headers['x-ratelimit-remaining-tokens'] ?? ''),
+        'duration_ms' => (int)round((microtime(true) - $startedAt) * 1000),
+    ];
+    if (false === $response) $diagnostic['curl_error'] = $curlError;
+    if ($status < 200 || $status >= 300 || '' === $outputText) {
+        if (is_array($body) && is_array($body['error'] ?? null)) $diagnostic['api_error'] = (string)($body['error']['message'] ?? '');
+        if ($dbh && $importId) recipeImportLogDiagnostic($dbh, $importId, 'openai_request_failed', $diagnostic);
+        throw new RuntimeException('openai_request_failed');
+    }
+    if ($dbh && $importId) recipeImportLogDiagnostic($dbh, $importId, 'openai_request_completed', $diagnostic);
     $result = json_decode($outputText, true);
     if (!is_array($result) || !is_array($result['ingredients'] ?? null)) throw new RuntimeException('invalid_model_output');
     foreach ($result['ingredients'] as $ingredient) {
         if (!is_array($ingredient) || '' === trim((string)($ingredient['name'] ?? '')) || (int)($ingredient['purchase_quantity'] ?? 0) < 1) throw new RuntimeException('invalid_model_output');
     }
     return [$result, (int)($body['usage']['input_tokens'] ?? 0), (int)($body['usage']['output_tokens'] ?? 0), (string)($payload['model'])];
+}
+
+function workerFailureCode(Throwable $error): string {
+    $message = $error->getMessage();
+    return preg_match('/^[a-z0-9_]+/i', $message, $match) ? strtolower($match[0]) : 'worker_failed';
 }
 
 if (PHP_SAPI === 'cli' && '--health-check' === ($argv[1] ?? '')) {
@@ -220,6 +266,7 @@ if (PHP_SAPI === 'cli' && '--check-url' === ($argv[1] ?? '')) {
 $dbh = getDb();
 ensureRecipeImportSchema($dbh);
 recipeImportReleaseStaleProcessing($dbh);
+$dbh->query("DELETE FROM recipe_import_diagnostics WHERE created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)");
 $expiredShares = $dbh->query('SELECT source_path FROM recipe_import_shares WHERE expires_at <= UTC_TIMESTAMP() LIMIT 100')->fetchAll();
 foreach ($expiredShares as $expiredShare) {
     $path = trim((string)($expiredShare['source_path'] ?? ''));
@@ -237,6 +284,7 @@ if (!$job) exit(0);
 $claim = $dbh->prepare("UPDATE recipe_imports SET state = 'processing', started_at = UTC_TIMESTAMP() WHERE id = :id AND state = 'queued'");
 $claim->execute([':id' => $job['id']]);
 if (1 !== $claim->rowCount()) exit(0);
+recipeImportLogDiagnostic($dbh, (string)$job['id'], 'worker_claimed', ['source_type' => (string)$job['source_type']]);
 try {
     $temporaryFrames = [];
     $temporaryDirectory = null;
@@ -254,17 +302,29 @@ try {
     }
     if ('' === trim($evidence)) throw new RuntimeException('no_usable_evidence');
     $imagePaths = 'image' === $sourceType ? [$sourcePath] : $temporaryFrames;
-    [$result, $inputTokens, $outputTokens, $model] = workerCallOpenAi($evidence, $imagePaths);
+    recipeImportLogDiagnostic($dbh, (string)$job['id'], 'evidence_ready', [
+        'evidence_characters' => mb_strlen($evidence, 'UTF-8'),
+        'image_count' => count($imagePaths),
+    ]);
+    [$result, $inputTokens, $outputTokens, $model] = workerCallOpenAi($evidence, $imagePaths, $dbh, (string)$job['id']);
     $cost = min(recipeImportMaximumCostUsd(), round(($inputTokens * 0.10 + $outputTokens * 0.50) / 1000000, 4));
     $usage = $dbh->prepare('INSERT INTO recipe_import_usage (recipe_import_id, operation, model, input_tokens, output_tokens, estimated_cost_usd) VALUES (:id, "extraction", :model, :input, :output, :cost)');
     $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
     $done = $dbh->prepare("UPDATE recipe_imports SET state = 'ready', result_json = :result, input_tokens = :input, output_tokens = :output, estimated_cost_usd = :cost, reserved_cost_usd = :cost, ready_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), source_path = NULL WHERE id = :id");
     $done->execute([':id' => $job['id'], ':result' => json_encode($result, JSON_UNESCAPED_UNICODE), ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
+    recipeImportLogDiagnostic($dbh, (string)$job['id'], 'ready', [
+        'model' => $model,
+        'input_tokens' => $inputTokens,
+        'output_tokens' => $outputTokens,
+        'estimated_cost_usd' => $cost,
+    ]);
     recipePushReady($dbh, (int)$job['user_id'], (string)$job['id']);
     if ('' !== $sourcePath && str_starts_with($sourcePath, recipeImportStorageDirectory() . '/') && is_file($sourcePath)) @unlink($sourcePath);
 } catch (Throwable $e) {
+    $failureCode = workerFailureCode($e);
     $failed = $dbh->prepare("UPDATE recipe_imports SET state = 'failed', failure_code = :code, failed_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), reserved_cost_usd = 0 WHERE id = :id");
-    $failed->execute([':id' => $job['id'], ':code' => substr($e->getMessage(), 0, 64), ':id' => $job['id']]);
+    $failed->execute([':id' => $job['id'], ':code' => $failureCode, ':id' => $job['id']]);
+    recipeImportLogDiagnostic($dbh, (string)$job['id'], 'worker_failed', ['failure_code' => $failureCode, 'message' => $e->getMessage()]);
     error_log('Recipe import worker failed: ' . $e->getMessage());
 } finally {
     foreach ($temporaryFrames ?? [] as $frame) @unlink($frame);

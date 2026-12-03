@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../recipe_import_helper.php';
+require_once __DIR__ . '/../recipe_import_fetcher.php';
 
 $auth = requireAuth();
 $uid = (int)$auth['sub'];
@@ -160,6 +161,14 @@ if ('POST' === $method && null === $id) {
         jsonError('Invalid recipe URL', 422);
     }
     if (strlen($sourceText) > 200000) jsonError('Recipe text is too long', 422);
+    if ('' !== $sourceUrl && '' === $shareId) {
+        try {
+            recipeImportFetchUrl($sourceUrl);
+        } catch (Throwable $e) {
+            $code = preg_replace('/:.*/', '', $e->getMessage()) ?: 'recipe_url_fetch_failed';
+            jsonError($code, 422);
+        }
+    }
 
     recipeImportReleaseStaleProcessing($dbh);
     $dbh->beginTransaction();
@@ -215,6 +224,11 @@ if ('POST' === $method && null === $id) {
         if ($dbh->inTransaction()) $dbh->rollBack();
         throw $e;
     }
+
+    recipeImportLogDiagnostic($dbh, $importId, 'queued', [
+        'source_type' => $sourceType ?? ('' !== $sourceUrl ? 'url' : 'text'),
+        'status_code' => 202,
+    ]);
 
     jsonOut([
         'id' => $importId,
