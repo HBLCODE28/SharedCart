@@ -173,6 +173,7 @@ function workerCallOpenAi(string $evidence, array $imagePaths = [], ?PDO $dbh = 
     if ($dbh && $importId) recipeImportLogDiagnostic($dbh, $importId, 'openai_request_completed', $diagnostic);
     $result = json_decode($outputText, true);
     if (!is_array($result) || !is_array($result['ingredients'] ?? null)) throw new RuntimeException('invalid_model_output');
+    if (!$result['ingredients']) throw new RuntimeException('no_ingredients_found');
     foreach ($result['ingredients'] as $ingredient) {
         if (!is_array($ingredient) || '' === trim((string)($ingredient['name'] ?? '')) || (int)($ingredient['purchase_quantity'] ?? 0) < 1) throw new RuntimeException('invalid_model_output');
     }

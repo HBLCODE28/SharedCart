@@ -2289,6 +2289,7 @@ function recipeImportFailureText(code) {
         recipe_url_http_403: 'אתר המתכון חסם גישה אוטומטית. נסו לשתף את טקסט המרכיבים במקום קישור.',
         recipe_url_fetch_failed: 'לא ניתן להתחבר לאתר המתכון. נסו שוב או שתפו את טקסט המרכיבים.',
         no_usable_evidence: 'לא נמצאו מספיק פרטי מתכון לעיבוד.',
+        no_ingredients_found: 'לא נמצאו מרכיבים במתכון שנשלח. נסו לשתף קישור מלא לעמוד המתכון או את טקסט המרכיבים.',
         openai_request_failed: 'שירות ניתוח המתכונים לא החזיר תוצאה. נסו שוב מאוחר יותר.',
         invalid_model_output: 'לא ניתן היה לאמת את תוצאת ניתוח המתכון. נסו מקור אחר.',
     };
@@ -2435,8 +2436,15 @@ function renderRecipeImportReview(recipeImport) {
     $('#recipeImportStatus').text('אשרו את המרכיבים שברצונכם להוסיף לרשימה.');
     $('#recipeImportReviewRows').empty();
     $('#recipeImportError').text('').addClass('hidden');
+    $('#btnConfirmRecipeImport').prop('disabled', false);
     $('.recipe-import-dismiss-action').addClass('hidden');
     $('#recipeImportReviewStep').removeClass('hidden');
+    if (!ingredients.length) {
+        $('#recipeImportStatus').text('לא נמצאו מרכיבים שניתן להוסיף לרשימה.');
+        $('#recipeImportError').text('נסו לשתף קישור מלא לעמוד המתכון או את טקסט המרכיבים.').removeClass('hidden');
+        $('#btnConfirmRecipeImport').prop('disabled', true);
+        return;
+    }
     apiCall('GET', `/items?group_id=${encodeURIComponent(recipeImportGroupId)}`).done(list => {
         const existing = new Set((list.items || []).map(item => String(item.name || '').trim().toLocaleLowerCase()));
         ingredients.forEach((ingredient, index) => {

@@ -22,6 +22,9 @@ $text = trim((string)($_POST['text'] ?? ''));
 $title = trim((string)($_POST['title'] ?? ''));
 $file = $_FILES['files'] ?? null;
 if ('' === $text && '' !== $title) $text = $title;
+if ('' === $url && preg_match('~https?://[^\s<>"\']+~iu', $text, $match)) {
+    $url = rtrim((string)$match[0], '.,;:!?)\]}');
+}
 if (strlen($url) > 2048 || strlen($text) > 200000) {
     http_response_code(422);
     exit('Shared recipe is too large.');
