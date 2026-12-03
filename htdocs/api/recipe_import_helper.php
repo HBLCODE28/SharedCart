@@ -124,6 +124,14 @@ function ensureRecipeImportSchema(PDO $dbh): void {
         PRIMARY KEY (recipe_import_id, language, source_name),
         KEY idx_recipe_import_translation_created (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_import_result_cache (
+        evidence_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        result_json TEXT NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        last_used_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (evidence_hash),
+        KEY idx_recipe_import_result_cache_used (last_used_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $shareColumns = $dbh->query('SHOW COLUMNS FROM recipe_import_shares')->fetchAll(PDO::FETCH_COLUMN);
     foreach ([
         'source_type' => "ALTER TABLE recipe_import_shares ADD COLUMN source_type ENUM('url','text','image','video') NOT NULL DEFAULT 'text' AFTER id",
@@ -134,6 +142,37 @@ function ensureRecipeImportSchema(PDO $dbh): void {
     }
 
     $ready = true;
+}
+
+function recipeImportCachedResult(PDO $dbh, string $evidence): ?array {
+    $hash = hash('sha256', $evidence);
+    $statement = $dbh->prepare('SELECT result_json FROM recipe_import_result_cache WHERE evidence_hash = :hash LIMIT 1');
+    $statement->execute([':hash' => $hash]);
+    $cached = $statement->fetchColumn();
+    $result = is_string($cached) ? json_decode($cached, true) : null;
+    if (!is_array($result) || !is_array($result['ingredients'] ?? null)) return null;
+    $dbh->prepare('UPDATE recipe_import_result_cache SET last_used_at = UTC_TIMESTAMP() WHERE evidence_hash = :hash')->execute([':hash' => $hash]);
+    return $result;
+}
+
+function recipeImportCacheResult(PDO $dbh, string $evidence, array $result): void {
+    $encoded = json_encode($result, JSON_UNESCAPED_UNICODE);
+    if (!is_string($encoded) || strlen($encoded) > 50000) return;
+    $statement = $dbh->prepare(
+        'INSERT INTO recipe_import_result_cache (evidence_hash, result_json, last_used_at)
+         VALUES (:hash, :result, UTC_TIMESTAMP())
+         ON DUPLICATE KEY UPDATE result_json = VALUES(result_json), last_used_at = UTC_TIMESTAMP()'
+    );
+    $statement->execute([':hash' => hash('sha256', $evidence), ':result' => $encoded]);
+}
+
+function recipeImportPruneResultCache(PDO $dbh): void {
+    $dbh->query('DELETE FROM recipe_import_result_cache WHERE last_used_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 90 DAY)');
+    $count = (int)$dbh->query('SELECT COUNT(*) FROM recipe_import_result_cache')->fetchColumn();
+    if ($count <= 1000) return;
+    $delete = $dbh->prepare('DELETE FROM recipe_import_result_cache ORDER BY last_used_at ASC LIMIT :excess');
+    $delete->bindValue(':excess', $count - 1000, PDO::PARAM_INT);
+    $delete->execute();
 }
 
 function recipeImportSafeDiagnosticText(string $value): string {

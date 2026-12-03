@@ -227,6 +227,7 @@ if (PHP_SAPI === 'cli' && '--check-url' === ($argv[1] ?? '')) {
 $dbh = getDb();
 ensureRecipeImportSchema($dbh);
 recipeImportReleaseStaleProcessing($dbh);
+recipeImportPruneResultCache($dbh);
 $dbh->query("DELETE FROM recipe_import_diagnostics WHERE created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)");
 $expiredShares = $dbh->query('SELECT source_path FROM recipe_import_shares WHERE expires_at <= UTC_TIMESTAMP() LIMIT 100')->fetchAll();
 foreach ($expiredShares as $expiredShare) {
@@ -267,10 +268,21 @@ try {
         'evidence_characters' => mb_strlen($evidence, 'UTF-8'),
         'image_count' => count($imagePaths),
     ]);
-    [$result, $inputTokens, $outputTokens, $model] = workerCallOpenAi($evidence, $imagePaths, $dbh, (string)$job['id']);
-    $cost = min(recipeImportMaximumCostUsd(), round(($inputTokens * 0.10 + $outputTokens * 0.50) / 1000000, 4));
-    $usage = $dbh->prepare('INSERT INTO recipe_import_usage (recipe_import_id, operation, model, input_tokens, output_tokens, estimated_cost_usd) VALUES (:id, "extraction", :model, :input, :output, :cost)');
-    $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
+    $fromCache = 'url' === $sourceType ? recipeImportCachedResult($dbh, $evidence) : null;
+    if (is_array($fromCache)) {
+        $result = $fromCache;
+        $inputTokens = 0;
+        $outputTokens = 0;
+        $model = 'recipe-result-cache';
+        $cost = 0.0;
+        recipeImportLogDiagnostic($dbh, (string)$job['id'], 'result_cache_hit', ['source_type' => $sourceType]);
+    } else {
+        [$result, $inputTokens, $outputTokens, $model] = workerCallOpenAi($evidence, $imagePaths, $dbh, (string)$job['id']);
+        $cost = min(recipeImportMaximumCostUsd(), round(($inputTokens * 0.10 + $outputTokens * 0.50) / 1000000, 4));
+        $usage = $dbh->prepare('INSERT INTO recipe_import_usage (recipe_import_id, operation, model, input_tokens, output_tokens, estimated_cost_usd) VALUES (:id, "extraction", :model, :input, :output, :cost)');
+        $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
+        if ('url' === $sourceType) recipeImportCacheResult($dbh, $evidence, $result);
+    }
     $done = $dbh->prepare("UPDATE recipe_imports SET state = 'ready', result_json = :result, input_tokens = :input, output_tokens = :output, estimated_cost_usd = :estimated_cost, reserved_cost_usd = :reserved_cost, ready_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), source_path = NULL WHERE id = :id");
     $done->execute([':id' => $job['id'], ':result' => json_encode($result, JSON_UNESCAPED_UNICODE), ':input' => $inputTokens, ':output' => $outputTokens, ':estimated_cost' => $cost, ':reserved_cost' => $cost]);
     recipeImportLogDiagnostic($dbh, (string)$job['id'], 'ready', [
