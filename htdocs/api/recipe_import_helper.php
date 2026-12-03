@@ -42,6 +42,27 @@ function recipeImportStorageDirectory(): string {
         : '/var/www/sharedcart-private/recipe-imports';
 }
 
+// Rates are USD per million tokens, supplied by the site administrator.
+// Without a model-specific rate, report unknown rather than invent a price.
+function recipeImportCallPrice(string $model, array $usage, ?array $overrideRates = null): array {
+    $input = isset($usage['input_tokens']) && is_numeric($usage['input_tokens']) ? max(0, (int)$usage['input_tokens']) : null;
+    $output = isset($usage['output_tokens']) && is_numeric($usage['output_tokens']) ? max(0, (int)$usage['output_tokens']) : null;
+    $cached = $input === null ? null : min($input, max(0, (int)($usage['input_tokens_details']['cached_tokens'] ?? 0)));
+    $rates = $overrideRates ?? (defined('RECIPE_IMPORT_MODEL_RATES_USD') ? constant('RECIPE_IMPORT_MODEL_RATES_USD') : []);
+    $rate = is_array($rates) ? ($rates[$model] ?? null) : null;
+    $valid = static fn($v): bool => is_numeric($v) && is_finite((float)$v) && (float)$v >= 0;
+    $priced = is_array($rate) && $valid($rate['input'] ?? null) && $valid($rate['output'] ?? null) && (!$cached || $valid($rate['cached_input'] ?? null));
+    $cost = $priced && $input !== null && $output !== null ? round((($input - $cached) * (float)$rate['input'] + $cached * (float)($rate['cached_input'] ?? 0) + $output * (float)$rate['output']) / 1000000, 8) : null;
+    return ['input_tokens'=>$input,'cached_input_tokens'=>$cached,'output_tokens'=>$output,'estimated_cost_usd'=>$cost,'input_rate'=>$priced?(float)$rate['input']:null,'cached_input_rate'=>$priced&&$valid($rate['cached_input']??null)?(float)$rate['cached_input']:null,'output_rate'=>$priced?(float)$rate['output']:null,'price_status'=>$input===null||$output===null?'usage_missing':($cost===null?'rate_missing':'estimated')];
+}
+
+function recipeImportRecordCall(PDO $db, string $id, string $operation, string $model, array $usage, int $http, string $requestId): array {
+    $price = recipeImportCallPrice($model, $usage);
+    $requestId = preg_match('/^req_[A-Za-z0-9_-]{1,120}$/D', $requestId) ? $requestId : null;
+    $db->prepare('INSERT INTO recipe_import_ai_calls (recipe_import_id,operation,model,input_tokens,cached_input_tokens,output_tokens,estimated_cost_usd,input_rate,cached_input_rate,output_rate,price_status,http_status,openai_request_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$id,$operation,$model,$price['input_tokens'],$price['cached_input_tokens'],$price['output_tokens'],$price['estimated_cost_usd'],$price['input_rate'],$price['cached_input_rate'],$price['output_rate'],$price['price_status'],$http,$requestId]);
+    return $price;
+}
+
 function ensureRecipeImportSchema(PDO $dbh): void {
     static $ready = false;
     if ($ready) return;
@@ -88,6 +109,18 @@ function ensureRecipeImportSchema(PDO $dbh): void {
         PRIMARY KEY (id),
         KEY idx_recipe_usage_import (recipe_import_id, created_at),
         KEY idx_recipe_usage_created (created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_import_ai_calls (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        recipe_import_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+        operation VARCHAR(32) NOT NULL, model VARCHAR(100) NOT NULL,
+        input_tokens INT UNSIGNED NULL, cached_input_tokens INT UNSIGNED NULL, output_tokens INT UNSIGNED NULL,
+        estimated_cost_usd DECIMAL(16,8) NULL,
+        input_rate DECIMAL(16,8) NULL, cached_input_rate DECIMAL(16,8) NULL, output_rate DECIMAL(16,8) NULL,
+        price_status VARCHAR(32) NOT NULL, http_status SMALLINT UNSIGNED NULL, openai_request_id VARCHAR(128) NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_ai_calls_import (recipe_import_id,created_at), KEY idx_ai_calls_created (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
     $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_import_shares (
@@ -232,6 +265,8 @@ function recipeImportTranslateNames(array $names, string $language, PDO $dbh, st
     curl_close($curl);
     $body = is_string($response) ? json_decode($response, true) : null;
     $diagnostic = ['model' => $payload['model'], 'language' => $language, 'status_code' => $status, 'curl_errno' => $errno, 'openai_request_id' => (string)($headers['x-request-id'] ?? ''), 'duration_ms' => (int)round((microtime(true)-$startedAt)*1000), 'remaining_requests' => (string)($headers['x-ratelimit-remaining-requests'] ?? ''), 'remaining_tokens' => (string)($headers['x-ratelimit-remaining-tokens'] ?? ''), 'input_tokens' => (int)($body['usage']['input_tokens'] ?? 0), 'output_tokens' => (int)($body['usage']['output_tokens'] ?? 0), 'api_error_code' => (string)($body['error']['code'] ?? ''), 'api_error_type' => (string)($body['error']['type'] ?? '')];
+    $price = recipeImportRecordCall($dbh, $importId, 'translation', (string)($body['model'] ?? $payload['model']), (array)($body['usage'] ?? []), $status, (string)($headers['x-request-id'] ?? ''));
+    $diagnostic += $price;
     $output = trim((string)($body['output_text'] ?? ''));
     if ('' === $output) foreach ((array)($body['output'] ?? []) as $message) foreach ((array)($message['content'] ?? []) as $content) if ('output_text' === ($content['type'] ?? '')) $output .= (string)($content['text'] ?? '');
     $result = json_decode($output, true);

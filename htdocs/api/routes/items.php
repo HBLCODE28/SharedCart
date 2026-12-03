@@ -536,6 +536,17 @@ if ('GET' === $method && null === $id && '' === $sub) {
     if (!$groupId) jsonError('group_id required');
     if (!isMember($dbh, $groupId, $uid)) jsonError('Forbidden', 403);
 
+    // Check a specific queued addition after a lost/invalid response.
+    // Scope the receipt to the authenticated creator and requested group.
+    if (isset($_GET['client_request_id'])) {
+        $requestId = (string)$_GET['client_request_id'];
+        if (!preg_match('/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iD', $requestId)) jsonError('Invalid request id', 400);
+        $receipt = $dbh->prepare('SELECT id FROM grocery_items WHERE group_id = :g AND created_by = :u AND client_request_id = :req LIMIT 1');
+        $receipt->execute([':g'=>$groupId, ':u'=>$uid, ':req'=>$requestId]);
+        $found = $receipt->fetchColumn();
+        jsonOut(['id'=>$found === false ? null : (int)$found, 'confirmed'=>$found !== false]);
+    }
+
     purgeExpiredCompletedItems($dbh, $groupId);
 
     try {
@@ -605,6 +616,12 @@ if ('GET' === $method && null === $id && '' === $sub) {
         $items = fetchItemsFallback($dbh, $groupId, (int)$uid);
     }
 
+    $receipts = $dbh->prepare('SELECT id, client_request_id FROM grocery_items WHERE group_id = :g AND created_by = :u AND client_request_id IS NOT NULL AND deleted_at IS NULL');
+    $receipts->execute([':g'=>$groupId, ':u'=>$uid]);
+    $receiptByItem = $receipts->fetchAll(PDO::FETCH_KEY_PAIR);
+    foreach ($items as &$item) if (isset($receiptByItem[$item['id']])) $item['client_request_id'] = $receiptByItem[$item['id']];
+    unset($item);
+
     jsonOut([
         'items' => $items,
         'suggestions' => fetchItemSuggestions($dbh, $groupId),
@@ -638,16 +655,16 @@ if ('POST' === $method && null === $id && '' === $sub) {
     if (strlen($name) > MAX_ITEM_NAME_LEN) jsonError('Name too long');
     if (!isMember($dbh, $groupId, $uid))   jsonError('Forbidden', 403);
     if ($qty > MAX_ITEM_TOTAL_QTY) jsonError('Contribution limit reached', 400);
-    if ('' !== $name) assertContentAllowed($dbh, $name, (int)$uid, 'item_name', 'item');
-
     // Replayed requests return their original item, even if the response to the
     // first request was lost. This prevents duplicate offline additions.
     if ($clientRequestId !== '') {
-        $previous = $dbh->prepare('SELECT id FROM grocery_items WHERE created_by = :uid AND client_request_id = :req LIMIT 1');
-        $previous->execute([':uid' => $uid, ':req' => $clientRequestId]);
+        $previous = $dbh->prepare('SELECT id FROM grocery_items WHERE group_id = :g AND created_by = :uid AND client_request_id = :req LIMIT 1');
+        $previous->execute([':g' => $groupId, ':uid' => $uid, ':req' => $clientRequestId]);
         $existingId = (int)($previous->fetchColumn() ?: 0);
         if ($existingId) jsonOut(['id' => $existingId, 'message' => 'Already processed', 'replayed' => true]);
     }
+
+    if ('' !== $name) assertContentAllowed($dbh, $name, (int)$uid, 'item_name', 'item');
 
     if ($hasImageUpload) {
         $imagePath = saveUploadedItemImage($_FILES['image']);
@@ -686,8 +703,8 @@ if ('POST' === $method && null === $id && '' === $sub) {
     } catch (PDOException $e) {
         $dbh->rollBack();
         if ($clientRequestId !== '' && (string)$e->getCode() === '23000') {
-            $previous = $dbh->prepare('SELECT id FROM grocery_items WHERE created_by = :uid AND client_request_id = :req LIMIT 1');
-            $previous->execute([':uid' => $uid, ':req' => $clientRequestId]);
+            $previous = $dbh->prepare('SELECT id FROM grocery_items WHERE group_id = :g AND created_by = :uid AND client_request_id = :req LIMIT 1');
+            $previous->execute([':g' => $groupId, ':uid' => $uid, ':req' => $clientRequestId]);
             $existingId = (int)($previous->fetchColumn() ?: 0);
             if ($existingId) jsonOut(['id' => $existingId, 'message' => 'Already processed', 'replayed' => true]);
         }
