@@ -20,6 +20,41 @@ function recipeImportCompactEvidence(string $evidence): string {
     return implode("\n", $result);
 }
 
+function recipeImportHebrewIngredientName(string $name): string {
+    $normalized = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $name) ?: ''), 'UTF-8');
+    $translations = [
+        'avocado' => 'אבוקדו', 'black pepper' => 'פלפל שחור', 'bread crumbs' => 'פירורי לחם',
+        'broccoli' => 'ברוקולי', 'brown sugar' => 'סוכר חום', 'butter' => 'חמאה',
+        'canola oil' => 'שמן קנולה', 'carrot' => 'גזר', 'carrots' => 'גזרים', 'cheddar' => 'צ׳דר',
+        'cheese' => 'גבינה', 'chickpeas' => 'גרגרי חומוס', 'chicken breast' => 'חזה עוף',
+        'chicken breasts' => 'חזה עוף', 'chicken stock' => 'ציר עוף', 'chicken thighs' => 'ירכי עוף',
+        'cream' => 'שמנת', 'cucumber' => 'מלפפון', 'cucumbers' => 'מלפפונים', 'cumin' => 'כמון',
+        'curry powder' => 'אבקת קארי', 'eggs' => 'ביצים', 'flour' => 'קמח', 'garlic' => 'שום',
+        'ginger' => 'ג׳ינג׳ר', 'ground beef' => 'בשר בקר טחון', 'honey' => 'דבש', 'lemon' => 'לימון',
+        'lentils' => 'עדשים', 'lime' => 'ליים', 'milk' => 'חלב', 'mozzarella' => 'מוצרלה',
+        'mushrooms' => 'פטריות', 'oats' => 'שיבולת שועל', 'olive oil' => 'שמן זית', 'onion' => 'בצל',
+        'onions' => 'בצלים', 'paprika' => 'פפריקה', 'parmesan' => 'פרמזן', 'pasta' => 'פסטה',
+        'peas' => 'אפונה', 'potato' => 'תפוח אדמה', 'potatoes' => 'תפוחי אדמה', 'rice' => 'אורז',
+        'salmon' => 'סלמון', 'salt' => 'מלח', 'soy sauce' => 'רוטב סויה', 'spinach' => 'תרד',
+        'sugar' => 'סוכר', 'tomato' => 'עגבנייה', 'tomatoes' => 'עגבניות', 'tomato paste' => 'רסק עגבניות',
+        'tuna' => 'טונה', 'turmeric' => 'כורכום', 'vegetable oil' => 'שמן צמחי',
+    ];
+    return $translations[$normalized] ?? $name;
+}
+
+function recipeImportLocalizeIngredients(array $result): array {
+    foreach ((array)($result['ingredients'] ?? []) as $index => $ingredient) {
+        if (!is_array($ingredient)) continue;
+        $originalName = trim((string)($ingredient['name'] ?? ''));
+        $translatedName = recipeImportHebrewIngredientName($originalName);
+        $result['ingredients'][$index]['name'] = $translatedName;
+        if ($translatedName === $originalName && preg_match('/[A-Za-z]/', $originalName)) {
+            $result['ingredients'][$index]['needs_review'] = true;
+        }
+    }
+    return $result;
+}
+
 function recipeImportFindRecipeObject(mixed $data): ?array {
     if (!is_array($data)) return null;
     $types = array_map('strtolower', (array)($data['@type'] ?? []));
