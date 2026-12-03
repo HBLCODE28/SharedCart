@@ -1867,7 +1867,10 @@ body.report-modal-open{overflow:hidden}
 .recipe-import-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),var(--teal));transition:width .45s ease}
 .recipe-import-progress p{margin:9px 0 0;color:var(--text-2);font-size:13px;line-height:1.45;text-align:center}
 .recipe-import-dismiss-action{margin:0 0 14px}
-.recipe-import-dismiss-action .btn-secondary{width:100%}
+.recipe-import-return-button{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:1px solid var(--cyan);border-radius:var(--radius);background:linear-gradient(135deg,var(--cyan-light),#fff);color:var(--cyan-dark);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 5px 14px rgba(8,145,178,.10)}
+.recipe-import-return-button:hover{background:var(--cyan-light);border-color:var(--cyan-dark)}
+.recipe-import-return-button:focus-visible{outline:3px solid rgba(8,145,178,.42);outline-offset:2px}
+.recipe-import-return-button .tabler-icon{width:19px;height:19px;color:var(--teal)}
 #recipeImportReviewRows{display:grid;gap:10px;margin:12px 0}
 .recipe-import-row{display:grid;grid-template-columns:auto minmax(0,1fr) 72px;gap:8px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:12px}
 .recipe-import-row input[type="text"],.recipe-import-row input[type="number"],.recipe-import-row select{min-width:0;margin:0}

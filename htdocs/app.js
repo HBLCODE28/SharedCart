@@ -801,10 +801,14 @@ function refreshCurrentGroupSync() {
     syncOfflineQueue();
 }
 document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) refreshCurrentGroupSync();
+    if (!document.hidden) {
+        refreshCurrentGroupSync();
+        resumeRecipeImportPolling();
+    }
 });
-window.addEventListener('focus', refreshCurrentGroupSync);
-window.addEventListener('pageshow', refreshCurrentGroupSync);
+window.addEventListener('focus', () => { refreshCurrentGroupSync(); resumeRecipeImportPolling(); });
+window.addEventListener('pageshow', () => { refreshCurrentGroupSync(); resumeRecipeImportPolling(); });
+window.addEventListener('online', () => resumeRecipeImportPolling());
 window.addEventListener('storage', event => {
     if (event.key !== offlineStoreKey() || !currentGroupId) return;
     if (readOfflineStore().groups[String(currentGroupId)]?.items) {
@@ -2237,7 +2241,7 @@ function showRecipeImportProgress() {
         const elapsedSeconds = Math.max(0, Math.floor((Date.now() - recipeImportStartedAt) / 1000));
         const percent = Math.min(92, 12 + Math.floor(elapsedSeconds * 1.2));
         let message = 'זמן משוער: עד דקה.';
-        if (elapsedSeconds >= 60) message = 'העיבוד נמשך מעט יותר מהרגיל. אפשר להשאיר את המסך פתוח.';
+        if (elapsedSeconds >= 60) message = 'העיבוד נמשך מעט יותר מהרגיל. הייבוא ממשיך גם ברקע.';
         else if (elapsedSeconds >= 25) message = 'מזהים את מרכיבי המתכון. נותרו בדרך כלל כמה שניות.';
         $('#recipeImportProgress').removeClass('hidden');
         $('#recipeImportProgressBar').attr({ 'aria-valuenow': percent, 'aria-valuetext': message }).find('span').css('width', `${percent}%`);
@@ -2367,7 +2371,7 @@ function pollRecipeImport() {
                 if (recipeImport.failure_code) $('#recipeImportError').text(recipeImportFailureText(recipeImport.failure_code)).removeClass('hidden');
             } else {
                 showRecipeImportProgress();
-                $('#recipeImportStatus').text('המתכון עדיין בעיבוד. אפשר להשאיר מסך זה פתוח.');
+                $('#recipeImportStatus').text('מומלץ להשאיר את המסך פתוח. הייבוא ימשיך גם אם יוצאים מהאפליקציה.');
             }
         })
         .fail(xhr => {
@@ -2378,6 +2382,11 @@ function pollRecipeImport() {
                 sessionStorage.removeItem('active_recipe_import');
                 sessionStorage.removeItem('dismissed_recipe_import');
             }
+            if (isConnectionFailure(xhr)) {
+                $('#recipeImportStatus').text('הייבוא ממשיך ברקע. נבדוק שוב כשהחיבור יחזור.');
+                $('#recipeImportError').text('').addClass('hidden');
+                return;
+            }
             $('#recipeImportStatus').text('לא ניתן לבדוק את מצב הייבוא.');
             $('#recipeImportError').text(recipeImportRequestError(xhr)).removeClass('hidden');
         })
@@ -2385,6 +2394,12 @@ function pollRecipeImport() {
     };
     check();
     recipeImportPollTimer = setInterval(check, 3500);
+}
+
+function resumeRecipeImportPolling() {
+    const importId = activeRecipeImportId();
+    if (!importId || sessionStorage.getItem('dismissed_recipe_import') === importId || document.hidden || !navigator.onLine || !hasAuthenticatedSession) return;
+    pollRecipeImport();
 }
 
 function renderRecipeImportReview(recipeImport) {
