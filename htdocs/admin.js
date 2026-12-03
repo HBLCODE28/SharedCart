@@ -15,7 +15,9 @@ Object.assign(I18N.he,{fullSecurityCheck:'אבחון מערכת',runFullCheck:'�
 Object.assign(I18N.en,{fullSecurityCheck:'System diagnostics',runFullCheck:'Run diagnostics',runningScan:'Running diagnostics...',scanExplanation:'A read-only diagnostic of the public site, Cloudflare, Apache/PHP, database, uploads, password reset, and email. Download or copy a safe report to share for support.',copySecurityReport:'Copy support report',securityReportCopied:'Support report copied'});
 
 I18N.he.ai='API של AI'; I18N.en.ai='AI API';
-const state={language:'he',view:'overview',period:30,search:'',page:1,userStatus:'all',groupStatus:'active',contentKind:'items',contentStatus:'all',moderationTab:'terms',moderationStatus:'open',lastRows:[]};
+// The administrator console is intentionally English/LTR, independently of
+// the user's language preference in the consumer-facing application.
+const state={language:'en',view:'overview',period:30,search:'',page:1,userStatus:'all',groupStatus:'active',contentKind:'items',contentStatus:'all',moderationTab:'terms',moderationStatus:'open',lastRows:[]};
 let searchTimer=null;
 let lastSecurityScan=null;
 let lastHealthSnapshot=null;
@@ -205,7 +207,7 @@ function renderAuditDetails(value){
 }
 
 function installIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon)})}
-function applyLanguage(){document.documentElement.lang='he';document.documentElement.dir='rtl';document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));document.getElementById('pageTitle').textContent=t(state.view);const badge=document.getElementById('securityAlertBadge');if(badge)setSecurityAlertCount(badge.hidden?0:Number(badge.textContent)||0)}
+function applyLanguage(){document.documentElement.lang='en';document.documentElement.dir='ltr';document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));document.getElementById('pageTitle').textContent=t(state.view);const badge=document.getElementById('securityAlertBadge');if(badge)setSecurityAlertCount(badge.hidden?0:Number(badge.textContent)||0)}
 async function api(path,options={}){const headers={...(options.headers||{})};if(options.body&&!(options.body instanceof FormData)){headers['Content-Type']='application/json';options.body=JSON.stringify(options.body)}const res=await fetch(API+path,{credentials:'same-origin',...options,headers});let data={};try{data=await res.json()}catch{}if(!res.ok){const err=new Error(data.error||data.message||`HTTP ${res.status}`);err.status=res.status;err.data=data;throw err}return data}
 function toast(message,error=false){const el=document.getElementById('adminToast');el.textContent=message;el.classList.toggle('error',error);el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.hidden=true,3200)}
 function loading(){document.getElementById('adminContent').innerHTML=`<div class="loading-state"><div><div class="spinner"></div><p>${escapeHtml(t('loading'))}</p></div></div>`}
