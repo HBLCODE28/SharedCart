@@ -152,21 +152,29 @@ function workerCallOpenAi(string $evidence, array $imagePaths = [], ?PDO $dbh = 
     ]);
     $response = curl_exec($curl);
     $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-    $curlError = curl_error($curl);
+    $curlErrno = curl_errno($curl);
     curl_close($curl);
     $body = is_string($response) ? json_decode($response, true) : null;
     $outputText = is_array($body) ? workerOpenAiOutputText($body) : '';
     $diagnostic = [
         'status_code' => $status,
+        'model' => (string)$payload['model'],
+        'curl_errno' => $curlErrno,
+        'input_tokens' => (int)($body['usage']['input_tokens'] ?? 0),
+        'output_tokens' => (int)($body['usage']['output_tokens'] ?? 0),
+        'response_status' => (string)($body['status'] ?? ''),
         'openai_request_id' => (string)($headers['x-request-id'] ?? ''),
         'processing_ms' => (string)($headers['openai-processing-ms'] ?? ''),
         'remaining_requests' => (string)($headers['x-ratelimit-remaining-requests'] ?? ''),
         'remaining_tokens' => (string)($headers['x-ratelimit-remaining-tokens'] ?? ''),
         'duration_ms' => (int)round((microtime(true) - $startedAt) * 1000),
     ];
-    if (false === $response) $diagnostic['curl_error'] = $curlError;
+    // cURL error number is recorded without raw URL or error text.
     if ($status < 200 || $status >= 300 || '' === $outputText) {
-        if (is_array($body) && is_array($body['error'] ?? null)) $diagnostic['api_error'] = (string)($body['error']['message'] ?? '');
+        if (is_array($body) && is_array($body['error'] ?? null)) {
+            $diagnostic['api_error_code'] = (string)($body['error']['code'] ?? '');
+            $diagnostic['api_error_type'] = (string)($body['error']['type'] ?? '');
+        }
         if ($dbh && $importId) recipeImportLogDiagnostic($dbh, $importId, 'openai_request_failed', $diagnostic);
         throw new RuntimeException('openai_request_failed');
     }
@@ -295,7 +303,7 @@ try {
     try {
         recipePushReady($dbh, (int)$job['user_id'], (string)$job['id']);
     } catch (Throwable $pushError) {
-        recipeImportLogDiagnostic($dbh, (string)$job['id'], 'push_failed', ['message' => $pushError->getMessage()]);
+        recipeImportLogDiagnostic($dbh, (string)$job['id'], 'push_failed', []);
         error_log('Recipe import notification failed: ' . recipeImportSafeDiagnosticText($pushError->getMessage()));
     }
     if ('' !== $sourcePath && str_starts_with($sourcePath, recipeImportStorageDirectory() . '/') && is_file($sourcePath)) @unlink($sourcePath);
@@ -303,7 +311,7 @@ try {
     $failureCode = workerFailureCode($e);
     $failed = $dbh->prepare("UPDATE recipe_imports SET state = 'failed', failure_code = :code, failed_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), reserved_cost_usd = 0 WHERE id = :id");
     $failed->execute([':id' => $job['id'], ':code' => $failureCode]);
-    recipeImportLogDiagnostic($dbh, (string)$job['id'], 'worker_failed', ['failure_code' => $failureCode, 'message' => $e->getMessage()]);
+    recipeImportLogDiagnostic($dbh, (string)$job['id'], 'worker_failed', ['failure_code' => $failureCode]);
     error_log('Recipe import worker failed: ' . $e->getMessage());
 } finally {
     foreach ($temporaryFrames ?? [] as $frame) @unlink($frame);

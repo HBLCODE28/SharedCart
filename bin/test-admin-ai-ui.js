@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const code=fs.readFileSync(__dirname+'/../htdocs/admin.js','utf8');
+const section=code.slice(code.indexOf('let aiSelectedId='),code.indexOf('function bindPaging()'));
+const elements=new Map();const element=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',onclick:null});return elements.get(id)};
+const state={language:'he',view:'ai',period:30};
+let requested='', copied='',modal;
+const fake={configuration:{processing_timeout_minutes:10},budget:{},period_totals:{imports:2},state_counts:[],event_counts:[],recent_imports:[],active_imports:[],events:[{event:'openai_request_failed',http_status:429,details:{api_error_code:'insufficient_quota'}},{event:'ready',details:{}}],period_days:30,investigate_files:['bin/recipe-import-worker.php']};
+const context=vm.createContext({state,URLSearchParams,document:{getElementById:element,querySelectorAll:()=>[]},api:async p=>{requested=p;return fake},t:k=>k,formatDate:v=>v||'-',metric:()=>'',escapeHtml:v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),installIcons:()=>{},toast:()=>{},navigator:{clipboard:{writeText:async v=>{copied=v}}},loadView:()=>{},showModal:(...a)=>{modal=a}});
+(async()=>{vm.runInContext(section,context);await vm.runInContext('renderAi()',context);assert.equal(requested,'/admin/ai?period=30');assert.match(element('adminContent').innerHTML,/insufficient_quota/);assert.match(element('adminContent').innerHTML,/הורד JSON/);await element('aiCopy').onclick();assert.equal(JSON.parse(copied).events.length,2);vm.runInContext("aiFilter='errors'",context);await vm.runInContext('renderAi()',context);assert.doesNotMatch(element('adminContent').innerHTML,/>ready</);vm.runInContext("aiSelectedId='00000000-0000-0000-0000-000000000000'",context);await vm.runInContext('renderAi()',context);assert.match(requested,/import_id=00000000/);console.log('PASS render, report copy, error filter and ID trace (mock DOM)')})().catch(e=>{console.error(e);process.exit(1)});

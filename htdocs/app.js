@@ -2536,7 +2536,7 @@ function confirmRecipeImport() {
 
 $('#recipeImportClose').on('click', dismissRecipeImportModal);
 $('#btnDismissRecipeImport').on('click', dismissRecipeImportModal);
-$('#btnStartRecipeImport').on('click', startPendingRecipeImport);
+$('#btnStartRecipeImport').on('click', () => startPendingRecipeImport());
 $('#btnConfirmRecipeImport').on('click', confirmRecipeImport);
 $('#recipeAnnouncementClose, #recipeAnnouncementOk').on('click', hideRecipeAnnouncement);
 
