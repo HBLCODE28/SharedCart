@@ -271,8 +271,8 @@ try {
     $cost = min(recipeImportMaximumCostUsd(), round(($inputTokens * 0.10 + $outputTokens * 0.50) / 1000000, 4));
     $usage = $dbh->prepare('INSERT INTO recipe_import_usage (recipe_import_id, operation, model, input_tokens, output_tokens, estimated_cost_usd) VALUES (:id, "extraction", :model, :input, :output, :cost)');
     $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
-    $done = $dbh->prepare("UPDATE recipe_imports SET state = 'ready', result_json = :result, input_tokens = :input, output_tokens = :output, estimated_cost_usd = :cost, reserved_cost_usd = :cost, ready_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), source_path = NULL WHERE id = :id");
-    $done->execute([':id' => $job['id'], ':result' => json_encode($result, JSON_UNESCAPED_UNICODE), ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
+    $done = $dbh->prepare("UPDATE recipe_imports SET state = 'ready', result_json = :result, input_tokens = :input, output_tokens = :output, estimated_cost_usd = :estimated_cost, reserved_cost_usd = :reserved_cost, ready_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), source_path = NULL WHERE id = :id");
+    $done->execute([':id' => $job['id'], ':result' => json_encode($result, JSON_UNESCAPED_UNICODE), ':input' => $inputTokens, ':output' => $outputTokens, ':estimated_cost' => $cost, ':reserved_cost' => $cost]);
     recipeImportLogDiagnostic($dbh, (string)$job['id'], 'ready', [
         'model' => $model,
         'input_tokens' => $inputTokens,
@@ -284,7 +284,7 @@ try {
 } catch (Throwable $e) {
     $failureCode = workerFailureCode($e);
     $failed = $dbh->prepare("UPDATE recipe_imports SET state = 'failed', failure_code = :code, failed_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), reserved_cost_usd = 0 WHERE id = :id");
-    $failed->execute([':id' => $job['id'], ':code' => $failureCode, ':id' => $job['id']]);
+    $failed->execute([':id' => $job['id'], ':code' => $failureCode]);
     recipeImportLogDiagnostic($dbh, (string)$job['id'], 'worker_failed', ['failure_code' => $failureCode, 'message' => $e->getMessage()]);
     error_log('Recipe import worker failed: ' . $e->getMessage());
 } finally {
