@@ -11,6 +11,7 @@ function expectRecipeEvidence(bool $condition, string $message): void {
 $worker = (string)file_get_contents(__DIR__ . '/recipe-import-worker.php');
 expectRecipeEvidence(!str_contains($worker, 'estimated_cost_usd = :cost, reserved_cost_usd = :cost'), 'worker reuses a PDO named placeholder');
 expectRecipeEvidence(str_contains($worker, "recipeImportLogDiagnostic(\$dbh, (string)\$job['id'], 'push_failed'"), 'push failure can fail a completed recipe import');
+expectRecipeEvidence(!str_contains($worker, "'is_staple' => ['type' => 'boolean']"), 'worker asks the model to classify staple products');
 expectRecipeEvidence('שמן זית' === recipeImportHebrewIngredientName('olive oil'), 'known ingredient was not translated');
 expectRecipeEvidence(true === recipeImportLocalizeIngredients(['ingredients' => [['name' => 'unmapped ingredient', 'needs_review' => false]]])['ingredients'][0]['needs_review'], 'unmapped English ingredient was not flagged for review');
 

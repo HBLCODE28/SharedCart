@@ -100,11 +100,11 @@ function workerCallOpenAi(string $evidence, array $imagePaths = [], ?PDO $dbh = 
         'required' => ['ingredients'],
         'properties' => ['ingredients' => ['type' => 'array', 'maxItems' => 80, 'items' => [
             'type' => 'object', 'additionalProperties' => false,
-            'required' => ['name', 'purchase_quantity', 'is_staple', 'needs_review'],
+            'required' => ['name', 'purchase_quantity', 'needs_review'],
             'properties' => [
                 'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 200],
                 'purchase_quantity' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 999],
-                'is_staple' => ['type' => 'boolean'], 'needs_review' => ['type' => 'boolean'],
+                'needs_review' => ['type' => 'boolean'],
             ],
         ]]],
     ];
