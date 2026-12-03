@@ -15,6 +15,11 @@ expectRecipeEvidence(!str_contains($worker, "'is_staple' => ['type' => 'boolean'
 expectRecipeEvidence('שמן זית' === recipeImportHebrewIngredientName('olive oil'), 'known ingredient was not translated');
 expectRecipeEvidence(true === recipeImportLocalizeIngredients(['ingredients' => [['name' => 'unmapped ingredient', 'needs_review' => false]]])['ingredients'][0]['needs_review'], 'unmapped English ingredient was not flagged for review');
 
+$legacyResult = recipeImportLocalizeIngredients(['ingredients' => [['name' => 'salt', 'purchase_quantity' => 1, 'needs_review' => false, 'is_staple' => true]]]);
+expectRecipeEvidence(!array_key_exists('is_staple', $legacyResult['ingredients'][0]), 'legacy staple flag survived result normalization');
+$route = (string)file_get_contents(__DIR__ . '/../htdocs/api/routes/recipe-imports.php');
+expectRecipeEvidence(str_contains($route, 'VALUES (:group_id, :user_id, :name, 0, 0, :quantity)'), 'new grocery items must always be regular items');
+
 if (!class_exists('DOMDocument')) {
     fwrite(STDOUT, "recipe import evidence checks skipped: PHP DOM extension is unavailable\n");
     exit(0);

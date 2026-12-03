@@ -328,7 +328,8 @@ if (null !== $id && 'PATCH' === $method && '' === $sub) {
     $body = json_decode(file_get_contents('php://input'), true) ?? [];
     $name = trim((string)($body['name'] ?? ''));
     if ('' === $name) jsonError('Group name required');
-    if (strlen($name) > groupNameMaximumLength()) jsonError('Name too long');
+    if (1 !== preg_match('//u', $name)) jsonError('Invalid group name', 422);
+    if (preg_match_all('/./us', $name) > groupNameMaximumLength()) jsonError('Name too long', 422);
     assertSafeDisplayName($name);
     assertContentAllowed($dbh, $name, $uid, 'group_name', 'group', $id);
 
@@ -369,7 +370,8 @@ if ('POST' === $method && null === $id) {
     $body = json_decode(file_get_contents('php://input'), true) ?? [];
     $name = trim((string)($body['name'] ?? ''));
     if ('' === $name) jsonError('Group name required');
-    if (strlen($name) > groupNameMaximumLength()) jsonError('Name too long');
+    if (1 !== preg_match('//u', $name)) jsonError('Invalid group name', 422);
+    if (preg_match_all('/./us', $name) > groupNameMaximumLength()) jsonError('Name too long', 422);
     assertSafeDisplayName($name);
     assertContentAllowed($dbh, $name, $uid, 'group_name', 'group');
 

@@ -22,14 +22,9 @@ $text = trim((string)($_POST['text'] ?? ''));
 $title = trim((string)($_POST['title'] ?? ''));
 $file = $_FILES['files'] ?? null;
 if ('' === $text && '' !== $title) $text = $title;
-if ('' !== $url && recipeImportSharedTextHasRecipeContent($text)) {
-    // Share sheets commonly include both a blocked source URL and selected ingredient text.
-    // Prefer the selected text so the import can still proceed when the site rejects fetching.
-    $url = '';
-}
-if ('' === $url && !recipeImportSharedTextHasRecipeContent($text) && preg_match('~https?://[^\s<>"\']+~iu', $text, $match)) {
-    $url = rtrim((string)$match[0], '.,;:!?)\]}');
-}
+$source = recipeImportResolveTextSource($url, $text);
+$url = $source['source_url'];
+$text = $source['source_text'];
 if (strlen($url) > 2048 || strlen($text) > 200000) {
     http_response_code(422);
     exit('Shared recipe is too large.');
@@ -50,7 +45,7 @@ try {
     $dbh = getDb();
     ensureRecipeImportSchema($dbh);
     $id = recipeImportId();
-    $sourceType = '' !== $url ? 'url' : 'text';
+    $sourceType = $source['source_type'];
     $sourcePath = null;
     $sourceMime = null;
     if (is_array($file) && UPLOAD_ERR_NO_FILE !== (int)($file['error'] ?? UPLOAD_ERR_NO_FILE)) {

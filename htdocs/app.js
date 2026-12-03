@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261203-recipe-import-staples-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261203-recipe-text-2').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -2584,13 +2584,17 @@ $('#btnCreateGroup').on('click', () => {
         return;
     }
 
+    const $button = $('#btnCreateGroup');
+    if ($button.prop('disabled')) return;
+    $button.prop('disabled', true);
     apiCall('POST', '/groups', { name })
         .done(group => {
             hideCreateGroupModal(false);
             showItems(group.id, group.name, true, true);
             showShareBanner(group.id);
         })
-        .fail(xhr => alert(apiErr(xhr)));
+        .fail(xhr => setQuickStartStatus(apiErr(xhr), true))
+        .always(() => $button.prop('disabled', false));
 });
 
 function setQuickStartStatus(message, isError = false) {

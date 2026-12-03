@@ -45,6 +45,8 @@ function recipeImportHebrewIngredientName(string $name): string {
 function recipeImportLocalizeIngredients(array $result): array {
     foreach ((array)($result['ingredients'] ?? []) as $index => $ingredient) {
         if (!is_array($ingredient)) continue;
+        // Older cached and ready imports may contain this retired model field.
+        unset($result['ingredients'][$index]['is_staple']);
         $originalName = trim((string)($ingredient['name'] ?? ''));
         $translatedName = recipeImportHebrewIngredientName($originalName);
         $result['ingredients'][$index]['name'] = $translatedName;
