@@ -8,7 +8,9 @@ Options -Indexes
   Header always set Strict-Transport-Security "max-age=15552000"
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
 
-  <FilesMatch "^(?:sw\.js|manifest\.webmanifest)$">
+  # The protected Admin template references these static assets directly. Do
+  # not allow an older browser or CDN copy to hide new administration views.
+  <FilesMatch "^(?:sw\.js|manifest\.webmanifest|admin\.(?:js|css))$">
     Header always set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 </IfModule>
