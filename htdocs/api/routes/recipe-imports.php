@@ -186,6 +186,12 @@ if ('POST' === $method && null === $id) {
     $shareId = trim((string)($body['share_id'] ?? ''));
     if ($groupId <= 0 || !recipeImportUserCanAdd($dbh, $uid, $groupId)) jsonError('A permitted shopping group is required', 403);
     if ('' !== $shareId && !preg_match('/^[a-f0-9-]{36}$/i', $shareId)) jsonError('Invalid shared recipe', 422);
+    if ('' === $shareId) {
+        $source = recipeImportResolveTextSource($sourceUrl, $sourceText);
+        $sourceUrl = $source['source_url'];
+        $sourceText = $source['source_text'];
+        $sourceType = $source['source_type'];
+    }
     if ('' === $shareId && '' === $sourceUrl && '' === $sourceText) jsonError('A recipe URL or text is required', 422);
     if ('' !== $sourceUrl && (!filter_var($sourceUrl, FILTER_VALIDATE_URL) || !in_array(parse_url($sourceUrl, PHP_URL_SCHEME), ['http', 'https'], true))) {
         jsonError('Invalid recipe URL', 422);
@@ -217,6 +223,13 @@ if ('POST' === $method && null === $id) {
             $sourceText = trim((string)($sharedSource['source_text'] ?? ''));
             $sourcePath = trim((string)($sharedSource['source_path'] ?? ''));
             $sourceType = (string)($sharedSource['source_type'] ?? '');
+            // Also normalize pending shares staged by older app versions.
+            if (in_array($sourceType, ['url', 'text'], true)) {
+                $source = recipeImportResolveTextSource($sourceUrl, $sourceText);
+                $sourceUrl = $source['source_url'];
+                $sourceText = $source['source_text'];
+                $sourceType = $source['source_type'];
+            }
             if (!in_array($sourceType, ['url', 'text', 'image', 'video'], true) ||
                 ('image' !== $sourceType && 'video' !== $sourceType && '' === $sourceUrl && '' === $sourceText) ||
                 (in_array($sourceType, ['image', 'video'], true) && '' === $sourcePath)) jsonError('Shared recipe has no usable content', 422);
