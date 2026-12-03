@@ -75,7 +75,15 @@ register_shutdown_function(static function () use (&$serverResponseLogged, $rela
     }
 
     try {
-        $message = 'HTTP ' . $statusCode . ' server response' . ($isFatal ? ' (fatal PHP error)' : '');
+        $message = 'HTTP ' . $statusCode . ' server response';
+        if ($isFatal) {
+            $fatalMessage = (string)($lastError['message'] ?? 'Unknown fatal PHP error');
+            $fatalMessage = preg_replace('/Bearer\s+[^\s]+/i', 'Bearer [redacted]', $fatalMessage) ?: '';
+            $fatalMessage = preg_replace('/sk-[A-Za-z0-9_-]+/', '[redacted]', $fatalMessage) ?: '';
+            $fatalFile = basename((string)($lastError['file'] ?? 'unknown'));
+            $fatalLine = max(0, (int)($lastError['line'] ?? 0));
+            $message .= ': ' . substr($fatalMessage, 0, 350) . ' (' . $fatalFile . ':' . $fatalLine . ')';
+        }
         logSystemEvent(getDb(), 'server_response_error', $message, $relativePath);
     } catch (Throwable $ignored) {
     }
