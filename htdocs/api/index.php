@@ -5,6 +5,7 @@ date_default_timezone_set('UTC');
 
 require_once __DIR__ . '/../app_bootstrap.php';
 require_once __DIR__ . '/admin_helper.php';
+require_once __DIR__ . '/diagnostics_helper.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private');
@@ -15,6 +16,7 @@ header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+diagnosticsRequestId();
 
 if ('OPTIONS' === $method) {
     http_response_code(204);
@@ -107,6 +109,7 @@ try {
         'activity'      => require __DIR__ . '/routes/activity.php',
         'reports'       => require __DIR__ . '/routes/reports.php',
         'recipe-imports' => require __DIR__ . '/routes/recipe-imports.php',
+        'diagnostics'   => require __DIR__ . '/routes/diagnostics.php',
         'admin'         => require __DIR__ . '/routes/admin.php',
         default         => jsonError('Not found', 404),
     };
@@ -114,10 +117,12 @@ try {
     $serverResponseLogged = true;
     error_log('Database operation failed: ' . $e->getMessage());
     try { logSystemEvent(getDb(), 'database_error', $e->getMessage(), $relativePath); } catch (Throwable $ignored) {}
+    try { diagnosticsLog(getDb(), ['severity'=>'error','category'=>'database','component'=>'api','event_code'=>'database_exception','http_status'=>500,'endpoint'=>$relativePath,'http_method'=>$method,'message'=>$e->getMessage(),'source_file'=>basename($e->getFile()),'source_line'=>$e->getLine()]); } catch (Throwable $ignored) {}
     jsonError('Database operation failed', 500);
 } catch (Throwable $e) {
     $serverResponseLogged = true;
     error_log('API failure: ' . $e->getMessage());
     try { logSystemEvent(getDb(), 'api_error', $e->getMessage(), $relativePath); } catch (Throwable $ignored) {}
+    try { diagnosticsLog(getDb(), ['severity'=>'error','category'=>'php','component'=>'api','event_code'=>'unhandled_exception','http_status'=>500,'endpoint'=>$relativePath,'http_method'=>$method,'message'=>$e->getMessage(),'source_file'=>basename($e->getFile()),'source_line'=>$e->getLine()]); } catch (Throwable $ignored) {}
     jsonError('Server operation failed', 500);
 }

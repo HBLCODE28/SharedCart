@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v29-ai-cost-sync';
+const CACHE_NAME = 'sharedcart-shell-v30-diagnostics';
 const APP_SHELL = [
   '/index.html',
   '/style.css?v=20261203-recipe-review-translation-1',
