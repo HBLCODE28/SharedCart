@@ -633,6 +633,7 @@ if ('GET' === $method && null === $id && '' === $sub) {
 // Only the collection route creates a new item. Nested POST routes such as
 // /api/items/{id}/comments and /api/items/{id}/image are handled below.
 if ('POST' === $method && null === $id && '' === $sub) {
+    $syncStartedAt = microtime(true);
     $contentType = strtolower((string)($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? ''));
     $isMultipart = str_contains($contentType, 'multipart/form-data');
     $body    = $isMultipart ? $_POST : (json_decode(file_get_contents('php://input'), true) ?? []);
@@ -661,7 +662,10 @@ if ('POST' === $method && null === $id && '' === $sub) {
         $previous = $dbh->prepare('SELECT id FROM grocery_items WHERE group_id = :g AND created_by = :uid AND client_request_id = :req LIMIT 1');
         $previous->execute([':g' => $groupId, ':uid' => $uid, ':req' => $clientRequestId]);
         $existingId = (int)($previous->fetchColumn() ?: 0);
-        if ($existingId) jsonOut(['id' => $existingId, 'message' => 'Already processed', 'replayed' => true]);
+        if ($existingId) {
+            diagnosticsLog($dbh, ['severity'=>'info','category'=>'synchronization','component'=>'items','event_code'=>'duplicate_operation','sync_operation_id'=>$clientRequestId,'group_id'=>$groupId,'user_id'=>$uid,'message'=>'Item add replay was confirmed by receipt','details'=>['committed'=>true,'client_acknowledged'=>true]]);
+            jsonOut(['id' => $existingId, 'message' => 'Already processed', 'replayed' => true]);
+        }
     }
 
     if ('' !== $name) assertContentAllowed($dbh, $name, (int)$uid, 'item_name', 'item');
@@ -714,6 +718,8 @@ if ('POST' === $method && null === $id && '' === $sub) {
 
     logActivity($dbh, $groupId, $uid, $itemId, 'added', $name, $qty);
     $dbh->commit();
+
+    if ($clientRequestId !== '') diagnosticsLog($dbh, ['severity'=>'info','category'=>'synchronization','component'=>'items','event_code'=>'item_add_committed','sync_operation_id'=>$clientRequestId,'group_id'=>$groupId,'user_id'=>$uid,'message'=>'Item addition committed','details'=>['committed'=>true,'duration_ms'=>(int)round((microtime(true)-$syncStartedAt)*1000)]]);
 
     jsonOut(['id' => $itemId, 'name' => $name, 'image_path' => $imagePath, 'is_staple' => $isStaple, 'is_not_needed' => $isNotNeeded, 'quantity' => $qty], 201);
 }

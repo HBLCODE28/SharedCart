@@ -332,6 +332,7 @@ function loadCurrentProfile() {
             currentUserRole = String(profile.role || 'user');
             currentAdminPath = currentUserRole === 'admin' ? String(profile.admin_path || '') : '';
             updateAdminDashboardButton();
+            reportClientDiagnostic('client_version');
             let pendingLanguage = '';
             try { pendingLanguage = localStorage.getItem(LANGUAGE_PENDING_KEY) || ''; } catch (error) {}
             if (pendingLanguage && SUPPORTED_LANGUAGE_CODES.includes(pendingLanguage)) {
@@ -468,17 +469,31 @@ const shareLinkRequests = new Map();
 
 // API
 function apiCall(method, endpoint, data) {
+    const requestId = createOfflineId();
     const opts = {
         url: API + endpoint,
         method,
         contentType: 'application/json',
-        cache: false
+        cache: false,
+        headers: {'X-Request-ID': requestId}
     };
     if (data !== undefined) opts.data = JSON.stringify(data);
     return $.ajax(opts).fail(xhr => {
         if (xhr.status === 401 && hasAuthenticatedSession) handleUnauthorized();
     });
 }
+
+const SHARED_CART_FRONTEND_VERSION = '20261203-diagnostics-1';
+function reportClientDiagnostic(type, payload = {}) {
+    if (!hasAuthenticatedSession || type === 'frontend_exception' && payload.__reporting) return;
+    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v30-diagnostics', ...payload};
+    // Diagnostic delivery is intentionally best-effort and never feeds its own failures back into telemetry.
+    $.ajax({url: API + '/diagnostics', method:'POST', contentType:'application/json', data:JSON.stringify(body), timeout:4000, headers:{'X-Request-ID':createOfflineId()}});
+}
+window.addEventListener('error', event => reportClientDiagnostic('frontend_exception',{message:String(event.message||'JavaScript error').slice(0,500)}));
+window.addEventListener('unhandledrejection', event => reportClientDiagnostic('promise_rejection',{message:String(event.reason?.message||event.reason||'Unhandled promise rejection').slice(0,500)}));
+window.addEventListener('online', () => reportClientDiagnostic('client_version',{state:'online'}));
+window.addEventListener('offline', () => reportClientDiagnostic('client_version',{state:'offline'}));
 
 function apiUpload(method, endpoint, formData) {
     const opts = {

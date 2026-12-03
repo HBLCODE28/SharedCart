@@ -170,7 +170,7 @@ function workerCallOpenAi(string $evidence, array $imagePaths = [], ?PDO $dbh = 
         'duration_ms' => (int)round((microtime(true) - $startedAt) * 1000),
     ];
     $price = recipeImportCallPrice((string)($body['model'] ?? $payload['model']), (array)($body['usage'] ?? []));
-    if ($dbh && $importId) $price = recipeImportRecordCall($dbh, $importId, 'extraction', (string)($body['model'] ?? $payload['model']), (array)($body['usage'] ?? []), $status, (string)($headers['x-request-id'] ?? ''));
+    if ($dbh && $importId) $price = recipeImportRecordCall($dbh, $importId, 'extraction', (string)($body['model'] ?? $payload['model']), (array)($body['usage'] ?? []), $status, (string)($headers['x-request-id'] ?? ''), (int)$diagnostic['duration_ms']);
     $diagnostic += $price;
     // cURL error number is recorded without raw URL or error text.
     if ($status < 200 || $status >= 300 || '' === $outputText) {
@@ -238,6 +238,8 @@ if (PHP_SAPI === 'cli' && '--check-url' === ($argv[1] ?? '')) {
 
 $dbh = getDb();
 ensureRecipeImportSchema($dbh);
+$jobExecutionId = diagnosticsJobStart($dbh, 'recipe_import_worker', 'Recipe import worker', 300);
+register_shutdown_function(static function () use ($dbh, $jobExecutionId): void { diagnosticsJobFinish($dbh, $jobExecutionId, true); });
 recipeImportReleaseStaleProcessing($dbh);
 recipeImportPruneResultCache($dbh);
 $dbh->query("DELETE FROM recipe_import_diagnostics WHERE created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)");
@@ -290,14 +292,15 @@ try {
         recipeImportLogDiagnostic($dbh, (string)$job['id'], 'result_cache_hit', ['source_type' => $sourceType]);
     } else {
         [$result, $inputTokens, $outputTokens, $model, $recordedCost] = workerCallOpenAi($evidence, $imagePaths, $dbh, (string)$job['id']);
-        // Keep the existing reservation policy separate from the uncapped call ledger.
-        $cost = min(recipeImportMaximumCostUsd(), round(($inputTokens * 0.10 + $outputTokens * 0.50) / 1000000, 4));
+        // Reporting uses the priced OpenAI call; the reservation remains the existing budget guard.
+        $cost = $recordedCost;
+        $reservedCost = min(recipeImportMaximumCostUsd(), $recordedCost ?? recipeImportMaximumCostUsd());
         $usage = $dbh->prepare('INSERT INTO recipe_import_usage (recipe_import_id, operation, model, input_tokens, output_tokens, estimated_cost_usd) VALUES (:id, "extraction", :model, :input, :output, :cost)');
-        $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost]);
+        $usage->execute([':id' => $job['id'], ':model' => $model, ':input' => $inputTokens, ':output' => $outputTokens, ':cost' => $cost ?? 0]);
         if ('url' === $sourceType) recipeImportCacheResult($dbh, $evidence, $result);
     }
     $done = $dbh->prepare("UPDATE recipe_imports SET state = 'ready', result_json = :result, input_tokens = :input, output_tokens = :output, estimated_cost_usd = :estimated_cost, reserved_cost_usd = :reserved_cost, ready_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), source_path = NULL WHERE id = :id");
-    $done->execute([':id' => $job['id'], ':result' => json_encode($result, JSON_UNESCAPED_UNICODE), ':input' => $inputTokens, ':output' => $outputTokens, ':estimated_cost' => $cost, ':reserved_cost' => $cost]);
+    $done->execute([':id' => $job['id'], ':result' => json_encode($result, JSON_UNESCAPED_UNICODE), ':input' => $inputTokens, ':output' => $outputTokens, ':estimated_cost' => $cost ?? 0, ':reserved_cost' => $reservedCost ?? ($cost ?? 0)]);
     recipeImportLogDiagnostic($dbh, (string)$job['id'], 'ready', [
         'model' => $model,
         'input_tokens' => $inputTokens,
@@ -316,6 +319,7 @@ try {
     $failed = $dbh->prepare("UPDATE recipe_imports SET state = 'failed', failure_code = :code, failed_at = UTC_TIMESTAMP(), expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), reserved_cost_usd = 0 WHERE id = :id");
     $failed->execute([':id' => $job['id'], ':code' => $failureCode]);
     recipeImportLogDiagnostic($dbh, (string)$job['id'], 'worker_failed', ['failure_code' => $failureCode]);
+    diagnosticsLog($dbh, ['severity'=>'error','category'=>'background_worker','component'=>'recipe_import','event_code'=>$failureCode,'recipe_import_id'=>(string)$job['id'],'message'=>'Recipe import worker failed','details'=>['failure_code'=>$failureCode]]);
     error_log('Recipe import worker failed: ' . $e->getMessage());
 } finally {
     foreach ($temporaryFrames ?? [] as $frame) @unlink($frame);

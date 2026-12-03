@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../app_bootstrap.php';
 require_once __DIR__ . '/recipe_import_source.php';
+require_once __DIR__ . '/diagnostics_helper.php';
 
 const RECIPE_IMPORT_STATE_QUEUED = 'queued';
 const RECIPE_IMPORT_STATE_READY = 'ready';
@@ -56,10 +57,11 @@ function recipeImportCallPrice(string $model, array $usage, ?array $overrideRate
     return ['input_tokens'=>$input,'cached_input_tokens'=>$cached,'output_tokens'=>$output,'estimated_cost_usd'=>$cost,'input_rate'=>$priced?(float)$rate['input']:null,'cached_input_rate'=>$priced&&$valid($rate['cached_input']??null)?(float)$rate['cached_input']:null,'output_rate'=>$priced?(float)$rate['output']:null,'price_status'=>$input===null||$output===null?'usage_missing':($cost===null?'rate_missing':'estimated')];
 }
 
-function recipeImportRecordCall(PDO $db, string $id, string $operation, string $model, array $usage, int $http, string $requestId): array {
+function recipeImportRecordCall(PDO $db, string $id, string $operation, string $model, array $usage, int $http, string $requestId, ?int $durationMs = null): array {
     $price = recipeImportCallPrice($model, $usage);
     $requestId = preg_match('/^req_[A-Za-z0-9_-]{1,120}$/D', $requestId) ? $requestId : null;
-    $db->prepare('INSERT INTO recipe_import_ai_calls (recipe_import_id,operation,model,input_tokens,cached_input_tokens,output_tokens,estimated_cost_usd,input_rate,cached_input_rate,output_rate,price_status,http_status,openai_request_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$id,$operation,$model,$price['input_tokens'],$price['cached_input_tokens'],$price['output_tokens'],$price['estimated_cost_usd'],$price['input_rate'],$price['cached_input_rate'],$price['output_rate'],$price['price_status'],$http,$requestId]);
+    $db->prepare('INSERT INTO recipe_import_ai_calls (recipe_import_id,operation,model,input_tokens,cached_input_tokens,output_tokens,estimated_cost_usd,input_rate,cached_input_rate,output_rate,price_status,http_status,openai_request_id,internal_request_id,duration_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$id,$operation,$model,$price['input_tokens'],$price['cached_input_tokens'],$price['output_tokens'],$price['estimated_cost_usd'],$price['input_rate'],$price['cached_input_rate'],$price['output_rate'],$price['price_status'],$http,$requestId,diagnosticsRequestId(),$durationMs]);
+    diagnosticsLog($db, ['severity'=>$http >= 400 ? 'error' : 'info','category'=>'openai','component'=>'recipe_import','event_code'=>$http >= 400 ? 'openai_request_failed' : 'openai_request_completed','http_status'=>$http,'recipe_import_id'=>$id,'message'=>$http >= 400 ? 'OpenAI recipe operation failed' : 'OpenAI recipe operation completed','details'=>['operation'=>$operation,'model'=>$model,'price_status'=>$price['price_status'],'estimated_cost_usd'=>$price['estimated_cost_usd'],'duration_ms'=>$durationMs,'openai_request_id'=>$requestId]]);
     return $price;
 }
 
@@ -118,10 +120,16 @@ function ensureRecipeImportSchema(PDO $dbh): void {
         input_tokens INT UNSIGNED NULL, cached_input_tokens INT UNSIGNED NULL, output_tokens INT UNSIGNED NULL,
         estimated_cost_usd DECIMAL(16,8) NULL,
         input_rate DECIMAL(16,8) NULL, cached_input_rate DECIMAL(16,8) NULL, output_rate DECIMAL(16,8) NULL,
-        price_status VARCHAR(32) NOT NULL, http_status SMALLINT UNSIGNED NULL, openai_request_id VARCHAR(128) NULL,
+        price_status VARCHAR(32) NOT NULL, http_status SMALLINT UNSIGNED NULL, openai_request_id VARCHAR(128) NULL, internal_request_id VARCHAR(64) NULL, duration_ms INT UNSIGNED NULL,
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         KEY idx_ai_calls_import (recipe_import_id,created_at), KEY idx_ai_calls_created (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    foreach ([
+        'internal_request_id' => 'VARCHAR(64) NULL',
+        'duration_ms' => 'INT UNSIGNED NULL',
+    ] as $column => $definition) {
+        try { $columns = $dbh->query('SHOW COLUMNS FROM recipe_import_ai_calls')->fetchAll(PDO::FETCH_COLUMN); if (!in_array($column, $columns, true)) $dbh->exec('ALTER TABLE recipe_import_ai_calls ADD COLUMN '.$column.' '.$definition); } catch (Throwable $ignored) {}
+    }
 
     $dbh->exec("CREATE TABLE IF NOT EXISTS recipe_import_shares (
         id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -265,7 +273,7 @@ function recipeImportTranslateNames(array $names, string $language, PDO $dbh, st
     curl_close($curl);
     $body = is_string($response) ? json_decode($response, true) : null;
     $diagnostic = ['model' => $payload['model'], 'language' => $language, 'status_code' => $status, 'curl_errno' => $errno, 'openai_request_id' => (string)($headers['x-request-id'] ?? ''), 'duration_ms' => (int)round((microtime(true)-$startedAt)*1000), 'remaining_requests' => (string)($headers['x-ratelimit-remaining-requests'] ?? ''), 'remaining_tokens' => (string)($headers['x-ratelimit-remaining-tokens'] ?? ''), 'input_tokens' => (int)($body['usage']['input_tokens'] ?? 0), 'output_tokens' => (int)($body['usage']['output_tokens'] ?? 0), 'api_error_code' => (string)($body['error']['code'] ?? ''), 'api_error_type' => (string)($body['error']['type'] ?? '')];
-    $price = recipeImportRecordCall($dbh, $importId, 'translation', (string)($body['model'] ?? $payload['model']), (array)($body['usage'] ?? []), $status, (string)($headers['x-request-id'] ?? ''));
+    $price = recipeImportRecordCall($dbh, $importId, 'translation', (string)($body['model'] ?? $payload['model']), (array)($body['usage'] ?? []), $status, (string)($headers['x-request-id'] ?? ''), (int)$diagnostic['duration_ms']);
     $diagnostic += $price;
     $output = trim((string)($body['output_text'] ?? ''));
     if ('' === $output) foreach ((array)($body['output'] ?? []) as $message) foreach ((array)($message['content'] ?? []) as $content) if ('output_text' === ($content['type'] ?? '')) $output .= (string)($content['text'] ?? '');

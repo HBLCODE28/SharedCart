@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "release_version": "2026.12.03-diagnostics.1",
+  "release_id": "sharedcart-admin-diagnostics",
+  "release_timestamp": "2026-12-03T00:00:00Z",
+  "frontend_version": "20261203-diagnostics-1",
+  "admin_frontend_version": "20261203-diagnostics-1",
+  "service_worker_version": "sharedcart-shell-v30-diagnostics",
+  "database_schema_version": "diagnostics-1",
+  "files": {
+    "htdocs/app.js": "e38f8f8202500be2ab765602d441c6f4c8f07a1972823d5516623581b21aae7b",
+    "htdocs/admin.js": "f7c64c19c38290bbb653d3a79f71d20b1dcb21eb0c44ce517ce37dd4c256f210",
+    "htdocs/sw.js": "101b1a0fce4ab2fbd5fe305d42c2d8bf40dccbbfa859c850673bbe7cbf022068",
+    "htdocs/api/index.php": "33515803a0339f201dfef37348d4bf16803a94d973bce07f1b964f45556e54ac",
+    "htdocs/api/routes/admin.php": "dd0cef4849a168f6f4e1a88011a8fa3063ae8718d3df72f43d833457cbad4162",
+    "htdocs/api/routes/items.php": "533e321609c8d8717a9f24903b3b75aae61eedbf273ecf54d3946737979ad67f",
+    "htdocs/api/recipe_import_helper.php": "d1e5765ea1579875f8cfc981b62af18dab11c9ee1cbb681509b8706bb9babf37",
+    "htdocs/api/diagnostics_helper.php": "7b12cfac2604ccd798b6b74fd30f01d0131370f53fbab8b4c1ffcef5227a85b6",
+    "bin/recipe-import-worker.php": "9698b9c7132706c9035bab03d548e6f45af08e0b6676e9334355aec0efab33cc"
+  }
+}
