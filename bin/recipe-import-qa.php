@@ -25,6 +25,7 @@ $report = [
     'checks' => [
         'php_version' => PHP_VERSION,
         'curl_extension' => function_exists('curl_init'),
+        'dom_extension' => class_exists('DOMDocument'),
         'openai_key_configured' => recipeImportOpenAiKeyConfigured(),
         'recipe_model' => defined('OPENAI_RECIPE_MODEL') ? (string)OPENAI_RECIPE_MODEL : 'gpt-6-luna',
         'storage_directory' => recipeImportStorageDirectory(),

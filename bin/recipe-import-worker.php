@@ -4,52 +4,13 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../htdocs/api/recipe_import_helper.php';
 require_once __DIR__ . '/../htdocs/api/recipe_import_fetcher.php';
+require_once __DIR__ . '/../htdocs/api/recipe_import_evidence.php';
 require_once __DIR__ . '/../htdocs/api/push_helper.php';
 
-function workerCompactRecipeEvidence(string $evidence): string {
-    $lines = preg_split('/\R/u', html_entity_decode($evidence, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?: [];
-    $unique = [];
-    $result = [];
-    $bytes = 0;
-    foreach ($lines as $line) {
-        $line = preg_replace('/\s+/u', ' ', trim($line)) ?: '';
-        if ('' === $line) continue;
-        $key = mb_strtolower($line, 'UTF-8');
-        if (isset($unique[$key])) continue;
-        $lineBytes = strlen($line) + 1;
-        if ($bytes + $lineBytes > 24000) break;
-        $unique[$key] = true;
-        $result[] = $line;
-        $bytes += $lineBytes;
-    }
-    return implode("\n", $result);
-}
-
 function workerExtractRecipeEvidence(string $source, bool $isUrl): string {
-    if (!$isUrl) return workerCompactRecipeEvidence($source);
+    if (!$isUrl) return recipeImportCompactEvidence($source);
     $fetched = recipeImportFetchUrl($source);
-    $html = $fetched['body'];
-    $dom = new DOMDocument();
-    libxml_use_internal_errors(true);
-    $dom->loadHTML($html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
-    $xpath = new DOMXPath($dom);
-    $lines = [];
-    foreach ($xpath->query('//script[@type="application/ld+json"]') ?: [] as $node) {
-        $data = json_decode($node->textContent, true);
-        $objects = is_array($data) && isset($data['@graph']) ? $data['@graph'] : (is_array($data) && array_is_list($data) ? $data : [$data]);
-        foreach ($objects as $object) {
-            if (!is_array($object)) continue;
-            $types = (array)($object['@type'] ?? []);
-            if (!in_array('Recipe', $types, true)) continue;
-            if (!empty($object['name'])) $lines[] = 'Title: ' . trim((string)$object['name']);
-            if (!empty($object['recipeYield'])) $lines[] = 'Yield: ' . trim((string)$object['recipeYield']);
-            foreach ((array)($object['recipeIngredient'] ?? []) as $ingredient) $lines[] = trim((string)$ingredient);
-            if ($lines) return workerCompactRecipeEvidence(implode("\n", array_filter($lines)));
-        }
-    }
-    foreach ($xpath->query('//script|//style|//nav|//header|//footer|//aside') ?: [] as $node) $node->parentNode?->removeChild($node);
-    $text = preg_replace('/\s+/u', ' ', trim($dom->textContent ?? '')) ?: '';
-    return workerCompactRecipeEvidence($text);
+    return recipeImportExtractHtmlEvidence((string)$fetched['body']);
 }
 
 function workerMediaCommand(array $command): string {
