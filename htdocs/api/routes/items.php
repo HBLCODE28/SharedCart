@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../email_helper.php';
+require_once __DIR__ . '/../push_helper.php';
 
 $auth = requireAuth();
 $uid  = $auth['sub'];
@@ -491,7 +492,21 @@ if ('complete' === $sub && null !== $id && 'PATCH' === $method) {
         }
     }
 
-    jsonOut(['message' => 'Completed', 'email_notification' => $emailNotification]);
+    $browserNotification = 'not_requested';
+    if ((int)$item['created_by'] !== (int)$uid) {
+        try {
+            $browserNotification = sendBrowserPush($dbh, (int)$item['created_by'], [
+                'title' => 'SharedCart',
+                'body' => 'An item you added was marked as taken: ' . (string)$item['name'],
+                'url' => '/index.html',
+            ]) ? 'sent' : 'not_available';
+        } catch (Throwable $pushError) {
+            $browserNotification = 'failed';
+            error_log('Browser notification failed for item ' . $id . ': ' . $pushError->getMessage());
+        }
+    }
+
+    jsonOut(['message' => 'Completed', 'email_notification' => $emailNotification, 'browser_notification' => $browserNotification]);
 }
 
 // DELETE /api/items/{id}

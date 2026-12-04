@@ -17,7 +17,7 @@ SharedCart is a mobile-friendly PHP web application for keeping a group shopping
 - Capture or choose a kitchen image to help build a list.
 - Use the Progressive Web App shell with offline action syncing and retry controls.
 - Manage accounts, groups, reports, moderation, audit data, and system health from an administrator dashboard.
-- Offer a Hebrew-first, right-to-left interface with English administration labels where relevant.
+- Offer a multilingual interface whose layout follows the selected language direction.
 
 ## How a shared list flows
 
@@ -112,6 +112,32 @@ sudo -u www-data /usr/bin/php /var/www/sharedcart.h1la.com/bin/recipe-import-qa.
 The second command additionally runs the read-only OpenAI model health check. The diagnostic report contains job states, recent sanitized failures, OpenAI HTTP status/timing/request IDs, and remaining-rate-limit headers when available. Diagnostic records are automatically kept for 30 days.
 
 Configuration, credentials, uploads, and generated reports are intentionally excluded from Git. Do not commit them.
+
+### Browser-push configuration
+
+Browser notifications are optional. When configured, a user can open the notifications bell in SharedCart and approve Chrome's permission prompt. SharedCart then sends a browser notification to the person who added an item when another group member marks that item as taken.
+
+Install the server-side library in the project root (this creates the private `vendor/` directory):
+
+```bash
+composer require minishlink/web-push
+```
+
+Generate one VAPID key pair once, store it securely, and reuse it:
+
+```bash
+php -r "require 'vendor/autoload.php'; print_r(\Minishlink\WebPush\VAPID::createVapidKeys());"
+```
+
+Add the generated values only to the protected server `secret/config.php`:
+
+```php
+const VAPID_SUBJECT = 'mailto:admin@h1la.com';
+const VAPID_PUBLIC_KEY = 'generated-public-key';
+const VAPID_PRIVATE_KEY = 'generated-private-key';
+```
+
+Never expose or commit the private key. HTTPS is required. A user who previously denied notifications must re-enable them in Chrome's site permissions before opening the notifications bell again.
 
 ## Quality checks
 
