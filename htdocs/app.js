@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261204-install-update-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261204-install-update-2').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,7 +42,7 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261204-install-update-1';
+const SHARED_CART_FRONTEND_VERSION = '20261204-install-update-2';
 const APP_UPDATE_NOTICE_KEY = `sharedcart_update_notice_${SHARED_CART_FRONTEND_VERSION}`;
 let deferredInstallPrompt = null;
 let appUpdateReturnFocus = null;
@@ -79,6 +79,12 @@ function scheduleAppUpdateNotice() {
     if (isStandaloneApp()) return;
     try { if (localStorage.getItem(APP_UPDATE_NOTICE_KEY) === 'seen') return; } catch (error) {}
     setTimeout(showAppUpdateNotice, 700);
+}
+
+function showAppInstallFallback() {
+    $('#appUpdateFallback')
+        .text('Chrome did not offer an automatic install prompt. Open the Chrome ⋮ menu and choose “Install app” or “Add to Home screen”. If neither option appears, remove the existing SharedCart app and open sharedcart.h1la.com directly in Chrome.')
+        .removeClass('hidden');
 }
 
 function normalizeLanguage(language) {
@@ -2719,7 +2725,7 @@ $('#appUpdateModal').on('click', event => {
 });
 $('#btnInstallApp').on('click', async function () {
     if (!deferredInstallPrompt) {
-        $('#appUpdateFallback').removeClass('hidden');
+        showAppInstallFallback();
         return;
     }
     const button = $(this).prop('disabled', true);
@@ -2727,9 +2733,9 @@ $('#btnInstallApp').on('click', async function () {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         if (choice?.outcome === 'accepted') hideAppUpdateNotice();
-        else $('#appUpdateFallback').removeClass('hidden');
+        else showAppInstallFallback();
     } catch (error) {
-        $('#appUpdateFallback').removeClass('hidden');
+        showAppInstallFallback();
     } finally {
         deferredInstallPrompt = null;
         button.prop('disabled', false);
