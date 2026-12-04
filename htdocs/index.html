@@ -10,13 +10,13 @@
   <meta name="apple-mobile-web-app-title" content="סל שיתופי">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20260707-3">
   <link rel="alternate icon" href="favicon.ico?v=20260707-3">
-  <link rel="manifest" href="manifest.webmanifest?v=20261204-update-notice-5">
+  <link rel="manifest" href="manifest.webmanifest?v=20261204-notification-notice-6">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261204-update-notice-5">
+  <link rel="stylesheet" href="style.css?v=20261204-notification-notice-6">
   </head>
   <body>
 
@@ -678,6 +678,16 @@
     </div>
   </div>
 
+  <div id="browserNotificationNotice" class="report-modal hidden" role="dialog" aria-modal="true" aria-labelledby="browserNotificationNoticeTitle" aria-describedby="browserNotificationNoticeDescription">
+    <div class="report-card app-update-card">
+      <button id="browserNotificationNoticeClose" type="button" class="report-close" aria-label="סגור הודעה"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="browserNotificationNoticeTitle" class="report-title">רוצים לקבל עדכונים?</h2>
+      <p id="browserNotificationNoticeDescription" class="app-update-description">הפעילו התראות בדפדפן כדי לקבל עדכון כשמישהו לוקח פריט שהוספתם.</p>
+      <div class="report-actions"><button id="btnOpenBrowserNotificationSettings" type="button" class="btn-primary">להפעלת התראות</button></div>
+      <button id="btnDismissBrowserNotificationNotice" type="button" class="btn-ghost">אולי אחר כך</button>
+    </div>
+  </div>
+
   <script src="vendor/jquery-3.7.1.min.js?v=3.7.1-full-1"></script>
   <script src="vendor/qrcode.min.js?v=1.0.0"></script>
   <script src="vendor/jsQR.js?v=1.4.0"></script>
@@ -693,6 +703,6 @@
   <script src="i18n/ru.js?v=20261126-4"></script>
   <script src="i18n/ur.js?v=20261126-4"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
-  <script src="app.js?v=20261204-update-notice-5"></script>
+  <script src="app.js?v=20261204-notification-notice-6"></script>
   </body>
   </html>
