@@ -10,12 +10,13 @@
   <meta name="apple-mobile-web-app-title" content="סל שיתופי">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20260707-3">
   <link rel="alternate icon" href="favicon.ico?v=20260707-3">
-  <link rel="manifest" href="manifest.webmanifest?v=20261204-browser-push-4">
+  <link rel="manifest" href="manifest.webmanifest?v=20261204-update-notice-5">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261204-install-update-3">
+  <link rel="stylesheet" href="style.css?v=20261204-update-notice-5">
   </head>
   <body>
 
@@ -436,6 +437,12 @@
         <button id="btnSaveProfile" type="button" class="btn-primary">שמור שינויים</button>
         <button id="btnCancelProfile" type="button" class="btn-ghost">ביטול</button>
       </div>
+      <section class="profile-notification-section" aria-labelledby="browserNotificationTitle">
+        <h3 id="browserNotificationTitle">התראות דפדפן</h3>
+        <p id="browserNotificationDescription" class="browser-notification-description">קבלו התראה כשמשתתף אחר לוקח פריט שהוספתם.</p>
+        <p id="browserNotificationStatus" class="profile-feedback" role="status" aria-live="polite"></p>
+        <button id="btnEnableBrowserNotifications" type="button" class="btn-outline profile-password-button" aria-describedby="browserNotificationDescription browserNotificationStatus">הפעלת התראות בדפדפן</button>
+      </section>
       <div class="profile-password-section">
         <p id="profilePasswordIntro" class="profile-password-intro">שינוי סיסמה מחייב קוד אימות שיישלח לאימייל של החשבון.</p>
         <button id="btnStartProfilePasswordChange" type="button" class="btn-outline profile-password-button">שינוי סיסמה</button>
@@ -686,6 +693,6 @@
   <script src="i18n/ru.js?v=20261126-4"></script>
   <script src="i18n/ur.js?v=20261126-4"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
-  <script src="app.js?v=20261204-browser-push-4"></script>
+  <script src="app.js?v=20261204-update-notice-5"></script>
   </body>
   </html>
