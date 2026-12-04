@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261204-update-notice-5').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261204-notification-notice-6').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,8 +42,9 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261204-update-notice-5';
+const SHARED_CART_FRONTEND_VERSION = '20261204-notification-notice-6';
 const APP_UPDATE_NOTICE_KEY = `sharedcart_update_notice_${SHARED_CART_FRONTEND_VERSION}`;
+const BROWSER_NOTIFICATION_NOTICE_KEY = 'sharedcart_browser_notification_notice_20261204_1';
 const BROWSER_NOTIFICATION_COPY = {
     he: {
         title: 'התראות דפדפן',
@@ -66,8 +67,13 @@ const BROWSER_NOTIFICATION_COPY = {
         failed: 'Notifications could not be enabled right now. Please try again later.'
     }
 };
+const BROWSER_NOTIFICATION_NOTICE_COPY = {
+    he: { title: 'רוצים לקבל עדכונים?', description: 'הפעילו התראות בדפדפן כדי לקבל עדכון כשמישהו לוקח פריט שהוספתם.', open: 'להפעלת התראות', dismiss: 'אולי אחר כך', close: 'סגור הודעה' },
+    en: { title: 'Want to receive updates?', description: 'Enable browser notifications to receive an alert when another member takes an item you added.', open: 'Enable notifications', dismiss: 'Maybe later', close: 'Close notice' }
+};
 let deferredInstallPrompt = null;
 let appUpdateReturnFocus = null;
+let browserNotificationNoticeReturnFocus = null;
 
 window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
@@ -95,6 +101,7 @@ function hideAppUpdateNotice() {
     try { localStorage.setItem(APP_UPDATE_NOTICE_KEY, 'seen'); } catch (error) {}
     if (appUpdateReturnFocus instanceof HTMLElement && document.contains(appUpdateReturnFocus)) appUpdateReturnFocus.focus();
     appUpdateReturnFocus = null;
+    scheduleBrowserNotificationNotice();
 }
 
 function scheduleAppUpdateNotice() {
@@ -114,8 +121,49 @@ function browserNotificationText(key) {
     return copy[key] || BROWSER_NOTIFICATION_COPY.en[key] || key;
 }
 
+function browserNotificationsSupported() {
+    return 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator;
+}
+
+function browserNotificationNoticeText(key) {
+    const copy = BROWSER_NOTIFICATION_NOTICE_COPY[normalizeLanguage(currentLanguage)] || BROWSER_NOTIFICATION_NOTICE_COPY.en;
+    return copy[key] || BROWSER_NOTIFICATION_NOTICE_COPY.en[key] || key;
+}
+
+function applyBrowserNotificationNoticeLanguage() {
+    $('#browserNotificationNoticeTitle').text(browserNotificationNoticeText('title'));
+    $('#browserNotificationNoticeDescription').text(browserNotificationNoticeText('description'));
+    $('#btnOpenBrowserNotificationSettings').text(browserNotificationNoticeText('open'));
+    $('#btnDismissBrowserNotificationNotice').text(browserNotificationNoticeText('dismiss'));
+    $('#browserNotificationNoticeClose').attr('aria-label', browserNotificationNoticeText('close'));
+}
+
+function showBrowserNotificationNotice() {
+    if (!hasAuthenticatedSession || !browserNotificationsSupported() || Notification.permission !== 'default') return;
+    if (!$('#appUpdateModal').hasClass('hidden')) return;
+    browserNotificationNoticeReturnFocus = document.activeElement;
+    applyBrowserNotificationNoticeLanguage();
+    $('#browserNotificationNotice').removeClass('hidden');
+    setTimeout(() => $('#btnOpenBrowserNotificationSettings').trigger('focus'), 0);
+}
+
+function hideBrowserNotificationNotice(restoreFocus = true) {
+    const $modal = $('#browserNotificationNotice');
+    if ($modal.hasClass('hidden')) return;
+    $modal.addClass('hidden');
+    try { localStorage.setItem(BROWSER_NOTIFICATION_NOTICE_KEY, 'seen'); } catch (error) {}
+    if (restoreFocus && browserNotificationNoticeReturnFocus instanceof HTMLElement && document.contains(browserNotificationNoticeReturnFocus)) browserNotificationNoticeReturnFocus.focus();
+    browserNotificationNoticeReturnFocus = null;
+}
+
+function scheduleBrowserNotificationNotice() {
+    if (!hasAuthenticatedSession || !browserNotificationsSupported() || Notification.permission !== 'default') return;
+    try { if (localStorage.getItem(BROWSER_NOTIFICATION_NOTICE_KEY) === 'seen') return; } catch (error) {}
+    setTimeout(showBrowserNotificationNotice, 800);
+}
+
 function updateBrowserNotificationSettings(result = '') {
-    const supported = 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator;
+    const supported = browserNotificationsSupported();
     const permission = supported ? Notification.permission : 'unsupported';
     let statusKey = result === 'failed' ? 'failed' : permission;
     if (statusKey === 'granted' || result === 'subscribed') statusKey = 'enabled';
@@ -200,6 +248,7 @@ function applyMainLanguage() {
     document.documentElement.dir = pack.dir === 'rtl' ? 'rtl' : 'ltr';
     document.title = text.siteTitle;
     updateBrowserNotificationSettings();
+    applyBrowserNotificationNoticeLanguage();
 
     $('#btnLanguage, #btnLanguageAuth').attr('aria-label', text.chooseLanguage).attr('title', text.chooseLanguage);
     $('.language-trigger-label').text(text.language);
@@ -572,7 +621,7 @@ function apiCall(method, endpoint, data) {
 
 function reportClientDiagnostic(type, payload = {}) {
     if (!hasAuthenticatedSession || type === 'frontend_exception' && payload.__reporting) return;
-    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v35-update-notice', ...payload};
+    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v36-notification-notice', ...payload};
     // Diagnostic delivery is intentionally best-effort and never feeds its own failures back into telemetry.
     $.ajax({url: API + '/diagnostics', method:'POST', contentType:'application/json', data:JSON.stringify(body), timeout:4000, headers:{'X-Request-ID':createOfflineId()}});
 }
@@ -601,7 +650,7 @@ function pushKeyBytes(value) {
 }
 
 function subscribeBrowserPush({ requestPermission = false } = {}) {
-    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return Promise.resolve('unsupported');
+    if (!browserNotificationsSupported()) return Promise.resolve('unsupported');
     if (Notification.permission === 'denied') return Promise.resolve('denied');
     const request = Notification.permission === 'default'
         ? (requestPermission ? Notification.requestPermission() : Promise.resolve('default'))
@@ -1103,6 +1152,10 @@ $(document).on('keydown', event => {
             hideAppUpdateNotice();
             return;
         }
+        if (!$('#browserNotificationNotice').hasClass('hidden')) {
+            hideBrowserNotificationNotice();
+            return;
+        }
         if (!$('#recipeAnnouncementModal').hasClass('hidden')) {
             hideRecipeAnnouncement();
             return;
@@ -1140,6 +1193,18 @@ $(document).on('keydown', event => {
 
     if (event.key === 'Tab' && !$('#appUpdateModal').hasClass('hidden')) {
         const focusable = $('#appUpdateModal').find('button:visible').toArray();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    } else if (event.key === 'Tab' && !$('#browserNotificationNotice').hasClass('hidden')) {
+        const focusable = $('#browserNotificationNotice').find('button:visible').toArray();
         if (!focusable.length) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -2778,6 +2843,15 @@ $('#recipeAnnouncementClose, #recipeAnnouncementOk').on('click', hideRecipeAnnou
 $('#appUpdateClose').on('click', hideAppUpdateNotice);
 $('#appUpdateModal').on('click', event => {
     if (event.target && event.target.id === 'appUpdateModal') hideAppUpdateNotice();
+});
+$('#browserNotificationNoticeClose, #btnDismissBrowserNotificationNotice').on('click', () => hideBrowserNotificationNotice());
+$('#browserNotificationNotice').on('click', event => {
+    if (event.target && event.target.id === 'browserNotificationNotice') hideBrowserNotificationNotice();
+});
+$('#btnOpenBrowserNotificationSettings').on('click', function () {
+    const trigger = browserNotificationNoticeReturnFocus || this;
+    hideBrowserNotificationNotice(false);
+    showProfileModal(trigger);
 });
 $('#btnInstallApp').on('click', async function () {
     hideAppUpdateNotice();
@@ -4810,6 +4884,7 @@ $(function () {
     scheduleAppUpdateNotice();
     loadCurrentProfile()
         .done(() => {
+            scheduleBrowserNotificationNotice();
             const recipeShareError = sessionStorage.getItem('recipe_share_error') || '';
             if (recipeShareError) {
                 sessionStorage.removeItem('recipe_share_error');
