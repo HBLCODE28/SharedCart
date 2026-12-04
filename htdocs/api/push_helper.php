@@ -16,25 +16,50 @@ function ensurePushSchema(PDO $dbh): void {
     $ready = true;
 }
 
-function recipePushReady(PDO $dbh, int $userId, string $importId): void {
+function sendBrowserPush(PDO $dbh, int $userId, array $payload): bool {
     ensurePushSchema($dbh);
-    if (!defined('VAPID_SUBJECT') || !defined('VAPID_PUBLIC_KEY') || !defined('VAPID_PRIVATE_KEY')) return;
+    if (!defined('VAPID_SUBJECT') || !defined('VAPID_PUBLIC_KEY') || !defined('VAPID_PRIVATE_KEY')) return false;
     $autoload = __DIR__ . '/../../vendor/autoload.php';
-    if (!is_file($autoload)) { error_log('Web Push library is not installed'); return; }
+    if (!is_file($autoload)) {
+        error_log('Web Push library is not installed');
+        return false;
+    }
+
     require_once $autoload;
     $stmt = $dbh->prepare('SELECT endpoint, p256dh, auth, content_encoding FROM push_subscriptions WHERE user_id = :uid');
     $stmt->execute([':uid' => $userId]);
+    $subscriptions = $stmt->fetchAll();
+    if (!$subscriptions) return false;
+
+    $encodedPayload = json_encode($payload, JSON_UNESCAPED_UNICODE);
+    if (false === $encodedPayload) return false;
+
     $push = new \Minishlink\WebPush\WebPush(['VAPID' => ['subject' => VAPID_SUBJECT, 'publicKey' => VAPID_PUBLIC_KEY, 'privateKey' => VAPID_PRIVATE_KEY]]);
-    $payload = json_encode(['title' => 'SharedCart', 'body' => 'Recipe ingredients are ready for review.', 'url' => '/index.html?recipe_import=' . rawurlencode($importId)]);
-    foreach ($stmt->fetchAll() as $subscription) {
+    foreach ($subscriptions as $subscription) {
         $push->queueNotification(\Minishlink\WebPush\Subscription::create([
             'endpoint' => $subscription['endpoint'], 'publicKey' => $subscription['p256dh'], 'authToken' => $subscription['auth'], 'contentEncoding' => $subscription['content_encoding'],
-        ]), $payload);
+        ]), $encodedPayload);
     }
+
+    $sent = false;
     foreach ($push->flush() as $report) {
-        if (!$report->isSuccess() && $report->isSubscriptionExpired()) {
+        if ($report->isSuccess()) {
+            $sent = true;
+            continue;
+        }
+        if ($report->isSubscriptionExpired()) {
             $delete = $dbh->prepare('DELETE FROM push_subscriptions WHERE endpoint = :endpoint');
             $delete->execute([':endpoint' => $report->getRequest()->getUri()->__toString()]);
         }
     }
+
+    return $sent;
+}
+
+function recipePushReady(PDO $dbh, int $userId, string $importId): void {
+    sendBrowserPush($dbh, $userId, [
+        'title' => 'SharedCart',
+        'body' => 'Recipe ingredients are ready for review.',
+        'url' => '/index.html?recipe_import=' . rawurlencode($importId),
+    ]);
 }
