@@ -1941,6 +1941,10 @@ body.report-modal-open{overflow:hidden}
 .recipe-announcement-scroll>p.recipe-announcement-reinstall{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--pastel-bg);color:var(--cyan-dark);font-size:12px;font-weight:600;text-align:start;overflow-wrap:anywhere}
 .recipe-announcement-ok{width:100%;min-height:48px;margin-top:12px;background:linear-gradient(135deg,var(--cyan-dark),var(--teal));box-shadow:var(--shadow);font-size:15px}
 .recipe-announcement-scroll>small{display:block;margin-top:10px;color:var(--text-2);font-size:11px;line-height:1.4}
+.app-update-card{width:min(100%,430px)}
+.app-update-description,.app-update-fallback{margin:12px 0;color:var(--text-2);font-size:15px;line-height:1.6}
+.app-update-fallback{padding:10px 12px;border-radius:10px;background:var(--pastel-bg);color:var(--cyan-dark);font-size:13px;font-weight:600}
+.app-update-card .report-actions{margin-top:18px}
 @media(max-width:360px){.recipe-announcement-scroll{padding:14px}.recipe-announcement-hero{gap:5px;padding:12px 8px;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}.recipe-hero-transfer{width:32px;height:32px}.recipe-hero-heading{font-size:10px;gap:3px}.recipe-hero-card{padding:8px 5px}.recipe-hero-heading .tabler-icon{width:15px;height:15px}}
 @media(prefers-reduced-motion:reduce){.recipe-announcement-modal *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .auth-secondary-actions{display:flex;align-items:center;justify-content:center;gap:18px;margin:-4px auto 16px}

@@ -133,6 +133,7 @@ See [`qa/README.md`](qa/README.md) for the test-data policy and the known invita
 - Deploy the contents of `htdocs/` as the public web root.
 - Keep PHP configuration, database credentials, mail credentials, user uploads, and runtime logs out of the repository.
 - Serve the application over HTTPS in production, especially when using the service worker, camera access, and authentication flows.
+- If Cloudflare Bot Fight Mode or a managed challenge is enabled, exempt `manifest.webmanifest`, `sw.js`, and the app's static assets. Chrome cannot install or update the PWA when a challenge is returned for these files.
 - Restrict the administrator interface to authorized accounts and review its system-health findings routinely.
 
 ## Security

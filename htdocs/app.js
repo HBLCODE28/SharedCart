@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261203-recipe-text-2').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261204-install-update-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,6 +42,44 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
+const SHARED_CART_FRONTEND_VERSION = '20261204-install-update-1';
+const APP_UPDATE_NOTICE_KEY = `sharedcart_update_notice_${SHARED_CART_FRONTEND_VERSION}`;
+let deferredInstallPrompt = null;
+let appUpdateReturnFocus = null;
+
+window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+});
+window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    $('#appUpdateModal').addClass('hidden');
+    try { localStorage.setItem(APP_UPDATE_NOTICE_KEY, 'seen'); } catch (error) {}
+});
+
+function isStandaloneApp() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function showAppUpdateNotice() {
+    if (isStandaloneApp() || $('#appUpdateModal').length === 0) return;
+    appUpdateReturnFocus = document.activeElement;
+    $('#appUpdateModal').removeClass('hidden');
+    setTimeout(() => $('#btnInstallApp').trigger('focus'), 0);
+}
+
+function hideAppUpdateNotice() {
+    $('#appUpdateModal').addClass('hidden');
+    try { localStorage.setItem(APP_UPDATE_NOTICE_KEY, 'seen'); } catch (error) {}
+    if (appUpdateReturnFocus instanceof HTMLElement && document.contains(appUpdateReturnFocus)) appUpdateReturnFocus.focus();
+    appUpdateReturnFocus = null;
+}
+
+function scheduleAppUpdateNotice() {
+    if (isStandaloneApp()) return;
+    try { if (localStorage.getItem(APP_UPDATE_NOTICE_KEY) === 'seen') return; } catch (error) {}
+    setTimeout(showAppUpdateNotice, 700);
+}
 
 function normalizeLanguage(language) {
     const code = String(language || '').trim().toLowerCase().split('-')[0];
@@ -483,10 +521,9 @@ function apiCall(method, endpoint, data) {
     });
 }
 
-const SHARED_CART_FRONTEND_VERSION = '20261203-diagnostics-1';
 function reportClientDiagnostic(type, payload = {}) {
     if (!hasAuthenticatedSession || type === 'frontend_exception' && payload.__reporting) return;
-    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v30-diagnostics', ...payload};
+    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v31-install-update', ...payload};
     // Diagnostic delivery is intentionally best-effort and never feeds its own failures back into telemetry.
     $.ajax({url: API + '/diagnostics', method:'POST', contentType:'application/json', data:JSON.stringify(body), timeout:4000, headers:{'X-Request-ID':createOfflineId()}});
 }
@@ -1009,6 +1046,10 @@ function hideStyledAlert(confirmed = false) {
 
 $(document).on('keydown', event => {
     if (event.key === 'Escape') {
+        if (!$('#appUpdateModal').hasClass('hidden')) {
+            hideAppUpdateNotice();
+            return;
+        }
         if (!$('#recipeAnnouncementModal').hasClass('hidden')) {
             hideRecipeAnnouncement();
             return;
@@ -1044,7 +1085,19 @@ $(document).on('keydown', event => {
         closeMobileGroupMenu();
     }
 
-    if (event.key === 'Tab' && !$('#recipeAnnouncementModal').hasClass('hidden')) {
+    if (event.key === 'Tab' && !$('#appUpdateModal').hasClass('hidden')) {
+        const focusable = $('#appUpdateModal').find('button:visible').toArray();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    } else if (event.key === 'Tab' && !$('#recipeAnnouncementModal').hasClass('hidden')) {
         const focusable = $('#recipeAnnouncementModal').find('button:visible').toArray();
         if (!focusable.length) return;
         const first = focusable[0];
@@ -2660,6 +2713,28 @@ $('#btnDismissRecipeImport').on('click', dismissRecipeImportModal);
 $('#btnStartRecipeImport').on('click', () => startPendingRecipeImport());
 $('#btnConfirmRecipeImport').on('click', confirmRecipeImport);
 $('#recipeAnnouncementClose, #recipeAnnouncementOk').on('click', hideRecipeAnnouncement);
+$('#appUpdateClose').on('click', hideAppUpdateNotice);
+$('#appUpdateModal').on('click', event => {
+    if (event.target && event.target.id === 'appUpdateModal') hideAppUpdateNotice();
+});
+$('#btnInstallApp').on('click', async function () {
+    if (!deferredInstallPrompt) {
+        $('#appUpdateFallback').removeClass('hidden');
+        return;
+    }
+    const button = $(this).prop('disabled', true);
+    try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === 'accepted') hideAppUpdateNotice();
+        else $('#appUpdateFallback').removeClass('hidden');
+    } catch (error) {
+        $('#appUpdateFallback').removeClass('hidden');
+    } finally {
+        deferredInstallPrompt = null;
+        button.prop('disabled', false);
+    }
+});
 
 let createGroupReturnFocus = null;
 
@@ -4673,6 +4748,7 @@ $(function () {
     }
 
     applyMainLanguage();
+    scheduleAppUpdateNotice();
     loadCurrentProfile()
         .done(() => {
             const recipeShareError = sessionStorage.getItem('recipe_share_error') || '';
