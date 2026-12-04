@@ -1,10 +1,10 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v34-browser-push';
+const CACHE_NAME = 'sharedcart-shell-v35-update-notice';
 const APP_SHELL = [
   '/index.html',
-  '/style.css?v=20261204-install-update-3',
-  '/app.js?v=20261204-browser-push-4',
+  '/style.css?v=20261204-update-notice-5',
+  '/app.js?v=20261204-update-notice-5',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261126-4',
   '/i18n/en.js?v=20261126-4',

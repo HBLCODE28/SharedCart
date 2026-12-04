@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261204-browser-push-4').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261204-update-notice-5').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,8 +42,30 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261204-browser-push-4';
+const SHARED_CART_FRONTEND_VERSION = '20261204-update-notice-5';
 const APP_UPDATE_NOTICE_KEY = `sharedcart_update_notice_${SHARED_CART_FRONTEND_VERSION}`;
+const BROWSER_NOTIFICATION_COPY = {
+    he: {
+        title: 'התראות דפדפן',
+        description: 'קבלו התראה כשמשתתף אחר לוקח פריט שהוספתם.',
+        enable: 'הפעלת התראות בדפדפן',
+        enabled: 'התראות דפדפן פעילות.',
+        default: 'הפעילו התראות כדי לקבל עדכון כשמישהו אחר לוקח פריט שהוספתם.',
+        denied: 'ההתראות חסומות ב-Chrome. פתחו את הגדרות האתר ואפשרו התראות.',
+        unsupported: 'הדפדפן הזה אינו תומך בהתראות.',
+        failed: 'לא ניתן היה להפעיל התראות כרגע. נסו שוב מאוחר יותר.'
+    },
+    en: {
+        title: 'Browser notifications',
+        description: 'Receive an alert when another member takes an item you added.',
+        enable: 'Enable browser notifications',
+        enabled: 'Browser notifications are enabled.',
+        default: 'Enable notifications to receive an alert when another member takes an item you added.',
+        denied: 'Notifications are blocked in Chrome. Open the site settings and allow notifications.',
+        unsupported: 'This browser does not support notifications.',
+        failed: 'Notifications could not be enabled right now. Please try again later.'
+    }
+};
 let deferredInstallPrompt = null;
 let appUpdateReturnFocus = null;
 
@@ -85,6 +107,26 @@ function showAppInstallFallback() {
     $('#appUpdateFallback')
         .text('Chrome did not offer an automatic install prompt. Open the Chrome ⋮ menu and choose “Install app” or “Add to Home screen”. If neither option appears, remove the existing SharedCart app and open sharedcart.h1la.com directly in Chrome.')
         .removeClass('hidden');
+}
+
+function browserNotificationText(key) {
+    const copy = BROWSER_NOTIFICATION_COPY[normalizeLanguage(currentLanguage)] || BROWSER_NOTIFICATION_COPY.en;
+    return copy[key] || BROWSER_NOTIFICATION_COPY.en[key] || key;
+}
+
+function updateBrowserNotificationSettings(result = '') {
+    const supported = 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator;
+    const permission = supported ? Notification.permission : 'unsupported';
+    let statusKey = result === 'failed' ? 'failed' : permission;
+    if (statusKey === 'granted' || result === 'subscribed') statusKey = 'enabled';
+    if (statusKey !== 'enabled' && statusKey !== 'default' && statusKey !== 'denied' && statusKey !== 'unsupported' && statusKey !== 'failed') statusKey = 'unsupported';
+
+    $('#browserNotificationTitle').text(browserNotificationText('title'));
+    $('#browserNotificationDescription').text(browserNotificationText('description'));
+    $('#browserNotificationStatus').text(browserNotificationText(statusKey));
+    $('#btnEnableBrowserNotifications')
+        .text(browserNotificationText('enable'))
+        .prop('disabled', statusKey === 'enabled' || statusKey === 'unsupported');
 }
 
 function normalizeLanguage(language) {
@@ -157,6 +199,7 @@ function applyMainLanguage() {
     document.documentElement.lang = currentLanguage;
     document.documentElement.dir = pack.dir === 'rtl' ? 'rtl' : 'ltr';
     document.title = text.siteTitle;
+    updateBrowserNotificationSettings();
 
     $('#btnLanguage, #btnLanguageAuth').attr('aria-label', text.chooseLanguage).attr('title', text.chooseLanguage);
     $('.language-trigger-label').text(text.language);
@@ -529,7 +572,7 @@ function apiCall(method, endpoint, data) {
 
 function reportClientDiagnostic(type, payload = {}) {
     if (!hasAuthenticatedSession || type === 'frontend_exception' && payload.__reporting) return;
-    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v34-browser-push', ...payload};
+    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v35-update-notice', ...payload};
     // Diagnostic delivery is intentionally best-effort and never feeds its own failures back into telemetry.
     $.ajax({url: API + '/diagnostics', method:'POST', contentType:'application/json', data:JSON.stringify(body), timeout:4000, headers:{'X-Request-ID':createOfflineId()}});
 }
@@ -558,20 +601,22 @@ function pushKeyBytes(value) {
 }
 
 function subscribeBrowserPush({ requestPermission = false } = {}) {
-    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator) || Notification.permission === 'denied') return;
+    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return Promise.resolve('unsupported');
+    if (Notification.permission === 'denied') return Promise.resolve('denied');
     const request = Notification.permission === 'default'
         ? (requestPermission ? Notification.requestPermission() : Promise.resolve('default'))
         : Promise.resolve(Notification.permission);
-    request.then(permission => {
-        if (permission !== 'granted') return;
+    return request.then(permission => {
+        if (permission !== 'granted') return permission;
         return Promise.all([navigator.serviceWorker.ready, apiCall('GET', '/push')]);
     }).then(result => {
-        if (!result) return;
+        if (!Array.isArray(result)) return result;
         const [registration, settings] = result;
         return registration.pushManager.getSubscription().then(subscription => subscription || registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(settings.public_key) }));
     }).then(subscription => {
-        if (subscription) return apiCall('POST', '/push', subscription.toJSON());
-    }).catch(() => {});
+        if (!subscription || typeof subscription === 'string') return subscription;
+        return apiCall('POST', '/push', subscription.toJSON()).then(() => 'subscribed');
+    }).catch(() => 'failed');
 }
 
 function setLanguage(language, { persistRemote = true } = {}) {
@@ -1218,6 +1263,7 @@ function showProfileModal(trigger) {
     profileReturnFocus = trigger || document.activeElement;
     clearProfileFeedback();
     resetProfilePasswordFlow();
+    updateBrowserNotificationSettings();
     $('#profileUsername').val(currentUsername || '');
     $('#profileModal').removeClass('hidden');
     $('body').addClass('profile-modal-open');
@@ -1415,6 +1461,14 @@ $('#profileModal').on('click', event => {
     if (event.target && event.target.id === 'profileModal') hideProfileModal();
 });
 $('#btnSaveProfile').on('click', saveProfileUsername);
+$('#btnEnableBrowserNotifications').on('click', function () {
+    const $button = $(this).prop('disabled', true);
+    subscribeBrowserPush({ requestPermission: true })
+        .then(result => updateBrowserNotificationSettings(result))
+        .finally(() => {
+            if (!('Notification' in window) || Notification.permission !== 'granted') $button.prop('disabled', false);
+        });
+});
 $('#btnStartProfilePasswordChange, #btnResendProfilePasswordCode').on('click', requestProfilePasswordCode);
 $('#btnVerifyProfilePasswordCode').on('click', verifyProfilePasswordCode);
 $('#btnConfirmProfilePasswordChange').on('click', confirmProfilePasswordChange);
@@ -2726,18 +2780,14 @@ $('#appUpdateModal').on('click', event => {
     if (event.target && event.target.id === 'appUpdateModal') hideAppUpdateNotice();
 });
 $('#btnInstallApp').on('click', async function () {
+    hideAppUpdateNotice();
     if (!deferredInstallPrompt) {
-        showAppInstallFallback();
         return;
     }
     const button = $(this).prop('disabled', true);
     try {
         deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice?.outcome === 'accepted') hideAppUpdateNotice();
-        else showAppInstallFallback();
-    } catch (error) {
-        showAppInstallFallback();
+        await deferredInstallPrompt.userChoice;
     } finally {
         deferredInstallPrompt = null;
         button.prop('disabled', false);
