@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261204-install-update-2').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261204-install-update-3').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,7 +42,7 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261204-install-update-2';
+const SHARED_CART_FRONTEND_VERSION = '20261204-install-update-3';
 const APP_UPDATE_NOTICE_KEY = `sharedcart_update_notice_${SHARED_CART_FRONTEND_VERSION}`;
 let deferredInstallPrompt = null;
 let appUpdateReturnFocus = null;
@@ -529,7 +529,7 @@ function apiCall(method, endpoint, data) {
 
 function reportClientDiagnostic(type, payload = {}) {
     if (!hasAuthenticatedSession || type === 'frontend_exception' && payload.__reporting) return;
-    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v31-install-update', ...payload};
+    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v33-language-direction', ...payload};
     // Diagnostic delivery is intentionally best-effort and never feeds its own failures back into telemetry.
     $.ajax({url: API + '/diagnostics', method:'POST', contentType:'application/json', data:JSON.stringify(body), timeout:4000, headers:{'X-Request-ID':createOfflineId()}});
 }
