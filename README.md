@@ -12,7 +12,7 @@ SharedCart is a mobile-friendly PHP web application for keeping a group shopping
 
 - Create shopping groups from an empty list or a quick-start template.
 - Invite people with a link or QR code; group managers can approve join requests.
-- Add items with quantities, optional images, suggestions, and staple-item support.
+- Add items with quantities, optional images, suggestions, and staple-item support, including a configurable days-or-weeks return schedule for completed staple items.
 - Mark items as bought, track group activity, and keep members notified.
 - Capture or choose a kitchen image to help build a list.
 - Use the Progressive Web App shell with offline action syncing and retry controls.
@@ -115,7 +115,7 @@ Configuration, credentials, uploads, and generated reports are intentionally exc
 
 ### Browser-push configuration
 
-Browser notifications are optional. When configured, a user can open the notifications bell in SharedCart and approve Chrome's permission prompt. SharedCart then sends a browser notification to the person who added an item when another group member marks that item as taken.
+Browser notifications are optional. SharedCart presents the native browser permission prompt from its notification call-to-action. If a user has already blocked it, the profile provides device-specific instructions for enabling it again. SharedCart then sends a browser notification to the person who added an item when another group member marks that item as taken.
 
 Install the server-side library in the project root (this creates the private `vendor/` directory):
 
