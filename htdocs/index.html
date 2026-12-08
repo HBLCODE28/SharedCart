@@ -10,13 +10,13 @@
   <meta name="apple-mobile-web-app-title" content="סל שיתופי">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20260707-3">
   <link rel="alternate icon" href="favicon.ico?v=20260707-3">
-  <link rel="manifest" href="manifest.webmanifest?v=20261204-notification-notice-6">
+  <link rel="manifest" href="manifest.webmanifest?v=20261208-staple-repeat-1">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261204-notification-notice-6">
+  <link rel="stylesheet" href="style.css?v=20261208-staple-repeat-1">
   </head>
   <body>
 
@@ -504,6 +504,22 @@
           <span class="item-action-icon staple-info-icon" aria-hidden="true">?</span>
           <span class="item-action-text">הסבר על מוצר ברזל</span>
         </button>
+        <button id="btnItemActionStapleRepeat" type="button" class="item-action-option hidden">
+          <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-repeat tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-repeat"></use></svg></span>
+          <span class="item-action-text">תזמון הופעה מחדש</span>
+        </button>
+        <form id="stapleRepeatSettings" class="staple-repeat-settings hidden" novalidate>
+          <label for="stapleRepeatEvery">הפריט יסומן כלא נלקח פעם ב־</label>
+          <div class="staple-repeat-fields">
+            <input id="stapleRepeatEvery" type="number" min="1" max="365" inputmode="numeric" required aria-label="כל כמה זמן">
+            <select id="stapleRepeatUnit" aria-label="יחידת זמן">
+              <option value="days">ימים</option>
+              <option value="weeks">שבועות</option>
+            </select>
+            <button id="btnSaveStapleRepeat" type="submit" class="btn-primary">שמירה</button>
+          </div>
+          <p class="staple-repeat-hint">לאחר שהפריט מסומן כנלקח, הוא יחזור לרשימת הקניות בתום הזמן שנבחר.</p>
+        </form>
       </div>
     </div>
   </div>
@@ -703,6 +719,6 @@
   <script src="i18n/ru.js?v=20261126-4"></script>
   <script src="i18n/ur.js?v=20261126-4"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
-  <script src="app.js?v=20261204-notification-notice-6"></script>
+  <script src="app.js?v=20261208-staple-repeat-1"></script>
   </body>
   </html>

@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261204-notification-notice-6').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261208-staple-repeat-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,7 +42,7 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261204-notification-notice-6';
+const SHARED_CART_FRONTEND_VERSION = '20261208-staple-repeat-1';
 const APP_UPDATE_NOTICE_KEY = `sharedcart_update_notice_${SHARED_CART_FRONTEND_VERSION}`;
 const BROWSER_NOTIFICATION_NOTICE_KEY = 'sharedcart_browser_notification_notice_20261204_1';
 const BROWSER_NOTIFICATION_COPY = {
@@ -171,10 +171,19 @@ function updateBrowserNotificationSettings(result = '') {
 
     $('#browserNotificationTitle').text(browserNotificationText('title'));
     $('#browserNotificationDescription').text(browserNotificationText('description'));
-    $('#browserNotificationStatus').text(browserNotificationText(statusKey));
+    let statusText = browserNotificationText(statusKey);
+    if (statusKey === 'denied') statusText += ' ' + browserNotificationDeniedHelp();
+    $('#browserNotificationStatus').text(statusText);
     $('#btnEnableBrowserNotifications')
         .text(browserNotificationText('enable'))
         .prop('disabled', statusKey === 'enabled' || statusKey === 'unsupported');
+}
+
+function browserNotificationDeniedHelp() {
+    const userAgent = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/i.test(userAgent)) return 'באייפון: פתחו הגדרות › התראות › SharedCart (או Safari), ואפשרו התראות.';
+    if (/Android/i.test(userAgent)) return 'ב-Android: פתחו את הגדרות האתר ב-Chrome ואפשרו התראות עבור SharedCart.';
+    return 'פתחו את הגדרות האתר בדפדפן ואפשרו התראות עבור SharedCart.';
 }
 
 function normalizeLanguage(language) {
@@ -1782,6 +1791,8 @@ function openItemActionsModal(context, trigger) {
     const isStaple = !!itemActionsContext.isStaple;
     $('#btnItemActionDelete').toggleClass('hidden', !itemActionsContext.canDelete || (isStaple && !currentGroupCanRename));
     $('#btnItemActionStapleInfo').toggleClass('hidden', !isStaple);
+    $('#btnItemActionStapleRepeat').toggleClass('hidden', !isStaple);
+    $('#stapleRepeatSettings').addClass('hidden');
     $('#itemActionsModal').removeClass('hidden');
     $('body').addClass('item-actions-modal-open');
     $('#itemActionsClose').trigger('focus');
@@ -1848,9 +1859,37 @@ $('#btnItemActionStapleInfo').on('click', () => {
     hideItemActionsModal(false);
     itemActionsReturnFocus = null;
     showStyledAlert(
-        uiText('message122'),
+        normalizeLanguage(currentLanguage) === 'he'
+            ? 'מוצר ברזל נשאר ברשימה. אפשר לסמן אותו כנלקח, והוא יחזור לרשימת הקניות לאחר הזמן שנקבע בתזמון.'
+            : 'A staple stays on the list. After it is marked taken, it returns to the shopping list after its scheduled interval.',
         uiText('message046')
     );
+});
+$('#btnItemActionStapleRepeat').on('click', () => {
+    const context = itemActionsContext;
+    if (!context || !context.isStaple) return;
+    const every = Math.max(1, Number(context.stapleRepeatEvery) || 1);
+    const unit = context.stapleRepeatUnit === 'weeks' ? 'weeks' : 'days';
+    $('#stapleRepeatEvery').val(every);
+    $('#stapleRepeatUnit').val(unit);
+    $('#stapleRepeatSettings').removeClass('hidden');
+    setTimeout(() => $('#stapleRepeatEvery').trigger('focus'), 0);
+});
+$('#stapleRepeatSettings').on('submit', function (event) {
+    event.preventDefault();
+    const context = itemActionsContext;
+    const every = Number($('#stapleRepeatEvery').val());
+    const unit = $('#stapleRepeatUnit').val();
+    if (!context || !context.isStaple || !Number.isInteger(every) || every < 1 || every > 365 || !['days', 'weeks'].includes(unit) || (unit === 'weeks' && every > 52)) return;
+    const $button = $('#btnSaveStapleRepeat').prop('disabled', true);
+    apiCall('PATCH', `/items/${encodeURIComponent(context.id)}/staple-repeat`, { every, unit })
+        .done(() => {
+            hideItemActionsModal(false);
+            itemActionsReturnFocus = null;
+            loadItems();
+        })
+        .fail(xhr => alert(apiErr(xhr)))
+        .always(() => $button.prop('disabled', false));
 });
 
 function closeMobileGroupMenu() {
@@ -2849,9 +2888,14 @@ $('#browserNotificationNotice').on('click', event => {
     if (event.target && event.target.id === 'browserNotificationNotice') hideBrowserNotificationNotice();
 });
 $('#btnOpenBrowserNotificationSettings').on('click', function () {
-    const trigger = browserNotificationNoticeReturnFocus || this;
+    const $button = $(this).prop('disabled', true);
     hideBrowserNotificationNotice(false);
-    showProfileModal(trigger);
+    subscribeBrowserPush({ requestPermission: true })
+        .then(result => {
+            updateBrowserNotificationSettings(result);
+            if (result === 'denied') showProfileModal(this);
+        })
+        .finally(() => $button.prop('disabled', false));
 });
 $('#btnInstallApp').on('click', async function () {
     hideAppUpdateNotice();
@@ -3416,6 +3460,8 @@ function buildRow(item) {
                 hasImage: !!imagePath,
                 isCreator,
                 isStaple,
+                stapleRepeatEvery: item.staple_repeat_every,
+                stapleRepeatUnit: item.staple_repeat_unit,
                 isNotNeeded,
                 canDelete
             }, this);
