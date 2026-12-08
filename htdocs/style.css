@@ -1593,6 +1593,10 @@ body.item-actions-modal-open{overflow:hidden}
 .item-action-text{font-size:16px;font-weight:700}
 .item-action-count{min-width:26px;padding:2px 8px;border-radius:20px;background:var(--cyan-dark);color:#fff;font-size:12px;font-weight:800;text-align:center}
 .item-action-option.danger{color:var(--danger)}
+.staple-action-submenu{background:var(--cyan-light)}
+.staple-action-submenu .item-action-option{padding-inline-start:24px}
+.staple-menu-chevron{transition:transform .15s ease}
+#btnItemActionStapleMenu[aria-expanded="true"] .staple-menu-chevron{transform:rotate(-90deg)}
 .staple-repeat-settings{padding:12px;border-top:1px solid var(--border);background:var(--cyan-light);font-size:14px;font-weight:600}
 .staple-repeat-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;gap:8px;margin-top:8px}
 .staple-repeat-fields input,.staple-repeat-fields select{min-width:0;min-height:42px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:7px;font:inherit}
