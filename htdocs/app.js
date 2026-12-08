@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261208-staple-repeat-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261208-staple-repeat-2').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,7 +42,7 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261208-staple-repeat-1';
+const SHARED_CART_FRONTEND_VERSION = '20261208-staple-repeat-2';
 const APP_UPDATE_NOTICE_KEY = `sharedcart_update_notice_${SHARED_CART_FRONTEND_VERSION}`;
 const BROWSER_NOTIFICATION_NOTICE_KEY = 'sharedcart_browser_notification_notice_20261204_1';
 const BROWSER_NOTIFICATION_COPY = {
@@ -1790,9 +1790,8 @@ function openItemActionsModal(context, trigger) {
     $('#itemActionMoveText').text(itemActionsContext.isNotNeeded ? uiText('message120') : uiText('message121'));
     const isStaple = !!itemActionsContext.isStaple;
     $('#btnItemActionDelete').toggleClass('hidden', !itemActionsContext.canDelete || (isStaple && !currentGroupCanRename));
-    $('#btnItemActionStapleInfo').toggleClass('hidden', !isStaple);
-    $('#btnItemActionStapleRepeat').toggleClass('hidden', !isStaple);
-    $('#stapleRepeatSettings').addClass('hidden');
+    $('#btnItemActionStapleMenu').toggleClass('hidden', !isStaple).attr('aria-expanded', 'false');
+    $('#stapleActions, #stapleRepeatSettings').addClass('hidden');
     $('#itemActionsModal').removeClass('hidden');
     $('body').addClass('item-actions-modal-open');
     $('#itemActionsClose').trigger('focus');
@@ -1864,6 +1863,13 @@ $('#btnItemActionStapleInfo').on('click', () => {
             : 'A staple stays on the list. After it is marked taken, it returns to the shopping list after its scheduled interval.',
         uiText('message046')
     );
+});
+$('#btnItemActionStapleMenu').on('click', function () {
+    if (!itemActionsContext?.isStaple) return;
+    const expanded = $('#stapleActions').hasClass('hidden');
+    $('#stapleActions').toggleClass('hidden', !expanded);
+    $(this).attr('aria-expanded', expanded ? 'true' : 'false');
+    if (!expanded) $('#stapleRepeatSettings').addClass('hidden');
 });
 $('#btnItemActionStapleRepeat').on('click', () => {
     const context = itemActionsContext;
