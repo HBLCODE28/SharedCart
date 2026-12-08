@@ -62,7 +62,10 @@ function purgeExpiredCompletedItems(PDO $dbh, int $groupId): int {
             AND is_not_needed = 0
             AND is_completed = 1
             AND completed_at IS NOT NULL
-            AND completed_at <= DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . (int)COMPLETED_ITEM_RETENTION_HOURS . ' HOUR)'
+            AND (
+                (staple_repeat_every IS NULL AND completed_at <= DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . (int)COMPLETED_ITEM_RETENTION_HOURS . ' HOUR))
+                OR (staple_repeat_every IS NOT NULL AND completed_at <= DATE_SUB(UTC_TIMESTAMP(), INTERVAL (staple_repeat_every * CASE staple_repeat_unit WHEN \'weeks\' THEN 7 ELSE 1 END) DAY))
+            )'
     );
     $resetStaples->execute([':g' => $groupId]);
 
@@ -85,7 +88,7 @@ function purgeExpiredCompletedItems(PDO $dbh, int $groupId): int {
 
 function fetchItemContext(PDO $dbh, int $itemId): ?array {
     $stmt = $dbh->prepare(
-        'SELECT i.id, i.group_id, i.created_by, i.name, i.image_path, i.is_staple, i.is_not_needed, i.quantity AS base_quantity, i.is_completed,
+        'SELECT i.id, i.group_id, i.created_by, i.name, i.image_path, i.is_staple, i.is_not_needed, i.staple_repeat_every, i.staple_repeat_unit, i.quantity AS base_quantity, i.is_completed,
                 g.name AS group_name,
                 u.username AS creator_name
            FROM grocery_items i
@@ -210,6 +213,8 @@ function getItemTotals(PDO $dbh, int $itemId, int $uid): ?array {
     $item['image_path'] = (string)($item['image_path'] ?? '');
     $item['is_staple'] = (bool)($item['is_staple'] ?? false);
     $item['is_not_needed'] = (bool)($item['is_not_needed'] ?? false);
+    $item['staple_repeat_every'] = null === ($item['staple_repeat_every'] ?? null) ? null : (int)$item['staple_repeat_every'];
+    $item['staple_repeat_unit'] = in_array($item['staple_repeat_unit'] ?? null, ['days', 'weeks'], true) ? $item['staple_repeat_unit'] : null;
     $item['total_extra'] = $summary['total_extra'];
     $item['my_contribution_qty'] = $summary['my_contribution'];
     $item['quantity'] = $item['base_quantity'] + $summary['total_extra'];
@@ -227,7 +232,7 @@ function getItemTotals(PDO $dbh, int $itemId, int $uid): ?array {
 
 function fetchItemsFallback(PDO $dbh, int $groupId, int $uid): array {
     $stmt = $dbh->prepare(
-        'SELECT i.id, i.name, i.image_path, i.is_staple, i.is_not_needed, i.quantity AS base_quantity,
+        'SELECT i.id, i.name, i.image_path, i.is_staple, i.is_not_needed, i.staple_repeat_every, i.staple_repeat_unit, i.quantity AS base_quantity,
                 i.quantity AS quantity,
                 i.is_completed,
                 i.created_at, i.completed_at,
@@ -419,6 +424,26 @@ if ('uncomplete' === $sub && null !== $id && 'PATCH' === $method) {
     jsonOut(['message' => 'Uncompleted']);
 }
 
+// PATCH /api/items/{id}/staple-repeat
+if ('staple-repeat' === $sub && null !== $id && 'PATCH' === $method) {
+    $body = json_decode(file_get_contents('php://input'), true) ?? [];
+    $every = filter_var($body['every'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 365]]);
+    $unit = (string)($body['unit'] ?? '');
+    if (false === $every || !in_array($unit, ['days', 'weeks'], true)) jsonError('Invalid staple repeat interval', 422);
+    if ('weeks' === $unit && $every > 52) jsonError('Invalid staple repeat interval', 422);
+
+    $stmt = $dbh->prepare('SELECT group_id, is_staple FROM grocery_items WHERE id = :id AND deleted_at IS NULL LIMIT 1');
+    $stmt->execute([':id' => $id]);
+    $item = $stmt->fetch();
+    if (!$item) jsonError('Item not found', 404);
+    if (!isMember($dbh, (int)$item['group_id'], $uid)) jsonError('Forbidden', 403);
+    if ((int)$item['is_staple'] !== 1) jsonError('Repeat scheduling is only available for staple items', 400);
+
+    $stmt = $dbh->prepare('UPDATE grocery_items SET staple_repeat_every = :every, staple_repeat_unit = :unit WHERE id = :id AND deleted_at IS NULL');
+    $stmt->execute([':every' => $every, ':unit' => $unit, ':id' => $id]);
+    jsonOut(['message' => 'Staple repeat interval updated', 'staple_repeat_every' => $every, 'staple_repeat_unit' => $unit]);
+}
+
 if ('complete' === $sub && null !== $id && 'PATCH' === $method) {
     $item = fetchItemContext($dbh, $id);
 
@@ -566,7 +591,7 @@ if ('GET' === $method && null === $id && '' === $sub) {
 
     try {
         $stmt = $dbh->prepare(
-            'SELECT i.id, i.name, i.image_path, i.is_staple, i.is_not_needed, i.quantity AS base_quantity,
+            'SELECT i.id, i.name, i.image_path, i.is_staple, i.is_not_needed, i.staple_repeat_every, i.staple_repeat_unit, i.quantity AS base_quantity,
                     i.quantity + COALESCE(extra.total_extra, 0) AS quantity,
                     i.is_completed,
                     i.created_at, i.completed_at,

@@ -1593,6 +1593,11 @@ body.item-actions-modal-open{overflow:hidden}
 .item-action-text{font-size:16px;font-weight:700}
 .item-action-count{min-width:26px;padding:2px 8px;border-radius:20px;background:var(--cyan-dark);color:#fff;font-size:12px;font-weight:800;text-align:center}
 .item-action-option.danger{color:var(--danger)}
+.staple-repeat-settings{padding:12px;border-top:1px solid var(--border);background:var(--cyan-light);font-size:14px;font-weight:600}
+.staple-repeat-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;gap:8px;margin-top:8px}
+.staple-repeat-fields input,.staple-repeat-fields select{min-width:0;min-height:42px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:7px;font:inherit}
+.staple-repeat-fields .btn-primary{min-height:42px;padding:7px 12px}
+.staple-repeat-hint{margin:9px 0 0;font-size:12px;font-weight:400;color:var(--text-2);line-height:1.45}
 
 @media(max-width:600px){
   .app-header{flex-wrap:nowrap;gap:7px}
