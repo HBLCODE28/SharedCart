@@ -10,13 +10,13 @@
   <meta name="apple-mobile-web-app-title" content="סל שיתופי">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20260707-3">
   <link rel="alternate icon" href="favicon.ico?v=20260707-3">
-  <link rel="manifest" href="manifest.webmanifest?v=20261208-staple-repeat-2">
+  <link rel="manifest" href="manifest.webmanifest?v=20261208-update-notice-once-1">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261208-staple-repeat-2">
+  <link rel="stylesheet" href="style.css?v=20261208-update-notice-once-1">
   </head>
   <body>
 
@@ -500,33 +500,41 @@
           <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-trash tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-trash"></use></svg></span>
           <span class="item-action-text">מחק פריט</span>
         </button>
-        <button id="btnItemActionStapleMenu" type="button" class="item-action-option hidden" aria-expanded="false" aria-controls="stapleActions">
+        <button id="btnItemActionStapleMenu" type="button" class="item-action-option hidden" aria-haspopup="dialog" aria-controls="stapleActionsModal">
           <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-package tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-package"></use></svg></span>
           <span class="item-action-text">מוצר ברזל</span>
-          <svg class="icon icon-tabler tabler-icon staple-menu-chevron" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-chevron-left"></use></svg>
         </button>
-        <div id="stapleActions" class="staple-action-submenu hidden">
-          <button id="btnItemActionStapleInfo" type="button" class="item-action-option">
-            <span class="item-action-icon staple-info-icon" aria-hidden="true">?</span>
-            <span class="item-action-text">הסבר על מוצר ברזל</span>
-          </button>
-          <button id="btnItemActionStapleRepeat" type="button" class="item-action-option">
-            <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-clock-edit tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-clock-edit"></use></svg></span>
-            <span class="item-action-text">תזמון הופעה מחדש</span>
-          </button>
-          <form id="stapleRepeatSettings" class="staple-repeat-settings hidden" novalidate>
-            <label for="stapleRepeatEvery">הפריט יסומן כלא נלקח פעם ב־</label>
-            <div class="staple-repeat-fields">
-              <input id="stapleRepeatEvery" type="number" min="1" max="365" inputmode="numeric" required aria-label="כל כמה זמן">
-              <select id="stapleRepeatUnit" aria-label="יחידת זמן">
-                <option value="days">ימים</option>
-                <option value="weeks">שבועות</option>
-              </select>
-              <button id="btnSaveStapleRepeat" type="submit" class="btn-primary">שמירה</button>
-            </div>
-            <p class="staple-repeat-hint">לאחר שהפריט מסומן כנלקח, הוא יחזור לרשימת הקניות בתום הזמן שנבחר.</p>
-          </form>
-        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="stapleActionsModal" class="item-actions-modal hidden" role="dialog" aria-modal="true" aria-labelledby="stapleActionsTitle">
+    <div class="item-actions-card">
+      <div class="item-actions-header">
+        <h2 id="stapleActionsTitle" class="item-actions-title">מוצר ברזל</h2>
+        <button id="stapleActionsBack" type="button" class="item-actions-close" aria-label="חזרה לפעולות הפריט"><svg class="icon icon-tabler icon-tabler-arrow-back-up tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-arrow-back-up"></use></svg></button>
+      </div>
+      <div class="item-actions-options">
+        <button id="btnItemActionStapleInfo" type="button" class="item-action-option">
+          <span class="item-action-icon staple-info-icon" aria-hidden="true">?</span>
+          <span class="item-action-text">הסבר על מוצר ברזל</span>
+        </button>
+        <button id="btnItemActionStapleRepeat" type="button" class="item-action-option">
+          <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-clock-edit tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-clock-edit"></use></svg></span>
+          <span class="item-action-text">תזמון הופעה מחדש</span>
+        </button>
+        <form id="stapleRepeatSettings" class="staple-repeat-settings hidden" novalidate>
+          <label for="stapleRepeatEvery">הפריט יסומן כלא נלקח פעם ב־</label>
+          <div class="staple-repeat-fields">
+            <input id="stapleRepeatEvery" type="number" min="1" max="365" inputmode="numeric" required aria-label="כל כמה זמן">
+            <select id="stapleRepeatUnit" aria-label="יחידת זמן">
+              <option value="days">ימים</option>
+              <option value="weeks">שבועות</option>
+            </select>
+            <button id="btnSaveStapleRepeat" type="submit" class="btn-primary">שמירה</button>
+          </div>
+          <p class="staple-repeat-hint">לאחר שהפריט מסומן כנלקח, הוא יחזור לרשימת הקניות בתום הזמן שנבחר.</p>
+        </form>
       </div>
     </div>
   </div>
@@ -726,6 +734,6 @@
   <script src="i18n/ru.js?v=20261126-4"></script>
   <script src="i18n/ur.js?v=20261126-4"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
-  <script src="app.js?v=20261208-staple-repeat-2"></script>
+  <script src="app.js?v=20261208-update-notice-once-1"></script>
   </body>
   </html>

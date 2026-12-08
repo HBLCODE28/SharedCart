@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261208-staple-repeat-2').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261208-update-notice-once-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,8 +42,8 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261208-staple-repeat-2';
-const APP_UPDATE_NOTICE_KEY = `sharedcart_update_notice_${SHARED_CART_FRONTEND_VERSION}`;
+const SHARED_CART_FRONTEND_VERSION = '20261208-update-notice-once-1';
+const APP_UPDATE_NOTICE_KEY = 'sharedcart_update_notice_seen_1';
 const BROWSER_NOTIFICATION_NOTICE_KEY = 'sharedcart_browser_notification_notice_20261204_1';
 const BROWSER_NOTIFICATION_COPY = {
     he: {
@@ -91,6 +91,9 @@ function isStandaloneApp() {
 
 function showAppUpdateNotice() {
     if (isStandaloneApp() || $('#appUpdateModal').length === 0) return;
+    // Mark it as seen as soon as it is displayed. This avoids showing it again
+    // after a reload or a browser/app restart before the user dismisses it.
+    try { localStorage.setItem(APP_UPDATE_NOTICE_KEY, 'seen'); } catch (error) {}
     appUpdateReturnFocus = document.activeElement;
     $('#appUpdateModal').removeClass('hidden');
     setTimeout(() => $('#btnInstallApp').trigger('focus'), 0);
@@ -1790,8 +1793,8 @@ function openItemActionsModal(context, trigger) {
     $('#itemActionMoveText').text(itemActionsContext.isNotNeeded ? uiText('message120') : uiText('message121'));
     const isStaple = !!itemActionsContext.isStaple;
     $('#btnItemActionDelete').toggleClass('hidden', !itemActionsContext.canDelete || (isStaple && !currentGroupCanRename));
-    $('#btnItemActionStapleMenu').toggleClass('hidden', !isStaple).attr('aria-expanded', 'false');
-    $('#stapleActions, #stapleRepeatSettings').addClass('hidden');
+    $('#btnItemActionStapleMenu').toggleClass('hidden', !isStaple);
+    $('#stapleActionsModal, #stapleRepeatSettings').addClass('hidden');
     $('#itemActionsModal').removeClass('hidden');
     $('body').addClass('item-actions-modal-open');
     $('#itemActionsClose').trigger('focus');
@@ -1799,9 +1802,10 @@ function openItemActionsModal(context, trigger) {
 
 function hideItemActionsModal(restoreFocus = true) {
     const $modal = $('#itemActionsModal');
-    if (!$modal.length || $modal.hasClass('hidden')) return;
+    const $stapleModal = $('#stapleActionsModal');
+    if (!$modal.length || ($modal.hasClass('hidden') && $stapleModal.hasClass('hidden'))) return;
 
-    $modal.addClass('hidden');
+    $modal.add($stapleModal).addClass('hidden');
     $('body').removeClass('item-actions-modal-open');
     if (restoreFocus && itemActionsReturnFocus && document.contains(itemActionsReturnFocus)) {
         itemActionsReturnFocus.focus();
@@ -1813,6 +1817,29 @@ function hideItemActionsModal(restoreFocus = true) {
 $('#itemActionsClose').on('click', () => hideItemActionsModal());
 $('#itemActionsModal').on('click', event => {
     if (event.target && event.target.id === 'itemActionsModal') hideItemActionsModal();
+});
+function openStapleActionsModal() {
+    if (!itemActionsContext?.isStaple) return;
+    $('#itemActionsModal').addClass('hidden');
+    $('#stapleRepeatSettings').addClass('hidden');
+    $('#stapleActionsModal').removeClass('hidden');
+    setTimeout(() => $('#stapleActionsBack').trigger('focus'), 0);
+}
+
+function returnToItemActionsModal() {
+    if (!itemActionsContext) return;
+    $('#stapleActionsModal').addClass('hidden');
+    $('#itemActionsModal').removeClass('hidden');
+    setTimeout(() => $('#btnItemActionStapleMenu').trigger('focus'), 0);
+}
+
+function hideStapleActionsModal(restoreFocus = true) {
+    hideItemActionsModal(restoreFocus);
+}
+
+$('#stapleActionsBack').on('click', returnToItemActionsModal);
+$('#stapleActionsModal').on('click', event => {
+    if (event.target && event.target.id === 'stapleActionsModal') hideStapleActionsModal();
 });
 $('#btnItemActionMove').on('click', () => {
     const context = itemActionsContext;
@@ -1865,11 +1892,7 @@ $('#btnItemActionStapleInfo').on('click', () => {
     );
 });
 $('#btnItemActionStapleMenu').on('click', function () {
-    if (!itemActionsContext?.isStaple) return;
-    const expanded = $('#stapleActions').hasClass('hidden');
-    $('#stapleActions').toggleClass('hidden', !expanded);
-    $(this).attr('aria-expanded', expanded ? 'true' : 'false');
-    if (!expanded) $('#stapleRepeatSettings').addClass('hidden');
+    openStapleActionsModal();
 });
 $('#btnItemActionStapleRepeat').on('click', () => {
     const context = itemActionsContext;
@@ -2533,7 +2556,7 @@ function hideRecipeAnnouncement() {
 
 function checkRecipeAnnouncement() {
     if (recipeAnnouncementChecked || !hasAuthenticatedSession || !$('#screenGroups').is(':visible')) return;
-    const activeDialog = '#recipeImportModal, #uiAlertModal, #languageModal, #profileModal, #reportModal, #aboutModal, #commentsModal, #itemActionsModal, #shareChoiceModal';
+    const activeDialog = '#recipeImportModal, #uiAlertModal, #languageModal, #profileModal, #reportModal, #aboutModal, #commentsModal, #itemActionsModal, #stapleActionsModal, #shareChoiceModal';
     if ($(activeDialog).filter(':not(.hidden)').length) return;
     recipeAnnouncementChecked = true;
     apiCall('GET', '/profile/announcements')

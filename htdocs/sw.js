@@ -1,10 +1,10 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v38-staple-menu';
+const CACHE_NAME = 'sharedcart-shell-v39-update-notice-once';
 const APP_SHELL = [
   '/index.html',
-  '/style.css?v=20261208-staple-repeat-2',
-  '/app.js?v=20261208-staple-repeat-2',
+  '/style.css?v=20261208-update-notice-once-1',
+  '/app.js?v=20261208-update-notice-once-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261126-4',
   '/i18n/en.js?v=20261126-4',
