@@ -90,7 +90,8 @@ function fetchItemContext(PDO $dbh, int $itemId): ?array {
     $stmt = $dbh->prepare(
         'SELECT i.id, i.group_id, i.created_by, i.name, i.image_path, i.is_staple, i.is_not_needed, i.staple_repeat_every, i.staple_repeat_unit, i.quantity AS base_quantity, i.is_completed,
                 g.name AS group_name,
-                u.username AS creator_name
+                u.username AS creator_name,
+                u.preferred_language AS creator_language
            FROM grocery_items i
            JOIN `groups` g ON g.id = i.group_id AND g.deleted_at IS NULL
            JOIN users u ON u.id = i.created_by AND u.deleted_at IS NULL
@@ -482,14 +483,21 @@ if ('complete' === $sub && null !== $id && 'PATCH' === $method) {
     $groupNotification->execute([':group_id' => (int)$item['group_id']]);
     $groupNotificationRow = $groupNotification->fetch();
 
+    $actorName = '';
+    $needsActorName = ((int)$item['created_by'] !== (int)$uid)
+        || ($groupNotificationRow
+            && (int)$groupNotificationRow['notify_creator_on_item_taken'] === 1
+            && (int)$groupNotificationRow['group_creator_id'] !== (int)$uid);
+    if ($needsActorName) {
+        $actor = $dbh->prepare('SELECT username FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1');
+        $actor->execute([':id' => $uid]);
+        $actorName = (string)($actor->fetchColumn() ?: 'משתתף/ת');
+    }
+
     if ($groupNotificationRow
         && (int)$groupNotificationRow['notify_creator_on_item_taken'] === 1
         && (int)$groupNotificationRow['group_creator_id'] !== (int)$uid
     ) {
-        $actor = $dbh->prepare('SELECT username FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1');
-        $actor->execute([':id' => $uid]);
-        $actorName = (string)($actor->fetchColumn() ?: 'משתתף/ת');
-
         $emailPayload = [
             'to' => (string)$groupNotificationRow['creator_email'],
             'recipient_name' => (string)$groupNotificationRow['creator_username'],
@@ -503,6 +511,24 @@ if ('complete' === $sub && null !== $id && 'PATCH' === $method) {
     logActivity($dbh, (int)$item['group_id'], $uid, $id, 'completed', $item['name'], 1);
     $dbh->commit();
 
+    // Send high-urgency browser push immediately before any slower SMTP email delivery.
+    $browserNotification = 'not_requested';
+    if ((int)$item['created_by'] !== (int)$uid) {
+        try {
+            $pushPayload = formatItemTakenPushPayload(
+                (string)($item['creator_language'] ?? 'he'),
+                $actorName,
+                (string)$item['name'],
+                (int)$id,
+                (int)$item['group_id']
+            );
+            $browserNotification = sendBrowserPush($dbh, (int)$item['created_by'], $pushPayload) ? 'sent' : 'not_available';
+        } catch (Throwable $pushError) {
+            $browserNotification = 'failed';
+            error_log('Browser notification failed for item ' . $id . ': ' . $pushError->getMessage());
+        }
+    }
+
     $emailNotification = 'not_requested';
     if ($emailPayload && $emailPayload['to']) {
         $emailNotification = sendNotificationEmail(
@@ -514,20 +540,6 @@ if ('complete' === $sub && null !== $id && 'PATCH' === $method) {
         ) ? 'sent' : 'failed';
         if ('failed' === $emailNotification) {
             error_log('Notification email failed for item ' . $id);
-        }
-    }
-
-    $browserNotification = 'not_requested';
-    if ((int)$item['created_by'] !== (int)$uid) {
-        try {
-            $browserNotification = sendBrowserPush($dbh, (int)$item['created_by'], [
-                'title' => 'SharedCart',
-                'body' => 'An item you added was marked as taken: ' . (string)$item['name'],
-                'url' => '/index.html',
-            ]) ? 'sent' : 'not_available';
-        } catch (Throwable $pushError) {
-            $browserNotification = 'failed';
-            error_log('Browser notification failed for item ' . $id . ': ' . $pushError->getMessage());
         }
     }
 
