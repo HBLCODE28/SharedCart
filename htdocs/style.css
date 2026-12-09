@@ -2324,7 +2324,20 @@ body.report-modal-open{overflow:hidden}
   overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
   scrollbar-gutter:stable;
+  scrollbar-width:thin;
+  scrollbar-color:var(--cyan) transparent;
   padding:22px 20px 18px;
+}
+.profile-card::-webkit-scrollbar{
+  width:10px;
+  height:10px;
+  background:transparent;
+}
+.profile-card::-webkit-scrollbar-track,
+.profile-card::-webkit-scrollbar-track-piece,
+.profile-card::-webkit-scrollbar-button,
+.profile-card::-webkit-scrollbar-corner{
+  background:transparent;
 }
 .profile-title{margin:0;font-size:22px}
 .profile-description{margin-top:4px;line-height:1.45}

@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261208-update-notice-once-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261209-about-page-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,7 +42,7 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261208-update-notice-once-1';
+const SHARED_CART_FRONTEND_VERSION = '20261209-about-page-1';
 const APP_UPDATE_NOTICE_KEY = 'sharedcart_update_notice_seen_1';
 const BROWSER_NOTIFICATION_NOTICE_KEY = 'sharedcart_browser_notification_notice_20261204_1';
 const BROWSER_NOTIFICATION_COPY = {
@@ -328,7 +328,7 @@ function applyMainLanguage() {
     $('.auth-demo-step-add span').eq(1).text(uiText('message026'));
     $('.auth-demo-step-check span').eq(1).text(uiText('message027'));
     $('.auth-demo-step-next span').eq(1).text(uiText('message028'));
-    $('#btnAbout').text(uiText('message029'));
+    $('#btnAbout').text(uiText('message029')).attr('href', `about.html?lang=${encodeURIComponent(currentLanguage)}`);
     $('.auth-legal-links a').eq(0).text(uiText('message030'));
     $('.auth-legal-links a').eq(1).text(uiText('message031'));
     $('label[for="loginEmail"]').text(text.loginIdentifier);
@@ -450,12 +450,6 @@ $('#groupMemberLimit').closest('label').contents().filter(function () { return t
     $('#btnCopyInviteMessage').text(uiText('message051'));
     $('.share-qr-help').text(uiText('message052'));
     $('#shareQrCode').attr('aria-label', uiText('message053'));
-    $('#aboutClose').attr('aria-label', text.close);
-    $('#aboutTitle').text(uiText('message029'));
-    $('.about-copy p').eq(0).text(uiText('message054'));
-    $('.about-copy p').eq(1).text(uiText('message055'));
-    $('.about-copy p').eq(2).text(uiText('message056'));
-    $('.about-copy p').eq(3).text(uiText('message057'));
     updateHomeProfileName();
     $('#profileClose, #itemActionsClose, #commentsClose, #commentComposerClose, #reportClose, #imagePreviewClose').attr('aria-label', text.close);
     applyRecipeAnnouncementLanguage();
@@ -519,7 +513,6 @@ let currentUsername       = '';
 let currentUserEmail      = '';
 let currentUserRole       = 'user';
 let currentAdminPath      = '';
-let aboutReturnFocus      = null;
 let storedLanguage        = 'he';
 try { storedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) || 'he'; } catch (error) {}
 let currentLanguage       = normalizeLanguage(storedLanguage);
@@ -1194,7 +1187,6 @@ $(document).on('keydown', event => {
         hideKitchenCamera();
         hideShareChoice();
         hideJoinQrScanner();
-        hideAboutModal();
         hideProfileModal();
         hideCommentsModal();
         hideItemActionsModal();
@@ -1359,23 +1351,6 @@ function hideProfileModal() {
         profileReturnFocus.focus();
     }
     profileReturnFocus = null;
-}
-
-function showAboutModal(trigger) {
-    aboutReturnFocus = trigger || document.activeElement;
-    $('#aboutModal').removeClass('hidden');
-    $('body').addClass('report-modal-open');
-    setTimeout(() => $('#aboutClose').trigger('focus'), 0);
-}
-
-function hideAboutModal() {
-    const $modal = $('#aboutModal');
-    if (!$modal.length || $modal.hasClass('hidden')) return;
-
-    $modal.addClass('hidden');
-    $('body').removeClass('report-modal-open');
-    if (aboutReturnFocus && document.contains(aboutReturnFocus)) aboutReturnFocus.focus();
-    aboutReturnFocus = null;
 }
 
 function saveProfileUsername() {
@@ -2556,7 +2531,7 @@ function hideRecipeAnnouncement() {
 
 function checkRecipeAnnouncement() {
     if (recipeAnnouncementChecked || !hasAuthenticatedSession || !$('#screenGroups').is(':visible')) return;
-    const activeDialog = '#recipeImportModal, #uiAlertModal, #languageModal, #profileModal, #reportModal, #aboutModal, #commentsModal, #itemActionsModal, #stapleActionsModal, #shareChoiceModal';
+    const activeDialog = '#recipeImportModal, #uiAlertModal, #languageModal, #profileModal, #reportModal, #commentsModal, #itemActionsModal, #stapleActionsModal, #shareChoiceModal';
     if ($(activeDialog).filter(':not(.hidden)').length) return;
     recipeAnnouncementChecked = true;
     apiCall('GET', '/profile/announcements')
@@ -3274,11 +3249,6 @@ $('#newItemImage').on('change', function () {
 $('#btnProfile, #btnHomeProfile').on('click', function () {
     closeMobileGroupMenu();
     showProfileModal(this);
-});
-$('#btnAbout').on('click', function () { showAboutModal(this); });
-$('#aboutClose').on('click', hideAboutModal);
-$('#aboutModal').on('click', event => {
-    if (event.target && event.target.id === 'aboutModal') hideAboutModal();
 });
 
 $('#btnAdminDashboard').on('click', () => {
