@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261209-about-page-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261209-about-page-2').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,7 +42,7 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261209-about-page-1';
+const SHARED_CART_FRONTEND_VERSION = '20261209-about-page-2';
 const APP_UPDATE_NOTICE_KEY = 'sharedcart_update_notice_seen_1';
 const BROWSER_NOTIFICATION_NOTICE_KEY = 'sharedcart_browser_notification_notice_20261204_1';
 const BROWSER_NOTIFICATION_COPY = {

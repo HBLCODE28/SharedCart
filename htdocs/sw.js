@@ -1,14 +1,14 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v40-about-page';
+const CACHE_NAME = 'sharedcart-shell-v41-about-page-v2';
 const APP_SHELL = [
   '/index.html',
   '/about.html',
-  '/about.css?v=20261209-about-page-1',
-  '/about-i18n.js?v=20261209-about-page-1',
-  '/about.js?v=20261209-about-page-1',
-  '/style.css?v=20261209-about-page-1',
-  '/app.js?v=20261209-about-page-1',
+  '/about.css?v=20261209-about-page-2',
+  '/about-i18n.js?v=20261209-about-page-2',
+  '/about.js?v=20261209-about-page-2',
+  '/style.css?v=20261209-about-page-2',
+  '/app.js?v=20261209-about-page-2',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261126-4',
   '/i18n/en.js?v=20261126-4',
