@@ -110,6 +110,33 @@
         modalReturnFocus = null;
     }
 
+    function initAccordion() {
+        const container = document.getElementById('aboutFeaturesAccordion');
+        if (!container) return;
+        const items = Array.from(container.querySelectorAll('.about-acc-item'));
+
+        function setItemOpen(item, open) {
+            const trigger = item.querySelector('.about-acc-trigger');
+            const panel = item.querySelector('.about-acc-panel');
+            if (!trigger || !panel) return;
+            item.classList.toggle('is-open', open);
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            panel.hidden = !open;
+        }
+
+        items.forEach(item => {
+            const trigger = item.querySelector('.about-acc-trigger');
+            if (!trigger) return;
+            trigger.addEventListener('click', () => {
+                const currentlyOpen = item.classList.contains('is-open');
+                items.forEach(other => setItemOpen(other, false));
+                if (!currentlyOpen) {
+                    setItemOpen(item, true);
+                }
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         const langBtn = document.getElementById('aboutLangBtn');
         const langClose = document.getElementById('aboutLangClose');
@@ -126,6 +153,7 @@
             if (event.key === 'Escape') hideLanguageModal();
         });
 
+        initAccordion();
         applyLanguage(detectInitialLanguage(), { persist: false });
     });
 })();
