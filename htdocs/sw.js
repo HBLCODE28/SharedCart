@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v43-about-kitchen';
+const CACHE_NAME = 'sharedcart-shell-v44-update-notice-auth';
 const APP_SHELL = [
   '/index.html',
   '/about.html',
@@ -8,7 +8,7 @@ const APP_SHELL = [
   '/about-i18n.js?v=20261209-about-page-2',
   '/about.js?v=20261209-about-page-2',
   '/style.css?v=20261209-about-page-2',
-  '/app.js?v=20261209-push-instant-1',
+  '/app.js?v=20261209-update-notice-auth-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261126-4',
   '/i18n/en.js?v=20261126-4',

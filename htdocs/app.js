@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261209-push-instant-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261209-update-notice-auth-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -42,7 +42,7 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261209-push-instant-1';
+const SHARED_CART_FRONTEND_VERSION = '20261209-update-notice-auth-1';
 const APP_UPDATE_NOTICE_KEY = 'sharedcart_update_notice_seen_1';
 const BROWSER_NOTIFICATION_NOTICE_KEY = 'sharedcart_browser_notification_notice_20261204_1';
 const BROWSER_NOTIFICATION_COPY = {
@@ -73,6 +73,7 @@ const BROWSER_NOTIFICATION_NOTICE_COPY = {
 };
 let deferredInstallPrompt = null;
 let appUpdateReturnFocus = null;
+let appUpdateNoticeTimer = null;
 let browserNotificationNoticeReturnFocus = null;
 
 window.addEventListener('beforeinstallprompt', event => {
@@ -90,9 +91,10 @@ function isStandaloneApp() {
 }
 
 function showAppUpdateNotice() {
-    if (isStandaloneApp() || $('#appUpdateModal').length === 0) return;
-    // Mark it as seen as soon as it is displayed. This avoids showing it again
-    // after a reload or a browser/app restart before the user dismisses it.
+    appUpdateNoticeTimer = null;
+    if (!hasAuthenticatedSession || isStandaloneApp() || $('#appUpdateModal').length === 0) return;
+    try { if (localStorage.getItem(APP_UPDATE_NOTICE_KEY) === 'seen') return; } catch (error) {}
+    // Mark it as seen as soon as it is displayed so it never appears again.
     try { localStorage.setItem(APP_UPDATE_NOTICE_KEY, 'seen'); } catch (error) {}
     appUpdateReturnFocus = document.activeElement;
     $('#appUpdateModal').removeClass('hidden');
@@ -108,9 +110,9 @@ function hideAppUpdateNotice() {
 }
 
 function scheduleAppUpdateNotice() {
-    if (isStandaloneApp()) return;
+    if (!hasAuthenticatedSession || isStandaloneApp() || appUpdateNoticeTimer) return;
     try { if (localStorage.getItem(APP_UPDATE_NOTICE_KEY) === 'seen') return; } catch (error) {}
-    setTimeout(showAppUpdateNotice, 700);
+    appUpdateNoticeTimer = setTimeout(showAppUpdateNotice, 700);
 }
 
 function showAppInstallFallback() {
@@ -2154,7 +2156,10 @@ $('#formLogin').on('submit', event => {
             updateAdminDashboardButton();
             applyMainLanguage();
             loadCurrentProfile()
-                .done(() => redeemPendingInvite() || loadGroups());
+                .done(() => {
+                    scheduleAppUpdateNotice();
+                    redeemPendingInvite() || loadGroups();
+                });
         })
         .fail(xhr => authErr(apiErr(xhr)))
         .always(() => $button.prop('disabled', false));
@@ -2254,7 +2259,10 @@ $('#btnRegister').on('click', () => {
             $('#regUsername, #regEmail, #regPassword, #regPasswordConfirm').val('');
             applyMainLanguage();
             loadCurrentProfile()
-                .done(() => redeemPendingInvite() || loadGroups());
+                .done(() => {
+                    scheduleAppUpdateNotice();
+                    redeemPendingInvite() || loadGroups();
+                });
         })
         .fail(xhr => authErr(apiErr(xhr)))
         .always(() => $button.prop('disabled', false).text(uiText('message138')));
@@ -4924,9 +4932,9 @@ $(function () {
     }
 
     applyMainLanguage();
-    scheduleAppUpdateNotice();
     loadCurrentProfile()
         .done(() => {
+            scheduleAppUpdateNotice();
             scheduleBrowserNotificationNotice();
             const recipeShareError = sessionStorage.getItem('recipe_share_error') || '';
             if (recipeShareError) {
