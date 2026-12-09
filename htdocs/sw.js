@@ -1,10 +1,10 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v42-push-instant';
+const CACHE_NAME = 'sharedcart-shell-v43-about-kitchen';
 const APP_SHELL = [
   '/index.html',
   '/about.html',
-  '/about.css?v=20261209-about-page-2',
+  '/about.css?v=20261209-about-kitchen-1',
   '/about-i18n.js?v=20261209-about-page-2',
   '/about.js?v=20261209-about-page-2',
   '/style.css?v=20261209-about-page-2',
