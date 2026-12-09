@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v41-about-page-v2';
+const CACHE_NAME = 'sharedcart-shell-v42-push-instant';
 const APP_SHELL = [
   '/index.html',
   '/about.html',
@@ -8,7 +8,7 @@ const APP_SHELL = [
   '/about-i18n.js?v=20261209-about-page-2',
   '/about.js?v=20261209-about-page-2',
   '/style.css?v=20261209-about-page-2',
-  '/app.js?v=20261209-about-page-2',
+  '/app.js?v=20261209-push-instant-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261126-4',
   '/i18n/en.js?v=20261126-4',
@@ -37,12 +37,34 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('push', event => {
-  const data = event.data ? event.data.json() : {};
-  event.waitUntil(self.registration.showNotification(data.title || 'SharedCart', { body: data.body || '', icon: '/favicon.svg', data: { url: data.url || '/index.html' } }));
+  let data = {};
+  if (event.data) {
+    try { data = event.data.json() || {}; } catch (err) { data = { body: event.data.text() }; }
+  }
+  const title = data.title || 'SharedCart';
+  const options = {
+    body: data.body || '',
+    icon: '/favicon.svg',
+    badge: '/favicon.svg',
+    tag: data.tag || ('sharedcart-' + Date.now()),
+    renotify: true,
+    data: { url: data.url || '/index.html' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  event.waitUntil(clients.openWindow(event.notification.data?.url || '/index.html'));
+  const targetUrl = event.notification.data?.url || '/index.html';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      return clients.openWindow(targetUrl);
+    })
+  );
 });
 
 self.addEventListener('fetch', event => {
