@@ -324,10 +324,6 @@ function applyMainLanguage() {
     $('.auth-benefits span').eq(0).text(uiText('message022'));
     $('.auth-benefits span').eq(1).text(uiText('message023'));
     $('.auth-benefits span').eq(2).text(uiText('message024'));
-    $('.auth-demo').attr('aria-label', uiText('message025'));
-    $('.auth-demo-step-add span').eq(1).text(uiText('message026'));
-    $('.auth-demo-step-check span').eq(1).text(uiText('message027'));
-    $('.auth-demo-step-next span').eq(1).text(uiText('message028'));
     $('#btnAbout').text(uiText('message029')).attr('href', `about.html?lang=${encodeURIComponent(currentLanguage)}`);
     $('.auth-legal-links a').eq(0).text(uiText('message030'));
     $('.auth-legal-links a').eq(1).text(uiText('message031'));
