@@ -1,14 +1,14 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v44-update-notice-auth';
+const CACHE_NAME = 'sharedcart-shell-v45-seo';
 const APP_SHELL = [
-  '/index.html',
+  '/',
   '/about.html',
   '/about.css?v=20261209-about-kitchen-1',
-  '/about-i18n.js?v=20261209-about-page-2',
-  '/about.js?v=20261209-about-page-2',
-  '/style.css?v=20261209-about-page-2',
-  '/app.js?v=20261209-update-notice-auth-1',
+  '/about-i18n.js?v=20261210-seo-1',
+  '/about.js?v=20261210-seo-1',
+  '/style.css?v=20261210-seo-1',
+  '/app.js?v=20261210-seo-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261126-4',
   '/i18n/en.js?v=20261126-4',
@@ -48,13 +48,13 @@ self.addEventListener('push', event => {
     badge: '/favicon.svg',
     tag: data.tag || ('sharedcart-' + Date.now()),
     renotify: true,
-    data: { url: data.url || '/index.html' }
+    data: { url: data.url || '/' }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || '/index.html';
+  const targetUrl = event.notification.data?.url || '/';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
       for (const client of windowClients) {
@@ -77,7 +77,7 @@ self.addEventListener('fetch', event => {
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
       return response;
-    }).catch(() => caches.match(request).then(response => response || caches.match('/index.html'))));
+    }).catch(() => caches.match(request).then(response => response || caches.match('/'))));
     return;
   }
 
