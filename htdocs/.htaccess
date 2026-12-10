@@ -59,9 +59,9 @@ Options -Indexes
 
   RewriteRule (^|/)\.(?:git|svn|hg|bzr)(?:/|$) - [F,L,NC]
 
-  # Canonicalize explicit /index.html requests to / without looping DirectoryIndex.
+  # Canonicalize explicit /index.html requests to https://.../ without looping DirectoryIndex.
   RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
-  RewriteRule ^index\.html$ / [R=301,L,QSA]
+  RewriteRule ^index\.html$ https://sharedcart.h1la.com/ [R=301,L,QSA]
 
   # Common guessed administration paths are handled by a server-side monitor.
   # The monitor records the attempt and returns a generic 404 response.
