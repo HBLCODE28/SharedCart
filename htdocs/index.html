@@ -5,18 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>סל שיתופי</title>
   <meta name="description" content="סל שיתופי לניהול רשימות קניות משותפות: מוסיפים יחד, מסמנים כשנקנה ונשארים מסודרים.">
+  <link rel="canonical" href="https://sharedcart.h1la.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="סל שיתופי">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:title" content="סל שיתופי — רשימת קניות משותפת בזמן אמת">
+  <meta property="og:description" content="סל שיתופי לניהול רשימות קניות משותפות: מוסיפים יחד, מסמנים כשנקנה ונשארים מסודרים.">
+  <meta property="og:url" content="https://sharedcart.h1la.com/">
+  <meta property="og:image" content="https://sharedcart.h1la.com/icons/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="סל שיתופי — רשימת קניות משותפת בזמן אמת">
+  <meta name="twitter:description" content="סל שיתופי לניהול רשימות קניות משותפות: מוסיפים יחד, מסמנים כשנקנה ונשארים מסודרים.">
+  <meta name="twitter:image" content="https://sharedcart.h1la.com/icons/icon-512.png">
   <meta name="theme-color" content="#bee9e8">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="סל שיתופי">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20260707-3">
   <link rel="alternate icon" href="favicon.ico?v=20260707-3">
-  <link rel="manifest" href="manifest.webmanifest?v=20261208-update-notice-once-1">
+  <link rel="manifest" href="manifest.webmanifest?v=20261210-seo-1">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261209-about-page-2">
+  <link rel="stylesheet" href="style.css?v=20261210-seo-1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://sharedcart.h1la.com/#website",
+        "url": "https://sharedcart.h1la.com/",
+        "name": "סל שיתופי",
+        "alternateName": "SharedCart",
+        "inLanguage": "he"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://sharedcart.h1la.com/#app",
+        "name": "סל שיתופי (SharedCart)",
+        "url": "https://sharedcart.h1la.com/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "description": "סל שיתופי לניהול רשימות קניות משותפות: מוסיפים יחד, מסמנים כשנקנה ונשארים מסודרים.",
+        "inLanguage": ["he", "en", "zh", "hi", "es", "fr", "ar", "bn", "pt", "ru", "ur"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "ILS"
+        }
+      }
+    ]
+  }
+  </script>
   </head>
   <body>
 
@@ -28,7 +71,7 @@
     <div class="hdr-right">
       <button id="btnRenameGroup" class="hdr-text-btn hidden" aria-label="שנה את שם הקבוצה">שנה שם</button>
       <button id="btnGroupManage" class="hdr-text-btn hidden" type="button" aria-label="פתח ניהול קבוצה">ניהול קבוצה</button>
-      <button id="btnLanguage" class="hdr-text-btn language-trigger" type="button" aria-label="בחירת שפה" aria-haspopup="dialog"><svg class="icon icon-tabler icon-tabler-language-hiragana tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg?v=20261126-4#tabler-language-hiragana"></use></svg><span class="language-trigger-label">שפה</span></button>
+      <button id="btnLanguage" class="hdr-text-btn language-trigger" type="button" aria-label="בחירת שפה" aria-haspopup="dialog"><svg class="icon icon-tabler icon-tabler-language-hiragana tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-language-hiragana"></use></svg><span class="language-trigger-label">שפה</span></button>
       <button id="btnProfile" class="hdr-text-btn hdr-profile-btn" aria-label="פתח פרופיל">פרופיל</button>
       <button id="btnAdminDashboard" class="hdr-text-btn admin-dashboard-btn hidden" type="button" aria-label="פתח לוח ניהול" title="לוח ניהול"><svg class="icon icon-tabler icon-tabler-layout-dashboard tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-layout-dashboard"></use></svg><span id="adminDashboardLabel">לוח ניהול</span></button>
       <button id="btnNotifications" class="hdr-icon hidden" aria-label="התראות">
@@ -53,7 +96,7 @@
         </section>
         <div class="auth-secondary-actions">
           <a id="btnAbout" href="about.html" class="auth-about-button">מי אנחנו</a>
-          <button id="btnLanguageAuth" class="auth-language-trigger language-trigger" type="button" aria-label="בחירת שפה" aria-haspopup="dialog"><svg class="icon icon-tabler icon-tabler-language-hiragana tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg?v=20261126-4#tabler-language-hiragana"></use></svg><span class="language-trigger-label">שפה</span></button>
+          <button id="btnLanguageAuth" class="auth-language-trigger language-trigger" type="button" aria-label="בחירת שפה" aria-haspopup="dialog"><svg class="icon icon-tabler icon-tabler-language-hiragana tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-language-hiragana"></use></svg><span class="language-trigger-label">שפה</span></button>
         </div>
 
         <div id="authError" class="msg-error hidden" role="alert"></div>
@@ -126,7 +169,7 @@
             <strong id="btnHomeProfileLabel">פרופיל</strong>
             <small id="homeProfileName">הגדרות החשבון ושינוי סיסמה</small>
           </span>
-          <span class="home-profile-arrow" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-chevron-left tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg?v=20261020-3#tabler-chevron-left"></use></svg></span>
+          <span class="home-profile-arrow" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-chevron-left tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-chevron-left"></use></svg></span>
         </button>
       </div>
       <p id="groupsListTitle" class="section-label">הקבוצות שלי</p>
@@ -183,7 +226,7 @@
     <section id="screenJoinPending" class="screen join-pending-screen hidden" aria-labelledby="joinPendingTitle">
       <div class="join-pending-card">
         <svg class="icon icon-tabler icon-tabler-user-check tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-user-check"></use></svg>
-        <h1 id="joinPendingTitle">מחכה לאישור מנהל</h1>
+        <h2 id="joinPendingTitle">מחכה לאישור מנהל</h2>
         <p id="joinPendingText">בקשת ההצטרפות נשלחה למנהל הקבוצה.</p>
         <button id="btnPendingBack" type="button" class="btn-primary">חזרה לקבוצות שלי</button>
       </div>
@@ -265,7 +308,7 @@
     <section id="screenKitchen" class="screen kitchen-screen hidden" aria-labelledby="kitchenTitle">
       <div class="kitchen-screen-head">
         <div>
-          <p class="section-label kitchen-eyebrow"><svg class="icon icon-tabler icon-tabler-fridge tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg?v=20261019-1#tabler-fridge"></use></svg><span>מצב מטבח</span></p>
+          <p class="section-label kitchen-eyebrow"><svg class="icon icon-tabler icon-tabler-fridge tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-fridge"></use></svg><span>מצב מטבח</span></p>
           <h2 id="kitchenTitle">עדכון לפי אזור</h2>
         </div>
       </div>
@@ -367,7 +410,7 @@
       <span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-history tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-history"></use></svg></span><span>היסטוריה</span>
     </button>
     <button class="nav-btn kitchen-nav-btn" data-tab="kitchen">
-      <span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-fridge tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg?v=20261019-1#tabler-fridge"></use></svg></span><span>מצב מטבח</span>
+      <span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-fridge tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-fridge"></use></svg></span><span>מצב מטבח</span>
     </button>
     <button class="nav-btn" data-tab="members">
       <span id="memberCount" class="nav-symbol" aria-hidden="true">0</span><span>חברים</span>
@@ -715,6 +758,6 @@
   <script src="i18n/ru.js?v=20261126-4"></script>
   <script src="i18n/ur.js?v=20261126-4"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
-  <script src="app.js?v=20261209-update-notice-auth-1"></script>
+  <script src="app.js?v=20261210-seo-1"></script>
   </body>
   </html>

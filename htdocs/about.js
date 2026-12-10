@@ -19,10 +19,6 @@
             const fromQuery = params.get('lang');
             if (fromQuery) return normalizeLang(fromQuery);
         } catch (err) {}
-        try {
-            const stored = localStorage.getItem(STORAGE_KEY);
-            if (stored) return normalizeLang(stored);
-        } catch (err) {}
         return 'he';
     }
 

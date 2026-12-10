@@ -326,7 +326,7 @@ function applyMainLanguage() {
     $('.auth-benefits span').eq(0).text(uiText('message022'));
     $('.auth-benefits span').eq(1).text(uiText('message023'));
     $('.auth-benefits span').eq(2).text(uiText('message024'));
-    $('#btnAbout').text(uiText('message029')).attr('href', `about.html?lang=${encodeURIComponent(currentLanguage)}`);
+    $('#btnAbout').text(uiText('message029')).attr('href', currentLanguage && currentLanguage !== 'he' ? `about.html?lang=${encodeURIComponent(currentLanguage)}` : 'about.html');
     $('.auth-legal-links a').eq(0).text(uiText('message030'));
     $('.auth-legal-links a').eq(1).text(uiText('message031'));
     $('label[for="loginEmail"]').text(text.loginIdentifier);

@@ -6,7 +6,7 @@ window.SharedCartAboutTranslations = {
     dir: 'rtl',
     locale: 'he',
     pageTitle: 'מי אנחנו | סל שיתופי',
-    metaDescription: 'סל שיתופי לניהול רשימות קניות משותפות: מוסיפים יחד, מסמנים כשנקנה ונשארים מסודרים.',
+    metaDescription: 'הכירו את סל שיתופי: רשימת קניות משותפת בזמן אמת למשפחות ושותפים, מוצרי ברזל אוטומטיים, ייבוא ממתכונים, מצב מטבח, עבודה אופליין ו־11 שפות.',
     skipToContent: 'דלג לתוכן',
     backToApp: 'חזרה לסל שיתופי',
     chooseLanguage: 'בחירת שפה',
