@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261211-list-stability-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261211-mobile-touch-targets-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
