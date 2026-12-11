@@ -2079,6 +2079,26 @@ function showAuthForm(formId) {
     clearAuthFieldErrors();
 }
 
+const turnstileWidgets = {};
+let turnstileSiteKeyRequest = null;
+function turnstileSiteKey() {
+    if (!turnstileSiteKeyRequest) turnstileSiteKeyRequest = fetch(API + '/auth/turnstile-config', {credentials:'same-origin'})
+        .then(response => response.ok ? response.json() : Promise.reject())
+        .then(data => String(data.site_key || ''));
+    return turnstileSiteKeyRequest;
+}
+async function authTurnstileToken(slotId, action) {
+    const siteKey = await turnstileSiteKey();
+    for (let i = 0; i < 40 && !window.turnstile; i++) await new Promise(resolve => setTimeout(resolve, 100));
+    if (!siteKey || !window.turnstile) throw new Error('Security verification is unavailable. Please refresh and try again.');
+    if (turnstileWidgets[slotId] === undefined) {
+        turnstileWidgets[slotId] = window.turnstile.render('#' + slotId, {sitekey:siteKey, action, theme:'auto'});
+    }
+    const token = window.turnstile.getResponse(turnstileWidgets[slotId]);
+    if (!token) throw new Error('Please complete the security verification.');
+    return token;
+}
+
 function clearResetFlow() {
     resetSessionToken = '';
     resetSessionEmail = '';
@@ -2115,7 +2135,7 @@ $('#formLogin input, #formRegister input, #formForgotPassword input, #formResetP
     clearAuthErr();
 });
 
-$('#formLogin').on('submit', event => {
+$('#formLogin').on('submit', async event => {
     event.preventDefault();
     clearAuthErr();
     clearAuthFieldErrors();
@@ -2147,8 +2167,9 @@ $('#formLogin').on('submit', event => {
         return;
     }
 
+    let turnstileToken; try { turnstileToken = await authTurnstileToken('turnstileLogin', 'login'); } catch (error) { authErr(error.message); return; }
     const $button = $('#btnLogin').prop('disabled', true);
-    apiCall('POST', '/auth/login', { identifier, password })
+    apiCall('POST', '/auth/login', { identifier, password, turnstile_token:turnstileToken })
         .done(res => {
             saveToken();
             currentUserRole = String(res.role || 'user');
@@ -2165,7 +2186,7 @@ $('#formLogin').on('submit', event => {
         .always(() => $button.prop('disabled', false));
 });
 
-$('#btnRegister').on('click', () => {
+$('#btnRegister').on('click', async () => {
     clearAuthErr();
     clearAuthFieldErrors();
 
@@ -2246,13 +2267,14 @@ $('#btnRegister').on('click', () => {
         return;
     }
 
+    let turnstileToken; try { turnstileToken = await authTurnstileToken('turnstileRegister', 'register'); } catch (error) { authErr(error.message); return; }
     const $button = $('#btnRegister').prop('disabled', true).text(uiText('message137'));
     apiCall('POST', '/auth/register', {
         username,
         email,
         password,
         password_confirmation: passwordConfirmation,
-        language: currentLanguage
+        language: currentLanguage, turnstile_token: turnstileToken
     })
         .done(res => {
             saveToken();
@@ -2268,7 +2290,7 @@ $('#btnRegister').on('click', () => {
         .always(() => $button.prop('disabled', false).text(uiText('message138')));
 });
 
-$('#btnSendResetCode').on('click', () => {
+$('#btnSendResetCode').on('click', async () => {
     clearAuthErr();
 
     const email = $('#forgotEmail').val().trim().toLowerCase();
@@ -2285,8 +2307,9 @@ $('#btnSendResetCode').on('click', () => {
         return;
     }
 
+    let turnstileToken; try { turnstileToken = await authTurnstileToken('turnstileForgot', 'forgot_password'); } catch (error) { authErr(error.message); return; }
     const $button = $('#btnSendResetCode').prop('disabled', true);
-    apiCall('POST', '/auth/forgot-password', { email })
+    apiCall('POST', '/auth/forgot-password', { email, turnstile_token:turnstileToken })
         .done(res => {
             resetSessionEmail = email;
             sessionStorage.setItem('cg_reset_email', email);

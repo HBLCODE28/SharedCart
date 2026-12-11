@@ -108,6 +108,7 @@
           <label for="loginPassword">סיסמה</label>
           <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="לפחות 8 תווים" required aria-describedby="loginPasswordError">
           <span id="loginPasswordError" class="field-error hidden" role="alert"></span>
+          <div id="turnstileLogin" class="turnstile-slot"></div>
           <button id="btnLogin" type="submit" class="btn-primary">כניסה</button>
           <button id="btnShowForgotPassword" type="button" class="btn-ghost">שכחתי סיסמה</button>
         <button id="btnShowRegister" type="button" class="btn-ghost">אין לי חשבון - הרשמה</button>
@@ -126,6 +127,7 @@
           <label for="regPasswordConfirm">אימות סיסמה</label>
           <input type="password" id="regPasswordConfirm" autocomplete="new-password" maxlength="256" placeholder="יש להזין את הסיסמה שוב" minlength="8" required aria-describedby="regPasswordConfirmError">
           <span id="regPasswordConfirmError" class="field-error hidden" role="alert"></span>
+          <div id="turnstileRegister" class="turnstile-slot"></div>
           <button id="btnRegister" type="button" class="btn-primary">הרשמה</button>
           <button id="btnShowLogin" type="button" class="btn-ghost">יש לי חשבון - כניסה</button>
         </div>
@@ -133,6 +135,7 @@
         <div id="formForgotPassword" class="auth-card hidden">
           <label for="forgotEmail">אימייל</label>
           <input type="email" id="forgotEmail" autocomplete="email" maxlength="254" placeholder="your@email.com" required>
+          <div id="turnstileForgot" class="turnstile-slot"></div>
           <button id="btnSendResetCode" type="button" class="btn-primary">שלח קוד אימות</button>
           <button id="btnBackToLoginFromForgot" type="button" class="btn-ghost">חזרה לכניסה</button>
         </div>
@@ -758,6 +761,7 @@
   <script src="i18n/ru.js?v=20261126-4"></script>
   <script src="i18n/ur.js?v=20261126-4"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
-  <script src="app.js?v=20261210-seo-1"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="app.js?v=20261211-turnstile-1"></script>
   </body>
   </html>

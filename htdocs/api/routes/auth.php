@@ -15,6 +15,22 @@ const PASSWORD_HASH_PREFIX = 'cg1:';
 const PASSWORD_RESET_ATTEMPTS_PER_CODE = 3;
 const PASSWORD_RESET_MAX_RESENDS = 2;
 
+function turnstileSiteKey(): string { return defined('TURNSTILE_SITE_KEY') ? trim((string) TURNSTILE_SITE_KEY) : ''; }
+function requireTurnstile(array $body, string $action): void {
+    $secret = defined('TURNSTILE_SECRET_KEY') ? trim((string) TURNSTILE_SECRET_KEY) : '';
+    $token = trim((string) ($body['turnstile_token'] ?? ''));
+    if ('' === $secret || '' === turnstileSiteKey()) jsonError('Security verification is unavailable', 503);
+    if ('' === $token || !function_exists('curl_init')) jsonError('Security verification failed', 403);
+    $curl = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token, 'remoteip' => clientIpAddress()]), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8]);
+    $raw = curl_exec($curl); $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE); curl_close($curl);
+    $result = is_string($raw) ? json_decode($raw, true) : null;
+    if (200 !== $status || !is_array($result) || empty($result['success']) || ($result['hostname'] ?? '') !== 'sharedcart.h1la.com' || ($result['action'] ?? '') !== $action) {
+        error_log('Turnstile verification failed for ' . $action);
+        jsonError('Security verification failed', 403);
+    }
+}
+
 function authUnicodeLength(string $value): int {
     $count = preg_match_all('/./us', $value, $matches);
     return false === $count ? strlen($value) : $count;
@@ -324,6 +340,11 @@ function sendPasswordResetEmail(string $to, string $username, string $code): boo
     return sendAppEmail($to, 'קוד לאיפוס סיסמה', $text, $html);
 }
 
+if ('turnstile-config' === $sub && 'GET' === $method) {
+    $siteKey = turnstileSiteKey();
+    if ('' === $siteKey) jsonError('Security verification is unavailable', 503);
+    jsonOut(['site_key' => $siteKey]);
+}
 if ('POST' !== $method) jsonError('הפעולה אינה נתמכת', 405);
 
 $body = json_decode(file_get_contents('php://input'), true) ?? [];
@@ -366,6 +387,7 @@ if ('register' === $sub) {
     $dbh = getDb();
     ensureAdminSchema($dbh);
     enforceAuthActionLimit($dbh, 'register', clientIpAddress() ?: 'unknown', 10, 60);
+    requireTurnstile($body, 'register');
     assertContentAllowed($dbh, $username, null, 'username', 'user');
 
     $stmt = $dbh->prepare(
@@ -434,6 +456,7 @@ if ('login' === $sub) {
     ensureAdminSchema($dbh);
     ensureLoginAttemptLockoutSchema($dbh);
     enforceLoginAttemptLimit($dbh, $identifier);
+    requireTurnstile($body, 'login');
     $stmt = $dbh->prepare(
         'SELECT id, username, email, password, role, blocked_until, blocked_reason, deleted_at, preferred_language, token_version,
                 (blocked_until IS NOT NULL AND blocked_until > UTC_TIMESTAMP()) AS is_blocked
@@ -551,6 +574,7 @@ if ('forgot-password' === $sub) {
     $dbh = getDb();
     ensurePasswordResetTable($dbh);
     enforceAuthActionLimit($dbh, 'forgot_password', strtolower($email) . '|' . (clientIpAddress() ?: 'unknown'), 5, 60);
+    requireTurnstile($body, 'forgot_password');
 
     $stmt = $dbh->prepare('SELECT id, username, email FROM users WHERE email = :email AND deleted_at IS NULL LIMIT 1');
     $stmt->execute([':email' => $email]);

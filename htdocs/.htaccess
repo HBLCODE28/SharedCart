@@ -12,7 +12,7 @@ Options -Indexes
   Header always set Strict-Transport-Security "max-age=15552000"
   # The protected Admin template has one fixed bootstrap script. Permit only
   # its browser-reported SHA-256 hash; do not weaken CSP with unsafe-inline.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-QxUM09kAzhiLFQ3wvftJ+ley0B7YPuGRxTmlksy0nxE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-QxUM09kAzhiLFQ3wvftJ+ley0B7YPuGRxTmlksy0nxE=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
 
   # The protected Admin template references these static assets directly. Do
   # not allow an older browser or CDN copy to hide new administration views.
