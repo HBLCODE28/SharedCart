@@ -1,14 +1,14 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v54-staple-light-grouping';
+const CACHE_NAME = 'sharedcart-shell-v55-staple-contained';
 const APP_SHELL = [
   '/',
   '/about.html',
   '/about.css?v=20261209-about-kitchen-1',
   '/about-i18n.js?v=20261210-seo-1',
   '/about.js?v=20261210-seo-1',
-  '/style.css?v=20261211-staple-light-grouping-1',
-  '/app.js?v=20261211-staple-light-grouping-1',
+  '/style.css?v=20261211-staple-contained-1',
+  '/app.js?v=20261211-staple-contained-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261211-turnstile-2',
   '/i18n/en.js?v=20261211-turnstile-2',

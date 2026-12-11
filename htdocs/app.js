@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261211-staple-light-grouping-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261211-staple-contained-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
