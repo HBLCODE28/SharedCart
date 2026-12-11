@@ -698,9 +698,21 @@ input::placeholder{color:var(--text-2);opacity:1}
 .staple-toggle input:checked{background:#d85a5a}
 .staple-toggle input:checked::after{transform:scale(1)}
 .staple-toggle input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.staple-item{background:rgba(254,226,226,.72);border-radius:12px;padding-inline:8px}
-.staple-item .item-check{border-radius:50%;aspect-ratio:1 / 1}
-.staple-badge{display:inline-flex;margin-inline-start:7px;padding:2px 7px;border-radius:50px;background:#fee2e2;color:#a33b3b;font-size:11px;font-weight:700;vertical-align:middle}
+.staple-item{
+  margin-inline:-18px;
+  padding-inline:26px;
+  background:#d84e4e;
+  border-color:rgba(255,255,255,.32);
+  border-radius:0;
+}
+.staple-item .item-check{border-color:#fff;border-radius:50%;aspect-ratio:1 / 1}
+.staple-item .item-check[aria-pressed="true"]{background:#fff;border-color:#fff;color:#c33f3f;box-shadow:0 2px 8px rgba(98,20,20,.28)}
+.staple-item .item-name,.staple-item .item-sub,.staple-item .relative-time{color:#fff}
+.staple-item .item-actions-trigger{border-color:rgba(255,255,255,.85);background:#fff;color:#c33f3f}
+.staple-item .item-qty,.staple-item .qty-btn.minus{background:#fff;color:#c33f3f;border-color:#fff}
+.staple-item .item-move-btn{background:#fff;color:#b73737;border-color:#fff}
+.staple-item .item-move-btn:hover{background:#fff0f0;border-color:#fff}
+.staple-badge{display:inline-flex;margin-inline-start:7px;padding:2px 7px;border-radius:50px;background:#fff;color:#b73737;font-size:11px;font-weight:700;vertical-align:middle}
 
 /* ── Kitchen status ─────────────────────────────────────── */
 .kitchen-nav-btn,#screenKitchen{display:none!important}
@@ -2194,6 +2206,7 @@ body.report-modal-open{overflow:hidden}
 
 /* Mobile item-row layout: preserve readable text width */
 @media (max-width: 600px) {
+  .staple-item{margin-inline:-12px;padding-inline:20px}
   .item-row {
     display: grid;
     grid-template-columns: 38px 38px minmax(0, 1fr);
@@ -3011,31 +3024,9 @@ body.report-modal-open{overflow:hidden}
   .item-move-btn{font-size:11px;padding-inline:8px}
 }
 
-/* Mobile rows: transfer action shares the second row with quantity controls. */
-.item-row > .item-move-btn{flex:0 0 auto;margin-top:0}
-@media(max-width:600px){
-  .item-row > .item-move-btn{
-    grid-column:3;
-    grid-row:2;
-    justify-self:start;
-    align-self:center;
-    margin:0;
-    z-index:1;
-  }
-  .item-row > .qty-control{z-index:1}
-}
-@media(max-width:360px){
-  .item-row > .item-move-btn{font-size:11px}
-  .item-row > .qty-control{gap:3px}
-}
-@media(max-width:360px){
-  /* Extra-narrow phones need a separate row to prevent transfer/quantity overlap. */
-  .item-row > .item-move-btn{
-    grid-column:1 / -1;
-    grid-row:3;
-    justify-self:start;
-  }
-}
+/* The transfer action is inside .item-body, directly below the item details. */
+@media(max-width:600px){.item-row > .qty-control{z-index:1}}
+@media(max-width:360px){.item-row > .qty-control{gap:3px}}
 
 /* Persistent connection state and queued edits, designed for narrow phones. */
 .offline-sync-status{margin:9px 10px 0;padding:10px 12px;border-radius:15px;background:#fff7e4;border:1px solid #e4c98a;color:#694a16;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600}
