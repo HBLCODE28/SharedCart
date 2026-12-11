@@ -46,6 +46,9 @@ $serverResponseLogged = false;
 
 if ('auth' === $resource || 'invite' === $resource || 'profile' === $resource) {
     $sub = $parts[1] ?? '';
+} elseif ('push' === $resource) {
+    $sub = $parts[1] ?? '';
+    $id = $parts[2] ?? null;
 } elseif ('recipe-imports' === $resource) {
     $id = isset($parts[1]) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i', (string)$parts[1])
         ? strtolower((string)$parts[1])
