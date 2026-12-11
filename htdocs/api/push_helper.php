@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app_bootstrap.php';
+require_once __DIR__ . '/fcm_helper.php';
 
 function ensurePushSchema(PDO $dbh): void {
     static $ready = false;
@@ -51,21 +52,22 @@ function formatItemTakenPushPayload(string $language, string $actorName, string 
 
 function sendBrowserPush(PDO $dbh, int $userId, array $payload): bool {
     ensurePushSchema($dbh);
-    if (!defined('VAPID_SUBJECT') || !defined('VAPID_PUBLIC_KEY') || !defined('VAPID_PRIVATE_KEY')) return false;
+    $fcmSent = sendFcmPush($dbh, $userId, $payload);
+    if (!defined('VAPID_SUBJECT') || !defined('VAPID_PUBLIC_KEY') || !defined('VAPID_PRIVATE_KEY')) return $fcmSent;
     $autoload = __DIR__ . '/../../vendor/autoload.php';
     if (!is_file($autoload)) {
         error_log('Web Push library is not installed');
-        return false;
+        return $fcmSent;
     }
 
     require_once $autoload;
     $stmt = $dbh->prepare('SELECT endpoint, p256dh, auth, content_encoding FROM push_subscriptions WHERE user_id = :uid');
     $stmt->execute([':uid' => $userId]);
     $subscriptions = $stmt->fetchAll();
-    if (!$subscriptions) return false;
+    if (!$subscriptions) return $fcmSent;
 
     $encodedPayload = json_encode($payload, JSON_UNESCAPED_UNICODE);
-    if (false === $encodedPayload) return false;
+    if (false === $encodedPayload) return $fcmSent;
 
     $push = new \Minishlink\WebPush\WebPush(
         ['VAPID' => ['subject' => VAPID_SUBJECT, 'publicKey' => VAPID_PUBLIC_KEY, 'privateKey' => VAPID_PRIVATE_KEY]],
@@ -96,7 +98,7 @@ function sendBrowserPush(PDO $dbh, int $userId, array $payload): bool {
         error_log('Web Push delivery failed for user ' . $userId . ': ' . (string)$report->getReason());
     }
 
-    return $sent;
+    return $sent || $fcmSent;
 }
 
 function recipePushReady(PDO $dbh, int $userId, string $importId): void {

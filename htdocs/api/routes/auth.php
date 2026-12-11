@@ -8,6 +8,7 @@
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../email_helper.php';
+require_once __DIR__ . '/../mobile_verification_helper.php';
 
 const MAX_PASSWORD_LEN = 256;
 const MAX_EMAIL_LEN = 254;
@@ -387,7 +388,7 @@ if ('register' === $sub) {
     $dbh = getDb();
     ensureAdminSchema($dbh);
     enforceAuthActionLimit($dbh, 'register', clientIpAddress() ?: 'unknown', 10, 60);
-    requireTurnstile($body, 'register');
+    requireAndroidOrTurnstileVerification($dbh, $body, 'register');
     assertContentAllowed($dbh, $username, null, 'username', 'user');
 
     $stmt = $dbh->prepare(
@@ -432,11 +433,13 @@ if ('register' === $sub) {
     ]);
     setAuthSessionCookie($token);
 
-    jsonOut([
+    $response = [
         'message' => 'ההרשמה הושלמה',
         'role' => 'user',
         'language' => $preferredLanguage,
-    ], 201);
+    ];
+    if (isAndroidClientRequest($body)) $response['token'] = $token;
+    jsonOut($response, 201);
 }
 
 if ('login' === $sub) {
@@ -456,7 +459,7 @@ if ('login' === $sub) {
     ensureAdminSchema($dbh);
     ensureLoginAttemptLockoutSchema($dbh);
     enforceLoginAttemptLimit($dbh, $identifier);
-    requireTurnstile($body, 'login');
+    requireAndroidOrTurnstileVerification($dbh, $body, 'login');
     $stmt = $dbh->prepare(
         'SELECT id, username, email, password, role, blocked_until, blocked_reason, deleted_at, preferred_language, token_version,
                 (blocked_until IS NOT NULL AND blocked_until > UTC_TIMESTAMP()) AS is_blocked
@@ -557,11 +560,13 @@ if ('login' === $sub) {
         'reason' => 'authenticated',
         'role' => $role,
     ]);
-    jsonOut([
+    $response = [
         'role' => $role,
         'language' => (string)($user['preferred_language'] ?? 'he'),
         'admin_path' => 'admin' === $role ? ADMIN_CONSOLE_PATH : null,
-    ]);
+    ];
+    if (isAndroidClientRequest($body)) $response['token'] = $token;
+    jsonOut($response);
 }
 
 if ('forgot-password' === $sub) {
@@ -574,7 +579,7 @@ if ('forgot-password' === $sub) {
     $dbh = getDb();
     ensurePasswordResetTable($dbh);
     enforceAuthActionLimit($dbh, 'forgot_password', strtolower($email) . '|' . (clientIpAddress() ?: 'unknown'), 5, 60);
-    requireTurnstile($body, 'forgot_password');
+    requireAndroidOrTurnstileVerification($dbh, $body, 'forgot_password');
 
     $stmt = $dbh->prepare('SELECT id, username, email FROM users WHERE email = :email AND deleted_at IS NULL LIMIT 1');
     $stmt->execute([':email' => $email]);
