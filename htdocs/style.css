@@ -705,6 +705,11 @@ input::placeholder{color:var(--text-2);opacity:1}
   border-color:transparent;
   border-radius:0;
 }
+.item-row:not(.staple-item) + .staple-item,
+.item-list > .staple-item:first-child{
+  border-start-start-radius:18px;
+  border-start-end-radius:18px;
+}
 .staple-item + .item-row:not(.staple-item){border-top:1px solid var(--parch-line)}
 .staple-item .item-check{border-color:#d85a5a;border-radius:50%;aspect-ratio:1 / 1}
 .staple-item .item-check[aria-pressed="true"]{background:#d85a5a;border-color:#d85a5a;color:#fff;box-shadow:0 2px 8px rgba(152,48,48,.25)}
