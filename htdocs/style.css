@@ -132,6 +132,16 @@ input[type="text"],input[type="email"],input[type="password"],input[type="number
 }
 input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(14,165,233,0.12)}
 input::placeholder{color:var(--text-2);opacity:1}
+.password-field{position:relative;width:100%}
+.password-field input{padding-inline-end:52px}
+.password-visibility-toggle{
+  position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;padding:0;border:0;border-radius:50%;
+  display:grid;place-items:center;background:transparent;color:var(--cyan-dark);cursor:pointer;
+}
+.password-visibility-toggle:hover{background:var(--cyan-light)}
+.password-visibility-toggle:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.password-visibility-toggle .tabler-icon{width:21px;height:21px}
 
 /* ── Buttons ─────────────────────────────────────────────── */
 .btn-primary{
@@ -182,6 +192,10 @@ input::placeholder{color:var(--text-2);opacity:1}
   background:#fef2f2;color:var(--danger);
   border:1px solid #fecaca;padding:10px 14px;
   border-radius:12px;font-size:14px;margin-bottom:8px;
+}
+.turnstile-slot{
+  display:flex;justify-content:center;min-height:65px;margin-top:16px;
+  overflow:hidden;
 }
 
 .field-error{
@@ -671,6 +685,7 @@ input::placeholder{color:var(--text-2);opacity:1}
 }
 .staple-toggle input{accent-color:#d85a5a}
 .staple-item{background:rgba(254,226,226,.72);border-radius:12px;padding-inline:8px}
+.staple-item .item-check{border-radius:50%;aspect-ratio:1 / 1}
 .staple-badge{display:inline-flex;margin-inline-start:7px;padding:2px 7px;border-radius:50px;background:#fee2e2;color:#a33b3b;font-size:11px;font-weight:700;vertical-align:middle}
 
 /* ── Kitchen status ─────────────────────────────────────── */
@@ -2141,15 +2156,15 @@ body.report-modal-open{overflow:hidden}
   justify-content:center;
 }
 .item-row > .item-body{
-  flex:1 1 auto;
+  flex:1 1 0;
   min-width:0;
 }
 .item-name-and-actions{
   display:block;
-  width:auto;
+  width:100%;
   max-width:100%;
 }
-.item-name-and-actions .item-name{max-width:100%}
+.item-name-and-actions .item-name{display:block;max-width:100%;overflow-wrap:anywhere}
 
 @media(max-width:600px){
   .item-row{column-gap:12px}
