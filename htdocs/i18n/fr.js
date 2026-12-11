@@ -546,7 +546,8 @@
             "message294": "Le motif du rapport est trop long",
             "message295": "Vous ne pouvez pas accéder au contenu signalé",
             "message296": "Vous avez déjà soumis un rapport ouvert pour ce contenu",
-            "message297": "Rapport soumis"
+            "message297": "Rapport soumis",
+            "message298": "Veuillez terminer la vérification de sécurité."
         }
     };
 }());

@@ -546,7 +546,8 @@
             "message294": "O motivo do relatório é muito longo",
             "message295": "Você não pode acessar o conteúdo relatado",
             "message296": "Você já enviou um relatório aberto para este conteúdo",
-            "message297": "Relatório enviado"
+            "message297": "Relatório enviado",
+            "message298": "Conclua a verificação de segurança."
         }
     };
 }());

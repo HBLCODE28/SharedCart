@@ -546,7 +546,8 @@
             "message294": "El motivo del informe es demasiado largo.",
             "message295": "No puedes acceder al contenido reportado.",
             "message296": "Ya enviaste un informe abierto para este contenido.",
-            "message297": "Informe enviado"
+            "message297": "Informe enviado",
+            "message298": "Completa la verificación de seguridad."
         }
     };
 }());
