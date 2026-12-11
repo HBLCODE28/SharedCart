@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261211-item-touch-padding-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261211-staple-row-stability-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -3478,9 +3478,18 @@ function renderVisibleItems() {
 
 function renderItems(items) {
     const nextItems = Array.isArray(items) ? items : [];
-    // Polling runs every few seconds. Rebuilding identical rows while the user
-    // is reading them makes long text visibly jump, especially on desktop.
-    const unchanged = JSON.stringify(cachedGroupItems) === JSON.stringify(nextItems);
+    // Polling runs every few seconds. The API may update non-visible metadata
+    // between polls, so compare only what a row actually renders. This keeps
+    // the existing DOM (and the reader's scroll position) stable for long text.
+    const rowSignature = source => JSON.stringify((source || []).map(item => [
+        item.id, item.name, item.quantity, item.is_completed, item.is_staple,
+        item.is_not_needed, item.created_by, item.creator, item.image_path,
+        item.created_ts || item.created_at, item.completed_ts || item.completed_at,
+        item.my_contribution_qty, item.total_limit, item.total_remaining,
+        item.comment_count, item.latest_comment_user, item.latest_comment_body,
+        item.latest_comment_ts || item.latest_comment_created_at
+    ]));
+    const unchanged = rowSignature(cachedGroupItems) === rowSignature(nextItems);
     const hasRenderedList = $('#itemList').children().length > 0 || !$('#emptyState').hasClass('hidden');
     cachedGroupItems = nextItems;
     if (!unchanged || !hasRenderedList) {
@@ -3639,6 +3648,12 @@ function buildRow(item) {
 
     const $body = $('<div class="item-body">').append($head);
     if (rawItemName) $body.append($sub);
+    const $moveButton = $('<button type="button" class="item-move-btn">')
+        .append(tablerIcon('refresh'), $('<span>').text(isNotNeeded ? uiText('message120') : uiText('message168')))
+        .attr('aria-label', isNotNeeded ? uiText('message189') : uiText('message190'))
+        .on('click', () => moveItemBetweenLists(item.id, !isNotNeeded));
+    // Put the transfer action immediately after the title and author details.
+    $body.append($moveButton);
     if (commentCount > 0 && latestComment && !isNotNeeded) {
         const $chip = $('<button type="button" class="item-note-chip">')
             .attr('aria-label', uiText('message187', [actionName], [actionName]))
@@ -3648,11 +3663,6 @@ function buildRow(item) {
         $body.append($chip);
     }
     if (item._pending) $body.append($('<span class="item-pending-label">').text(item._pending));
-    const $moveButton = $('<button type="button" class="item-move-btn">')
-        .append(tablerIcon('refresh'), $('<span>').text(isNotNeeded ? uiText('message120') : uiText('message168')))
-        .attr('aria-label', isNotNeeded ? uiText('message189') : uiText('message190'))
-        .on('click', () => moveItemBetweenLists(item.id, !isNotNeeded));
-
     // Keep quantity controls as a direct row child. In the RTL row this places
     // them at the far left, away from the item name on the right.
     const $row = $('<li class="item-row">')
@@ -3661,7 +3671,7 @@ function buildRow(item) {
         .toggleClass('staple-item', isStaple)
         .toggleClass('not-needed-item', isNotNeeded)
         .toggleClass('pending-sync', !!item._pending)
-        .append($check, $itemActions, $body, $qtyControl, $moveButton);
+        .append($check, $itemActions, $body, $qtyControl);
     if (item._temporary || !navigator.onLine) {
         // Quantity, comment editing and image upload are online-only.
         $qtyControl.find('button').prop('disabled', true);

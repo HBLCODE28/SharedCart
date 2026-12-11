@@ -1,14 +1,14 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v52-item-touch-padding';
+const CACHE_NAME = 'sharedcart-shell-v53-staple-row-stability';
 const APP_SHELL = [
   '/',
   '/about.html',
   '/about.css?v=20261209-about-kitchen-1',
   '/about-i18n.js?v=20261210-seo-1',
   '/about.js?v=20261210-seo-1',
-  '/style.css?v=20261211-item-touch-padding-1',
-  '/app.js?v=20261211-item-touch-padding-1',
+  '/style.css?v=20261211-staple-row-stability-1',
+  '/app.js?v=20261211-staple-row-stability-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261211-turnstile-2',
   '/i18n/en.js?v=20261211-turnstile-2',
