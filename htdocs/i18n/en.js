@@ -546,7 +546,8 @@
             "message294": "The report reason is too long",
             "message295": "You cannot access the reported content",
             "message296": "You already submitted an open report for this content",
-            "message297": "Report submitted"
+            "message297": "Report submitted",
+            "message298": "Please complete the security verification."
         }
     };
 }());

@@ -2080,6 +2080,7 @@ function showAuthForm(formId) {
 }
 
 const turnstileWidgets = {};
+const turnstileTokenWaiters = {};
 let turnstileSiteKeyRequest = null;
 function turnstileSiteKey() {
     if (!turnstileSiteKeyRequest) turnstileSiteKeyRequest = fetch(API + '/auth/turnstile-config', {credentials:'same-origin'})
@@ -2092,10 +2093,27 @@ async function authTurnstileToken(slotId, action) {
     for (let i = 0; i < 40 && !window.turnstile; i++) await new Promise(resolve => setTimeout(resolve, 100));
     if (!siteKey || !window.turnstile) throw new Error('Security verification is unavailable. Please refresh and try again.');
     if (turnstileWidgets[slotId] === undefined) {
-        turnstileWidgets[slotId] = window.turnstile.render('#' + slotId, {sitekey:siteKey, action, theme:'auto'});
+        return new Promise((resolve, reject) => {
+            turnstileTokenWaiters[slotId] = {resolve, reject};
+            turnstileWidgets[slotId] = window.turnstile.render('#' + slotId, {
+                sitekey:siteKey,
+                action,
+                theme:'auto',
+                callback: token => {
+                    const waiter = turnstileTokenWaiters[slotId];
+                    delete turnstileTokenWaiters[slotId];
+                    if (waiter) waiter.resolve(token);
+                },
+                'error-callback': () => {
+                    const waiter = turnstileTokenWaiters[slotId];
+                    delete turnstileTokenWaiters[slotId];
+                    if (waiter) waiter.reject(new Error('Security verification is unavailable. Please refresh and try again.'));
+                }
+            });
+        });
     }
     const token = window.turnstile.getResponse(turnstileWidgets[slotId]);
-    if (!token) throw new Error('Please complete the security verification.');
+    if (!token) throw new Error(uiText('message298'));
     return token;
 }
 
