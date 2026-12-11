@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261211-auth-controls-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261211-staple-announcement-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -44,6 +44,7 @@ const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
 const SHARED_CART_FRONTEND_VERSION = '20261209-update-notice-auth-1';
 const APP_UPDATE_NOTICE_KEY = 'sharedcart_update_notice_seen_1';
+const RECIPE_ANNOUNCEMENT_KEY = 'sharedcart_recipe_import_launch_v1_seen';
 const BROWSER_NOTIFICATION_NOTICE_KEY = 'sharedcart_browser_notification_notice_20261204_1';
 const BROWSER_NOTIFICATION_COPY = {
     he: {
@@ -2585,6 +2586,9 @@ function recipeAnnouncementPlatformMessage() {
 }
 
 function showRecipeAnnouncement() {
+    // Keep a local record as well as the server-side per-account record. This
+    // prevents the announcement returning when its background API save fails.
+    try { localStorage.setItem(RECIPE_ANNOUNCEMENT_KEY, 'seen'); } catch (error) {}
     recipeAnnouncementReturnFocus = document.activeElement;
     const platformMessage = recipeAnnouncementPlatformMessage();
     $('#recipeAnnouncementPlatform').text(platformMessage).toggleClass('hidden', !platformMessage);
@@ -2600,11 +2604,13 @@ function hideRecipeAnnouncement() {
     $('body').removeClass('recipe-announcement-open');
     if (recipeAnnouncementReturnFocus instanceof HTMLElement && document.contains(recipeAnnouncementReturnFocus)) recipeAnnouncementReturnFocus.focus();
     recipeAnnouncementReturnFocus = null;
+    try { localStorage.setItem(RECIPE_ANNOUNCEMENT_KEY, 'seen'); } catch (error) {}
     apiCall('POST', '/profile/announcements', { announcement_id: 'recipe_import_launch_v1' });
 }
 
 function checkRecipeAnnouncement() {
     if (recipeAnnouncementChecked || !hasAuthenticatedSession || !$('#screenGroups').is(':visible')) return;
+    try { if (localStorage.getItem(RECIPE_ANNOUNCEMENT_KEY) === 'seen') return; } catch (error) {}
     const activeDialog = '#recipeImportModal, #uiAlertModal, #languageModal, #profileModal, #reportModal, #commentsModal, #itemActionsModal, #stapleActionsModal, #shareChoiceModal';
     if ($(activeDialog).filter(':not(.hidden)').length) return;
     recipeAnnouncementChecked = true;
