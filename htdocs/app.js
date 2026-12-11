@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261211-auth-turnstile-retry-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261211-item-touch-padding-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
