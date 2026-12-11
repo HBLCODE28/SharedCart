@@ -1,14 +1,14 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v46-turnstile';
+const CACHE_NAME = 'sharedcart-shell-v47-auth-controls';
 const APP_SHELL = [
   '/',
   '/about.html',
   '/about.css?v=20261209-about-kitchen-1',
   '/about-i18n.js?v=20261210-seo-1',
   '/about.js?v=20261210-seo-1',
-  '/style.css?v=20261210-seo-1',
-  '/app.js?v=20261211-turnstile-2',
+  '/style.css?v=20261211-auth-controls-1',
+  '/app.js?v=20261211-auth-controls-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261211-turnstile-2',
   '/i18n/en.js?v=20261211-turnstile-2',
