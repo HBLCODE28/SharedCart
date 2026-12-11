@@ -1,8 +1,0 @@
-read SharedCart-recipe-import-spec-en.md 
-I want to have api key in config.php without you remembering and knowing the api key but you will able to use it. i want to give name to the api key , for example:
-OPENAI-KEY - [VALUE]
-
-and you will only remember the name.
-how to do it?
-i have open ai api key.
-also i want you to create api  summary report with json exporting. the summary report follow how much each recipe is costing and how much is the overall price.
