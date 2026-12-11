@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261211-staple-announcement-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261211-list-stability-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -3457,8 +3457,18 @@ function renderVisibleItems() {
 }
 
 function renderItems(items) {
-    cachedGroupItems = Array.isArray(items) ? items : [];
-    renderVisibleItems();
+    const nextItems = Array.isArray(items) ? items : [];
+    // Polling runs every few seconds. Rebuilding identical rows while the user
+    // is reading them makes long text visibly jump, especially on desktop.
+    const unchanged = JSON.stringify(cachedGroupItems) === JSON.stringify(nextItems);
+    const hasRenderedList = $('#itemList').children().length > 0 || !$('#emptyState').hasClass('hidden');
+    cachedGroupItems = nextItems;
+    if (!unchanged || !hasRenderedList) {
+        renderVisibleItems();
+        return;
+    }
+    updateItemListTabs();
+    refreshRelativeTimes();
 }
 
 async function moveItemBetweenLists(itemId, toNotNeeded, { skipConfirm = false } = {}) {
