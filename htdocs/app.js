@@ -275,6 +275,7 @@ function applyMainLanguage() {
     $('#btnBack').attr('aria-label', text.back);
     if (!currentGroupId) $('#hdrTitle').text(text.siteTitle);
     $('#btnLogin').text(text.login);
+    updatePasswordToggleLabels();
     $('#btnShowRegister').text(text.registerLink);
     $('#btnShowForgotPassword').text(text.forgot);
     $('#btnRegister').text(text.register);
@@ -2077,6 +2078,32 @@ function showAuthForm(formId) {
     $('#' + formId).removeClass('hidden');
     clearAuthErr();
     clearAuthFieldErrors();
+}
+
+$('.password-visibility-toggle').on('click', function () {
+    const input = document.getElementById(String($(this).data('password-toggle') || ''));
+    if (!input) return;
+    const shouldShow = input.type === 'password';
+    input.type = shouldShow ? 'text' : 'password';
+    $(this)
+        .attr({
+            'aria-label': passwordToggleLabel(shouldShow),
+            'aria-pressed': String(shouldShow)
+        })
+        .empty()
+        .append(tablerIcon('eye'));
+});
+
+function passwordToggleLabel(isVisible) {
+    if (currentLanguage === 'he') return isVisible ? 'הסתר סיסמה' : 'הצג סיסמה';
+    return isVisible ? 'Hide password' : 'Show password';
+}
+
+function updatePasswordToggleLabels() {
+    $('.password-visibility-toggle').each(function () {
+        const input = document.getElementById(String($(this).data('password-toggle') || ''));
+        if (input) $(this).attr('aria-label', passwordToggleLabel(input.type === 'text'));
+    });
 }
 
 const turnstileWidgets = {};

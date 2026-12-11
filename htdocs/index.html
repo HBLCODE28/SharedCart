@@ -106,7 +106,10 @@
           <input type="text" id="loginEmail" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="שם משתמש או your@email.com" required aria-describedby="loginEmailError">
           <span id="loginEmailError" class="field-error hidden" role="alert"></span>
           <label for="loginPassword">סיסמה</label>
-          <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="לפחות 8 תווים" required aria-describedby="loginPasswordError">
+          <div class="password-field">
+            <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="לפחות 8 תווים" required aria-describedby="loginPasswordError">
+            <button type="button" class="password-visibility-toggle" data-password-toggle="loginPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <span id="loginPasswordError" class="field-error hidden" role="alert"></span>
           <div id="turnstileLogin" class="turnstile-slot"></div>
           <button id="btnLogin" type="submit" class="btn-primary">כניסה</button>
@@ -122,10 +125,16 @@
           <input type="email" id="regEmail" autocomplete="email" maxlength="254" placeholder="your@email.com" required aria-describedby="regEmailError">
           <span id="regEmailError" class="field-error hidden" role="alert"></span>
           <label for="regPassword">סיסמה</label>
-          <input type="password" id="regPassword" autocomplete="new-password" maxlength="256" placeholder="לפחות 8 תווים" minlength="8" required aria-describedby="regPasswordError">
+          <div class="password-field">
+            <input type="password" id="regPassword" autocomplete="new-password" maxlength="256" placeholder="לפחות 8 תווים" minlength="8" required aria-describedby="regPasswordError">
+            <button type="button" class="password-visibility-toggle" data-password-toggle="regPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <span id="regPasswordError" class="field-error hidden" role="alert"></span>
           <label for="regPasswordConfirm">אימות סיסמה</label>
-          <input type="password" id="regPasswordConfirm" autocomplete="new-password" maxlength="256" placeholder="יש להזין את הסיסמה שוב" minlength="8" required aria-describedby="regPasswordConfirmError">
+          <div class="password-field">
+            <input type="password" id="regPasswordConfirm" autocomplete="new-password" maxlength="256" placeholder="יש להזין את הסיסמה שוב" minlength="8" required aria-describedby="regPasswordConfirmError">
+            <button type="button" class="password-visibility-toggle" data-password-toggle="regPasswordConfirm" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <span id="regPasswordConfirmError" class="field-error hidden" role="alert"></span>
           <div id="turnstileRegister" class="turnstile-slot"></div>
           <button id="btnRegister" type="button" class="btn-primary">הרשמה</button>
@@ -153,9 +162,15 @@
           <p class="section-label" style="padding:0 0 10px">שינוי סיסמה</p>
           <p id="newPasswordHint" class="auth-sub" style="margin-bottom:10px">הקוד אומת. אפשר להגדיר סיסמה חדשה.</p>
           <label for="newPassword">סיסמה חדשה</label>
-          <input type="password" id="newPassword" autocomplete="new-password" maxlength="256" placeholder="לפחות 8 תווים" minlength="8" required>
+          <div class="password-field">
+            <input type="password" id="newPassword" autocomplete="new-password" maxlength="256" placeholder="לפחות 8 תווים" minlength="8" required>
+            <button type="button" class="password-visibility-toggle" data-password-toggle="newPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <label for="newPasswordConfirm">אימות סיסמה</label>
-          <input type="password" id="newPasswordConfirm" autocomplete="new-password" maxlength="256" placeholder="יש להזין את הסיסמה שוב" minlength="8" required>
+          <div class="password-field">
+            <input type="password" id="newPasswordConfirm" autocomplete="new-password" maxlength="256" placeholder="יש להזין את הסיסמה שוב" minlength="8" required>
+            <button type="button" class="password-visibility-toggle" data-password-toggle="newPasswordConfirm" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <button id="btnResetPassword" type="button" class="btn-primary">שנה סיסמה</button>
           <button id="btnBackToLoginFromNewPassword" type="button" class="btn-ghost">חזרה לכניסה</button>
         </div>
@@ -499,9 +514,15 @@
 
         <div id="profilePasswordNewFields" class="profile-password-step hidden">
           <label id="profileNewPasswordLabel" for="profileNewPassword" class="profile-label">סיסמה חדשה</label>
-          <input id="profileNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="לפחות 8 תווים">
+          <div class="password-field">
+            <input id="profileNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="לפחות 8 תווים">
+            <button type="button" class="password-visibility-toggle" data-password-toggle="profileNewPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <label id="profilePasswordConfirmLabel" for="profilePasswordConfirm" class="profile-label">אימות סיסמה חדשה</label>
-          <input id="profilePasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="יש להזין שוב את הסיסמה החדשה">
+          <div class="password-field">
+            <input id="profilePasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="יש להזין שוב את הסיסמה החדשה">
+            <button type="button" class="password-visibility-toggle" data-password-toggle="profilePasswordConfirm" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <button id="btnConfirmProfilePasswordChange" type="button" class="btn-primary profile-password-button">שמור סיסמה חדשה</button>
         </div>
 
