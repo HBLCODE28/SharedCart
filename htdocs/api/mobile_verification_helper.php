@@ -86,7 +86,9 @@ function requireAndroidOrTurnstileVerification(PDO $dbh, array $body, string $ac
     $integrityToken = trim((string)($body['integrity_token'] ?? ''));
     if ('' !== $integrityToken && verifyPlayIntegrityToken($integrityToken, $requestHash)) return;
 
-    $provided = trim((string)($_SERVER['HTTP_X_SHARED_CART_INTERNAL_VERIFICATION'] ?? ''));
+    // PHP turns the hyphens in X-SharedCart-Internal-Verification into underscores,
+    // but "SharedCart" itself is one header segment (no underscore).
+    $provided = trim((string)($_SERVER['HTTP_X_SHAREDCART_INTERNAL_VERIFICATION'] ?? ''));
     $expected = mobileConfigString('SHAREDCART_INTERNAL_VERIFICATION_SECRET');
     $build = trim((string)($_SERVER['HTTP_X_SHARED_CART_BUILD'] ?? ''));
     $allowedBuilds = array_filter(array_map('trim', explode(',', mobileConfigString('SHAREDCART_INTERNAL_ALLOWED_BUILDS'))));
