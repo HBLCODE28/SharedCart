@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261209-update-notice-auth-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261211-turnstile-2').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
