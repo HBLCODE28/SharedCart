@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261211-staple-contained-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261211-staple-card-span-2').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -77,6 +77,19 @@ let appUpdateReturnFocus = null;
 let appUpdateNoticeTimer = null;
 let browserNotificationNoticeReturnFocus = null;
 
+// Keep dismissal in both origin storage and a first-party cookie. Some mobile
+// browsers can clear site storage while retaining the signed-in web app, which
+// otherwise makes one-time notices reappear after every launch.
+function hasSeenNotice(key) {
+    try { if (localStorage.getItem(key) === 'seen') return true; } catch (error) {}
+    const encoded = `${encodeURIComponent(key)}=seen`;
+    return document.cookie.split(';').map(part => part.trim()).includes(encoded);
+}
+function markNoticeSeen(key) {
+    try { localStorage.setItem(key, 'seen'); } catch (error) {}
+    try { document.cookie = `${encodeURIComponent(key)}=seen; Max-Age=31536000; Path=/; SameSite=Lax; Secure`; } catch (error) {}
+}
+
 window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
     deferredInstallPrompt = event;
@@ -84,7 +97,7 @@ window.addEventListener('beforeinstallprompt', event => {
 window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
     $('#appUpdateModal').addClass('hidden');
-    try { localStorage.setItem(APP_UPDATE_NOTICE_KEY, 'seen'); } catch (error) {}
+    markNoticeSeen(APP_UPDATE_NOTICE_KEY);
 });
 
 function isStandaloneApp() {
@@ -94,9 +107,9 @@ function isStandaloneApp() {
 function showAppUpdateNotice() {
     appUpdateNoticeTimer = null;
     if (!hasAuthenticatedSession || isStandaloneApp() || $('#appUpdateModal').length === 0) return;
-    try { if (localStorage.getItem(APP_UPDATE_NOTICE_KEY) === 'seen') return; } catch (error) {}
+    if (hasSeenNotice(APP_UPDATE_NOTICE_KEY)) return;
     // Mark it as seen as soon as it is displayed so it never appears again.
-    try { localStorage.setItem(APP_UPDATE_NOTICE_KEY, 'seen'); } catch (error) {}
+    markNoticeSeen(APP_UPDATE_NOTICE_KEY);
     appUpdateReturnFocus = document.activeElement;
     $('#appUpdateModal').removeClass('hidden');
     setTimeout(() => $('#btnInstallApp').trigger('focus'), 0);
@@ -104,7 +117,7 @@ function showAppUpdateNotice() {
 
 function hideAppUpdateNotice() {
     $('#appUpdateModal').addClass('hidden');
-    try { localStorage.setItem(APP_UPDATE_NOTICE_KEY, 'seen'); } catch (error) {}
+    markNoticeSeen(APP_UPDATE_NOTICE_KEY);
     if (appUpdateReturnFocus instanceof HTMLElement && document.contains(appUpdateReturnFocus)) appUpdateReturnFocus.focus();
     appUpdateReturnFocus = null;
     scheduleBrowserNotificationNotice();
@@ -112,7 +125,7 @@ function hideAppUpdateNotice() {
 
 function scheduleAppUpdateNotice() {
     if (!hasAuthenticatedSession || isStandaloneApp() || appUpdateNoticeTimer) return;
-    try { if (localStorage.getItem(APP_UPDATE_NOTICE_KEY) === 'seen') return; } catch (error) {}
+    if (hasSeenNotice(APP_UPDATE_NOTICE_KEY)) return;
     appUpdateNoticeTimer = setTimeout(showAppUpdateNotice, 700);
 }
 
@@ -2608,7 +2621,7 @@ function recipeAnnouncementPlatformMessage() {
 function showRecipeAnnouncement() {
     // Keep a local record as well as the server-side per-account record. This
     // prevents the announcement returning when its background API save fails.
-    try { localStorage.setItem(RECIPE_ANNOUNCEMENT_KEY, 'seen'); } catch (error) {}
+    markNoticeSeen(RECIPE_ANNOUNCEMENT_KEY);
     recipeAnnouncementReturnFocus = document.activeElement;
     const platformMessage = recipeAnnouncementPlatformMessage();
     $('#recipeAnnouncementPlatform').text(platformMessage).toggleClass('hidden', !platformMessage);
@@ -2624,13 +2637,13 @@ function hideRecipeAnnouncement() {
     $('body').removeClass('recipe-announcement-open');
     if (recipeAnnouncementReturnFocus instanceof HTMLElement && document.contains(recipeAnnouncementReturnFocus)) recipeAnnouncementReturnFocus.focus();
     recipeAnnouncementReturnFocus = null;
-    try { localStorage.setItem(RECIPE_ANNOUNCEMENT_KEY, 'seen'); } catch (error) {}
+    markNoticeSeen(RECIPE_ANNOUNCEMENT_KEY);
     apiCall('POST', '/profile/announcements', { announcement_id: 'recipe_import_launch_v1' });
 }
 
 function checkRecipeAnnouncement() {
     if (recipeAnnouncementChecked || !hasAuthenticatedSession || !$('#screenGroups').is(':visible')) return;
-    try { if (localStorage.getItem(RECIPE_ANNOUNCEMENT_KEY) === 'seen') return; } catch (error) {}
+    if (hasSeenNotice(RECIPE_ANNOUNCEMENT_KEY)) return;
     const activeDialog = '#recipeImportModal, #uiAlertModal, #languageModal, #profileModal, #reportModal, #commentsModal, #itemActionsModal, #stapleActionsModal, #shareChoiceModal';
     if ($(activeDialog).filter(':not(.hidden)').length) return;
     recipeAnnouncementChecked = true;

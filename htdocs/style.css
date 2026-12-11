@@ -699,9 +699,9 @@ input::placeholder{color:var(--text-2);opacity:1}
 .staple-toggle input:checked::after{transform:scale(1)}
 .staple-toggle input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .staple-item{
-  margin-inline:0;
-  padding-inline:8px;
-  background:rgba(254,226,226,.68);
+  margin-inline:-18px;
+  padding-inline:26px;
+  background:rgba(254,226,226,.52);
   border-color:transparent;
   border-radius:0;
 }
@@ -2208,7 +2208,7 @@ body.report-modal-open{overflow:hidden}
 
 /* Mobile item-row layout: preserve readable text width */
 @media (max-width: 600px) {
-  .staple-item{margin-inline:0;padding-inline:8px}
+  .staple-item{margin-inline:-12px;padding-inline:20px}
   .item-row {
     display: grid;
     grid-template-columns: 38px 38px minmax(0, 1fr);
