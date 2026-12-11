@@ -90,7 +90,7 @@ function requireAndroidOrTurnstileVerification(PDO $dbh, array $body, string $ac
     // but "SharedCart" itself is one header segment (no underscore).
     $provided = trim((string)($_SERVER['HTTP_X_SHAREDCART_INTERNAL_VERIFICATION'] ?? ''));
     $expected = mobileConfigString('SHAREDCART_INTERNAL_VERIFICATION_SECRET');
-    $build = trim((string)($_SERVER['HTTP_X_SHARED_CART_BUILD'] ?? ''));
+    $build = trim((string)($_SERVER['HTTP_X_SHAREDCART_BUILD'] ?? ''));
     $allowedBuilds = array_filter(array_map('trim', explode(',', mobileConfigString('SHAREDCART_INTERNAL_ALLOWED_BUILDS'))));
     if ('' !== $expected && '' !== $provided && $allowedBuilds && in_array($build, $allowedBuilds, true) && hash_equals($expected, $provided)) return;
     mobileJsonError('invalid verification for ' . $action);
