@@ -13,7 +13,7 @@
   --text-2:      #475569;
   --border:      rgba(27,73,101,0.15);
   --parch-bg:    rgba(255,255,255,0.82);
-  --parch-line:  rgba(95,168,211,0.08);
+  --parch-line:  rgba(95,168,211,0.12);
   --danger:      #ef4444;
   --radius:      50px;
   --radius-card: 20px;
@@ -699,9 +699,9 @@ input::placeholder{color:var(--text-2);opacity:1}
 .staple-toggle input:checked::after{transform:scale(1)}
 .staple-toggle input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .staple-item{
-  margin-inline:-18px;
-  padding-inline:26px;
-  background:#fee2e2;
+  margin-inline:0;
+  padding-inline:8px;
+  background:rgba(254,226,226,.68);
   border-color:transparent;
   border-radius:0;
 }
@@ -2208,7 +2208,7 @@ body.report-modal-open{overflow:hidden}
 
 /* Mobile item-row layout: preserve readable text width */
 @media (max-width: 600px) {
-  .staple-item{margin-inline:-12px;padding-inline:20px}
+  .staple-item{margin-inline:0;padding-inline:8px}
   .item-row {
     display: grid;
     grid-template-columns: 38px 38px minmax(0, 1fr);
