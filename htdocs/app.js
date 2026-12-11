@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261211-mobile-touch-targets-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261211-auth-turnstile-retry-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -2116,33 +2116,44 @@ function turnstileSiteKey() {
         .then(data => String(data.site_key || ''));
     return turnstileSiteKeyRequest;
 }
+function waitForAuthTurnstileToken(slotId) {
+    return new Promise((resolve, reject) => {
+        turnstileTokenWaiters[slotId] = {resolve, reject};
+    });
+}
+function resetAuthTurnstile(slotId) {
+    const widgetId = turnstileWidgets[slotId];
+    if (widgetId === undefined || !window.turnstile) return;
+    const waiter = turnstileTokenWaiters[slotId];
+    delete turnstileTokenWaiters[slotId];
+    if (waiter) waiter.reject(new Error('Security verification was reset. Please try again.'));
+    window.turnstile.reset(widgetId);
+}
 async function authTurnstileToken(slotId, action) {
     const siteKey = await turnstileSiteKey();
     for (let i = 0; i < 40 && !window.turnstile; i++) await new Promise(resolve => setTimeout(resolve, 100));
     if (!siteKey || !window.turnstile) throw new Error('Security verification is unavailable. Please refresh and try again.');
     if (turnstileWidgets[slotId] === undefined) {
-        return new Promise((resolve, reject) => {
-            turnstileTokenWaiters[slotId] = {resolve, reject};
-            turnstileWidgets[slotId] = window.turnstile.render('#' + slotId, {
-                sitekey:siteKey,
-                action,
-                theme:'auto',
-                callback: token => {
-                    const waiter = turnstileTokenWaiters[slotId];
-                    delete turnstileTokenWaiters[slotId];
-                    if (waiter) waiter.resolve(token);
-                },
-                'error-callback': () => {
-                    const waiter = turnstileTokenWaiters[slotId];
-                    delete turnstileTokenWaiters[slotId];
-                    if (waiter) waiter.reject(new Error('Security verification is unavailable. Please refresh and try again.'));
-                }
-            });
+        const tokenPromise = waitForAuthTurnstileToken(slotId);
+        turnstileWidgets[slotId] = window.turnstile.render('#' + slotId, {
+            sitekey:siteKey,
+            action,
+            theme:'auto',
+            callback: token => {
+                const waiter = turnstileTokenWaiters[slotId];
+                delete turnstileTokenWaiters[slotId];
+                if (waiter) waiter.resolve(token);
+            },
+            'error-callback': () => {
+                const waiter = turnstileTokenWaiters[slotId];
+                delete turnstileTokenWaiters[slotId];
+                if (waiter) waiter.reject(new Error('Security verification is unavailable. Please refresh and try again.'));
+            }
         });
+        return tokenPromise;
     }
     const token = window.turnstile.getResponse(turnstileWidgets[slotId]);
-    if (!token) throw new Error(uiText('message298'));
-    return token;
+    return token || waitForAuthTurnstileToken(slotId);
 }
 
 function clearResetFlow() {
@@ -2228,7 +2239,10 @@ $('#formLogin').on('submit', async event => {
                     redeemPendingInvite() || loadGroups();
                 });
         })
-        .fail(xhr => authErr(apiErr(xhr)))
+        .fail(xhr => {
+            resetAuthTurnstile('turnstileLogin');
+            authErr(apiErr(xhr));
+        })
         .always(() => $button.prop('disabled', false));
 });
 
@@ -2332,7 +2346,10 @@ $('#btnRegister').on('click', async () => {
                     redeemPendingInvite() || loadGroups();
                 });
         })
-        .fail(xhr => authErr(apiErr(xhr)))
+        .fail(xhr => {
+            resetAuthTurnstile('turnstileRegister');
+            authErr(apiErr(xhr));
+        })
         .always(() => $button.prop('disabled', false).text(uiText('message138')));
 });
 
@@ -2364,7 +2381,10 @@ $('#btnSendResetCode').on('click', async () => {
             showAuthForm('formResetPassword');
             authErr(res.message || uiText('message139'));
         })
-        .fail(xhr => authErr(apiErr(xhr)))
+        .fail(xhr => {
+            resetAuthTurnstile('turnstileForgot');
+            authErr(apiErr(xhr));
+        })
         .always(() => $button.prop('disabled', false));
 });
 
