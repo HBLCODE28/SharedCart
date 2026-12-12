@@ -119,7 +119,21 @@
             "user_id required": "ID de usuario requerido",
             "Username too long": "Nombre de usuario demasiado largo",
             "Username updated": "Nombre de usuario actualizado",
-            "You can only remove your own added quantity": "Solo puedes eliminar tu propia cantidad agregada"
+            "You can only remove your own added quantity": "Solo puedes eliminar tu propia cantidad agregada",
+            "לא ניתן לשלוח את קוד האימות כרגע": "No se puede enviar el código de verificación ahora mismo.",
+            "המערכת לשחזור סיסמה אינה זמינה כרגע": "La recuperación de contraseña no está disponible ahora.",
+            "קוד האימות לא נמצא": "No se encontró el código de verificación.",
+            "קוד האימות כבר נוצל": "Este código de verificación ya fue utilizado.",
+            "קוד האימות פג תוקף": "El código de verificación ha caducado.",
+            "קוד האימות אינו תקין": "Código de verificación no válido.",
+            "קוד האימות אינו נכון": "Código de verificación incorrecto.",
+            "תם הזמן לאימות הקוד. יש לבקש קוד חדש.": "Se agotó el tiempo de verificación. Solicita un código nuevo.",
+            "איפוס הסיסמה נכשל": "No se pudo restablecer la contraseña.",
+            "כתובת האימייל אינה תקינה": "Dirección de correo electrónico no válida.",
+            "הסיסמאות אינן תואמות": "Las contraseñas no coinciden.",
+            "הסיסמה חייבת להכיל לפחות 8 תווים": "La contraseña debe tener al menos 8 caracteres.",
+            "הסיסמה יכולה להכיל עד 256 תווים": "La contraseña puede tener hasta 256 caracteres.",
+            "הסיסמה מכילה תו שאינו נתמך": "La contraseña contiene un carácter no admitido."
         },
         "statusErrors": {
             "0": "No se puede conectar al servidor. Verifique la conexión a Internet y vuelva a intentarlo.",
