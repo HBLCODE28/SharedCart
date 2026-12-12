@@ -102,7 +102,12 @@ function recipeImportFetchUrl(string $url): array {
             CURLOPT_TIMEOUT => RECIPE_IMPORT_FETCH_TIMEOUT,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-            CURLOPT_HTTPHEADER => ['Accept: text/html, text/plain;q=0.9', 'User-Agent: SharedCartRecipeImporter/1.0'],
+            CURLOPT_ENCODING => '',
+            CURLOPT_HTTPHEADER => [
+                'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8,*/*;q=0.7',
+                'Accept-Language: he-IL,he;q=0.9,en-US;q=0.8,en;q=0.7',
+                'User-Agent: Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+            ],
             CURLOPT_RESOLVE => array_map(static fn(string $ip): string => $host . ':' . $port . ':' . $ip, $addresses),
             CURLOPT_HEADERFUNCTION => static function ($handle, string $line) use (&$headers): int {
                 $length = strlen($line);
