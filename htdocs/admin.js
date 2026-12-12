@@ -362,12 +362,28 @@ async function renderContent(){
   bindPaging();
 }
 
+const MODERATION_LANGUAGES = {
+  he: 'עברית (he)',
+  en: 'English (en)',
+  zh: '中文 (zh)',
+  hi: 'हिन्दी (hi)',
+  es: 'Español (es)',
+  fr: 'Français (fr)',
+  ar: 'العربية (ar)',
+  bn: 'বাংলা (bn)',
+  pt: 'Português (pt)',
+  ru: 'Русский (ru)',
+  ur: 'اردو (ur)'
+};
+function moderationLanguageLabel(code){return MODERATION_LANGUAGES[code]||String(code||'-')}
+
 async function renderModeration(){
   let content='';
   if(state.moderationTab==='terms'){
     const d=await api(`/admin/moderation/terms?page=${state.page}&search=${encodeURIComponent(state.search)}`);
     state.lastRows=d.items||[];
-    content=`<div class="panel" style="margin-bottom:16px"><div class="panel-header"><h2 class="panel-title">${t('addTerm')}</h2></div><div class="form-grid"><div class="form-field"><label>${t('term')}</label><input id="newBlockedTerm"></div><div class="form-field"><label>${t('language')}</label><select id="newTermLanguage"><option value="he">${t('hebrew')}</option><option value="en">${t('english')}</option></select></div><div class="form-field"><label>${t('severity')}</label><select id="newTermSeverity"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div></div><div style="margin-top:14px"><button id="saveBlockedTerm" class="md-button primary">${icon('plus')} ${t('save')}</button></div></div><div class="data-card"><div class="data-card-header"><h2 class="data-card-title">${t('terms')}</h2><span>${formatNumber(d.total)}</span></div><div class="admin-table-search"><label for="blockedTermSearch">Search terms</label><input id="blockedTermSearch" type="search" value="${escapeHtml(state.search)}" autocomplete="off"></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>${t('term')}</th><th>${t('language')}</th><th>${t('severity')}</th><th>${t('status')}</th><th>${t('operations')}</th></tr></thead><tbody>${(d.items||[]).map(x=>`<tr><td class="table-primary">${escapeHtml(x.term)}</td><td><span class="language-chip">${icon('language')}${x.language==='he'?t('hebrew'):t('english')}</span></td><td>${x.severity}</td><td>${x.is_active==1?t('active'):t('deleted')}</td><td><button class="row-action danger" data-term-delete="${x.id}">${icon('trash')}</button></td></tr>`).join('')||`<tr><td colspan="5" class="empty-table">${t('noData')}</td></tr>`}</tbody></table></div>${pagination(d.page,d.per_page,d.total)}</div>`;
+    const langOptions=Object.entries(MODERATION_LANGUAGES).map(([code,label])=>`<option value="${code}">${escapeHtml(label)}</option>`).join('');
+    content=`<div class="panel" style="margin-bottom:16px"><div class="panel-header"><h2 class="panel-title">${t('addTerm')}</h2></div><div class="form-grid"><div class="form-field"><label>${t('term')}</label><input id="newBlockedTerm"></div><div class="form-field"><label>${t('language')}</label><select id="newTermLanguage">${langOptions}</select></div><div class="form-field"><label>${t('severity')}</label><select id="newTermSeverity"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div></div><div style="margin-top:14px"><button id="saveBlockedTerm" class="md-button primary">${icon('plus')} ${t('save')}</button></div></div><div class="data-card"><div class="data-card-header"><h2 class="data-card-title">${t('terms')}</h2><span>${formatNumber(d.total)}</span></div><div class="admin-table-search"><label for="blockedTermSearch">Search terms</label><input id="blockedTermSearch" type="search" value="${escapeHtml(state.search)}" autocomplete="off"></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>${t('term')}</th><th>${t('language')}</th><th>${t('severity')}</th><th>${t('status')}</th><th>${t('operations')}</th></tr></thead><tbody>${(d.items||[]).map(x=>`<tr><td class="table-primary">${escapeHtml(x.term)}</td><td><span class="language-chip">${icon('language')}${escapeHtml(moderationLanguageLabel(x.language))}</span></td><td>${x.severity}</td><td>${x.is_active==1?t('active'):t('deleted')}</td><td><button class="row-action danger" data-term-delete="${x.id}">${icon('trash')}</button></td></tr>`).join('')||`<tr><td colspan="5" class="empty-table">${t('noData')}</td></tr>`}</tbody></table></div>${pagination(d.page,d.per_page,d.total)}</div>`;
   }else if(state.moderationTab==='events'){
     const d=await api(`/admin/moderation/events?page=${state.page}&search=${encodeURIComponent(state.search)}`);
     state.lastRows=d.items||[];
