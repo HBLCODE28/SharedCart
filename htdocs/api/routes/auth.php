@@ -569,6 +569,23 @@ if ('login' === $sub) {
     jsonOut($response);
 }
 
+function authenticatedUserMatchesEmail(PDO $dbh, string $email): bool {
+    foreach (requestAuthTokens() as $token) {
+        $payload = jwtDecode($token);
+        if (null === $payload || empty($payload['sub'])) continue;
+
+        $user = userAccessRow($dbh, (int)$payload['sub']);
+        if (!$user || !empty($user['deleted_at'])) continue;
+        if ((int)($payload['ver'] ?? 0) !== (int)($user['token_version'] ?? 0)) continue;
+        if ((int)($user['is_blocked'] ?? 0) === 1) continue;
+
+        if (hash_equals(strtolower(trim((string)($user['email'] ?? ''))), $email)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 if ('forgot-password' === $sub) {
     $email = strtolower(trim((string)($body['email'] ?? '')));
     if ('' === $email) jsonError('חסרים הפרטים הבאים: אימייל');
@@ -579,7 +596,9 @@ if ('forgot-password' === $sub) {
     $dbh = getDb();
     ensurePasswordResetTable($dbh);
     enforceAuthActionLimit($dbh, 'forgot_password', strtolower($email) . '|' . (clientIpAddress() ?: 'unknown'), 5, 60);
-    requireAndroidOrTurnstileVerification($dbh, $body, 'forgot_password');
+    if (!authenticatedUserMatchesEmail($dbh, $email)) {
+        requireAndroidOrTurnstileVerification($dbh, $body, 'forgot_password');
+    }
 
     $stmt = $dbh->prepare('SELECT id, username, email FROM users WHERE email = :email AND deleted_at IS NULL LIMIT 1');
     $stmt->execute([':email' => $email]);

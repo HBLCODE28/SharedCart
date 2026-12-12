@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v58-staple-card-span';
+const CACHE_NAME = 'sharedcart-shell-v59-profile-password';
 const APP_SHELL = [
   '/',
   '/about.html',
@@ -8,7 +8,7 @@ const APP_SHELL = [
   '/about-i18n.js?v=20261210-seo-1',
   '/about.js?v=20261210-seo-1',
   '/style.css?v=20261211-staple-card-span-3',
-  '/app.js?v=20261211-staple-card-span-3',
+  '/app.js?v=20261212-profile-password-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261211-turnstile-2',
   '/i18n/en.js?v=20261211-turnstile-2',
