@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261212-i18n-smtp-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261212-i18n-smtp-2').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -2302,9 +2302,15 @@ const turnstileWidgets = {};
 const turnstileTokenWaiters = {};
 let turnstileSiteKeyRequest = null;
 function turnstileSiteKey() {
-    if (!turnstileSiteKeyRequest) turnstileSiteKeyRequest = fetch(API + '/auth/turnstile-config', {credentials:'same-origin'})
-        .then(response => response.ok ? response.json() : Promise.reject())
-        .then(data => String(data.site_key || ''));
+    if (!turnstileSiteKeyRequest) {
+        turnstileSiteKeyRequest = fetch(API + '/auth/turnstile-config', {credentials:'same-origin'})
+            .then(response => response.ok ? response.json() : Promise.reject(new Error('Security verification is unavailable. Please refresh and try again.')))
+            .then(data => String(data.site_key || ''))
+            .catch(error => {
+                turnstileSiteKeyRequest = null;
+                throw error instanceof Error ? error : new Error('Security verification is unavailable. Please refresh and try again.');
+            });
+    }
     return turnstileSiteKeyRequest;
 }
 function waitForAuthTurnstileToken(slotId) {
@@ -2415,7 +2421,7 @@ $('#formLogin').on('submit', async event => {
         return;
     }
 
-    let turnstileToken; try { turnstileToken = await authTurnstileToken('turnstileLogin', 'login'); } catch (error) { authErr(error.message); return; }
+    let turnstileToken; try { turnstileToken = await authTurnstileToken('turnstileLogin', 'login'); } catch (error) { authErr(error?.message || 'Security verification is unavailable. Please refresh and try again.'); return; }
     const $button = $('#btnLogin').prop('disabled', true);
     apiCall('POST', '/auth/login', { identifier, password, turnstile_token:turnstileToken })
         .done(res => {
@@ -2519,7 +2525,7 @@ $('#btnRegister').on('click', async () => {
         return;
     }
 
-    let turnstileToken; try { turnstileToken = await authTurnstileToken('turnstileRegister', 'register'); } catch (error) { authErr(error.message); return; }
+    let turnstileToken; try { turnstileToken = await authTurnstileToken('turnstileRegister', 'register'); } catch (error) { authErr(error?.message || 'Security verification is unavailable. Please refresh and try again.'); return; }
     const $button = $('#btnRegister').prop('disabled', true).text(uiText('message137'));
     apiCall('POST', '/auth/register', {
         username,
@@ -2563,7 +2569,7 @@ $('#btnSendResetCode').on('click', async () => {
         return;
     }
 
-    let turnstileToken; try { turnstileToken = await authTurnstileToken('turnstileForgot', 'forgot_password'); } catch (error) { authErr(error.message); return; }
+    let turnstileToken; try { turnstileToken = await authTurnstileToken('turnstileForgot', 'forgot_password'); } catch (error) { authErr(error?.message || 'Security verification is unavailable. Please refresh and try again.'); return; }
     const $button = $('#btnSendResetCode').prop('disabled', true);
     apiCall('POST', '/auth/forgot-password', { email, turnstile_token:turnstileToken })
         .done(res => {
