@@ -26,13 +26,14 @@ if ('GET' === $method && 'announcements' === $sub) {
     jsonOut([
         'recipe_import_launch_v1_dismissed' => !empty($dismissed['recipe_import_launch_v1']),
         'app_update_notice_v1_dismissed' => !empty($dismissed['app_update_notice_v1']),
+        'android_app_launch_v1_dismissed' => !empty($dismissed['android_app_launch_v1']),
     ]);
 }
 
 if ('POST' === $method && 'announcements' === $sub) {
     $body = json_decode(file_get_contents('php://input'), true) ?? [];
     $announcementId = (string)($body['announcement_id'] ?? '');
-    if (!in_array($announcementId, ['recipe_import_launch_v1', 'app_update_notice_v1'], true)) {
+    if (!in_array($announcementId, ['recipe_import_launch_v1', 'app_update_notice_v1', 'android_app_launch_v1'], true)) {
         jsonError('Unknown announcement', 422);
     }
     ensureAnnouncementSchema($dbh);

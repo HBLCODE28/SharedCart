@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212-pw-modal-1">
+  <link rel="stylesheet" href="style.css?v=20261212-android-promo-1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -64,18 +64,6 @@
   <body>
 
   <a href="#main-content" class="skip-link">דלג לתוכן</a>
-
-  <div id="androidAppBanner" class="android-app-banner hidden" role="region" aria-label="Android App">
-    <div class="android-app-banner-inner">
-      <img src="icons/icon-192.png" alt="" class="android-app-banner-icon" width="38" height="38">
-      <div class="android-app-banner-copy">
-        <strong id="androidAppBannerTitle">אפליקציית סל שיתופי לאנדרואיד</strong>
-        <span id="androidAppBannerDesc">מהירה יותר, עבודה אופליין והתראות קופצות.</span>
-      </div>
-      <a id="androidAppBannerLink" href="/downloads/SharedCart.apk" class="btn-primary android-app-banner-cta" download>הורדת אפליקציה לאנדרואיד</a>
-      <button id="androidAppBannerClose" type="button" class="android-app-banner-close" aria-label="סגור">&times;</button>
-    </div>
-  </div>
 
   <header id="appHeader" class="app-header hidden">
     <button id="btnBack" class="hdr-icon hidden" aria-label="חזור"><svg class="icon icon-tabler icon-tabler-arrow-back-up tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-arrow-back-up"></use></svg></button>
@@ -186,12 +174,6 @@
           <button id="btnResetPassword" type="button" class="btn-primary">שנה סיסמה</button>
           <button id="btnBackToLoginFromNewPassword" type="button" class="btn-ghost">חזרה לכניסה</button>
         </div>
-      </div>
-      <div id="authAndroidAppWrap" class="auth-android-app">
-        <a id="authAndroidAppLink" href="/downloads/SharedCart.apk" class="btn-outline auth-android-app-btn" download>
-          <span id="authAndroidAppLabel">הורדת אפליקציה לאנדרואיד</span>
-        </a>
-        <p id="authAndroidAppHint" class="auth-android-app-hint">קובץ APK לאנדרואיד — אם תתבקשו, אשרו התקנה מהדפדפן.</p>
       </div>
       <p class="auth-legal-links"><a href="privacy.html">מדיניות פרטיות</a><span aria-hidden="true">·</span><a href="terms.html">תנאי שימוש</a></p>
     </section>
@@ -788,6 +770,18 @@
     </div>
   </div>
 
+  <div id="androidAppAnnouncementModal" class="report-modal hidden" role="dialog" aria-modal="true" aria-labelledby="androidAppAnnouncementTitle" aria-describedby="androidAppAnnouncementDesc">
+    <div class="report-card app-update-card">
+      <button id="androidAppAnnouncementClose" type="button" class="report-close" aria-label="סגור"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="androidAppAnnouncementTitle" class="report-title">אפליקציית סל שיתופי לאנדרואיד</h2>
+      <p id="androidAppAnnouncementDesc" class="app-update-description">מהירה יותר, עבודה אופליין והתראות קופצות.</p>
+      <p id="androidAppAnnouncementHint" class="android-app-announcement-hint">קובץ APK לאנדרואיד — אם תתבקשו, אשרו התקנה מהדפדפן.</p>
+      <div class="report-actions">
+        <a id="btnDownloadAndroidAppAnnouncement" href="/downloads/SharedCart.apk" class="btn-primary android-app-announcement-cta" download>הורדת אפליקציה לאנדרואיד</a>
+      </div>
+    </div>
+  </div>
+
   <div id="browserNotificationNotice" class="report-modal hidden" role="dialog" aria-modal="true" aria-labelledby="browserNotificationNoticeTitle" aria-describedby="browserNotificationNoticeDescription">
     <div class="report-card app-update-card">
       <button id="browserNotificationNoticeClose" type="button" class="report-close" aria-label="סגור הודעה"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
@@ -814,6 +808,6 @@
   <script src="i18n/ur.js?v=20261212-i18n-smtp-1"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-  <script src="app.js?v=20261212-join-expiry-1"></script>
+  <script src="app.js?v=20261212-android-promo-1"></script>
   </body>
   </html>
