@@ -318,12 +318,15 @@ function recipeImportBudgetStatus(PDO $dbh): array {
 function recipeImportUserCanAdd(PDO $dbh, int $userId, int $groupId): bool {
     $statement = $dbh->prepare(
         'SELECT 1
-           FROM group_members gm
-           JOIN `groups` g ON g.id = gm.group_id AND g.deleted_at IS NULL
-          WHERE gm.group_id = :group_id AND gm.user_id = :user_id
+           FROM `groups` g
+           LEFT JOIN group_members gm
+             ON gm.group_id = g.id AND gm.user_id = :user_id
+          WHERE g.id = :group_id
+            AND g.deleted_at IS NULL
+            AND (gm.user_id IS NOT NULL OR g.created_by = :creator_id)
           LIMIT 1'
     );
-    $statement->execute([':group_id' => $groupId, ':user_id' => $userId]);
+    $statement->execute([':group_id' => $groupId, ':user_id' => $userId, ':creator_id' => $userId]);
     return (bool)$statement->fetchColumn();
 }
 

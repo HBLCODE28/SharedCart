@@ -20,6 +20,58 @@ function recipeImportCompactEvidence(string $evidence): string {
     return implode("\n", $result);
 }
 
+/**
+ * Deterministic manual pre-filter for raw recipe text before AI verification.
+ * Extracts the ingredients section (if present) or filters out cooking steps,
+ * stories, URLs, and hashtags so the AI mainly verifies and normalizes items.
+ */
+function recipeImportManualPreFilter(string $rawText): string {
+    $compact = recipeImportCompactEvidence($rawText);
+    if ('' === $compact) return '';
+
+    $lines = preg_split('/\R/u', $compact) ?: [];
+    $ingredientHeaderRe = '/^(?:מצרכים|מרכיבים|חומרים|רכיבים|למתכון|ingredients?|what you(?:\'ll| will)? need)\s*:?$/iu';
+    $stopHeaderRe = '/^(?:אופן ההכנה|הוראות הכנה|הכנה|שלבי הכנה|הוראות|הערות|instructions?|directions?|method|preparation|steps?|notes?|how to make)\s*:?$/iu';
+    $unitOrQtyRe = '/(?:^|\s)(?:\d+(?:[.,\/]\d+)?|[¼½¾⅓⅔⅛]|כוס(?:ות)?|כף|כפות|כפית|כפיות|גרם|גר\'|ק"ג|קילו|מ"ל|ליטר|חבילת?|שקית|פחית|יח\'|יחידות|קורט|שיני|שן|בצל|cups?|tbsp|tsp|tablespoons?|teaspoons?|grams?|kg|ml|liters?|oz|lbs?|pounds?|cloves?|cans?|packs?|pinch)(?:\s|$)/iu';
+    $bulletRe = '/^(?:[-•*▪▫●◦✓✔]|\d+[.)])\s+/u';
+
+    $inSection = false;
+    $sectionLines = [];
+    $candidateLines = [];
+
+    foreach ($lines as $line) {
+        $clean = preg_replace('/https?:\/\/\S+|#\S+/u', '', $line) ?? $line;
+        $clean = preg_replace('/\s+/u', ' ', trim($clean)) ?: '';
+        if ('' === $clean) continue;
+
+        if (preg_match($ingredientHeaderRe, $clean)) {
+            $inSection = true;
+            continue;
+        }
+        if (preg_match($stopHeaderRe, $clean)) {
+            if ($inSection) break;
+            continue;
+        }
+
+        $len = mb_strlen($clean, 'UTF-8');
+        if ($inSection) {
+            if ($len <= 140) $sectionLines[] = $clean;
+            continue;
+        }
+
+        if ($len > 110) continue;
+        if (preg_match($bulletRe, $clean) || preg_match($unitOrQtyRe, $clean) || $len <= 45) {
+            $candidateLines[] = $clean;
+        }
+    }
+
+    $chosen = count($sectionLines) >= 2 ? $sectionLines : $candidateLines;
+    if (count($chosen) >= 2) {
+        return "Pre-filtered ingredients (verify and normalize):\n" . implode("\n", array_slice($chosen, 0, 80));
+    }
+    return $compact;
+}
+
 function recipeImportHebrewIngredientName(string $name): string {
     $normalized = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $name) ?: ''), 'UTF-8');
     $translations = [

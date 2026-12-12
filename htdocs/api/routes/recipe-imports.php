@@ -175,6 +175,47 @@ if ('POST' === $method && null !== $id && 'confirm' === $sub) {
     jsonOut(['state' => 'applied', 'created_items' => $created, 'updated_items' => $updated]);
 }
 
+if ('POST' === $method && null === $id && 'upload' === ($_GET['action'] ?? '')) {
+    $file = $_FILES['file'] ?? $_FILES['files'] ?? null;
+    if (!is_array($file) || UPLOAD_ERR_OK !== (int)($file['error'] ?? UPLOAD_ERR_NO_FILE) || !is_uploaded_file((string)($file['tmp_name'] ?? ''))) {
+        jsonError('Image or video file is required', 400);
+    }
+    $size = (int)($file['size'] ?? 0);
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file((string)$file['tmp_name']);
+    $imageMimes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    $videoMimes = ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov'];
+    if (isset($imageMimes[$mime]) && $size > 0 && $size <= 12 * 1024 * 1024 && false !== @getimagesize((string)$file['tmp_name'])) {
+        $sourceType = 'image';
+        $extension = $imageMimes[$mime];
+    } elseif (isset($videoMimes[$mime]) && $size > 0 && $size <= 80 * 1024 * 1024) {
+        $sourceType = 'video';
+        $extension = $videoMimes[$mime];
+    } else {
+        jsonError('Unsupported recipe media file', 422);
+    }
+    $directory = recipeImportStorageDirectory();
+    if (!is_dir($directory) || !is_writable($directory)) {
+        jsonError('Recipe storage is unavailable', 503);
+    }
+    $shareId = recipeImportId();
+    $sourcePath = $directory . '/' . $shareId . '.' . $extension;
+    if (!move_uploaded_file((string)$file['tmp_name'], $sourcePath)) {
+        jsonError('Could not stage recipe upload', 500);
+    }
+    chmod($sourcePath, 0600);
+    $stmt = $dbh->prepare(
+        'INSERT INTO recipe_import_shares (id, source_type, source_path, source_mime, expires_at)
+         VALUES (:id, :source_type, :source_path, :source_mime, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 HOUR))'
+    );
+    $stmt->execute([
+        ':id' => $shareId,
+        ':source_type' => $sourceType,
+        ':source_path' => $sourcePath,
+        ':source_mime' => $mime,
+    ]);
+    jsonOut(['share_id' => $shareId, 'source_type' => $sourceType], 201);
+}
+
 if ('POST' === $method && null === $id) {
     // Record pre-queue failures without user IDs, group IDs, URLs or recipe text.
     $reject = static function (string $reason, string $message, int $status) use ($dbh): void {

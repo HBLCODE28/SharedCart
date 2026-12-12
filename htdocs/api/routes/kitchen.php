@@ -80,6 +80,47 @@ if (!kitchenCanAccess($dbh, $groupId, $uid) && !kitchenRestoreApprovedMembership
 }
 kitchenCleanExpiredPreviousImages($dbh, $groupId);
 
+if ('GET' === $method && 'image' === ($_GET['action'] ?? '')) {
+    $area = trim((string)($_GET['area'] ?? ''));
+    if (!in_array($area, KITCHEN_AREAS, true)) jsonError('Invalid kitchen area', 400);
+    $stmt = $dbh->prepare(
+        'SELECT image_path
+           FROM kitchen_area_photos
+          WHERE group_id = :group_id AND area_code = :area
+          LIMIT 1'
+    );
+    $stmt->execute([':group_id' => $groupId, ':area' => $area]);
+    $rawPath = trim((string)($stmt->fetchColumn() ?: ''));
+    if ('' === $rawPath) jsonError('Image not found', 404);
+
+    $cleanRel = ltrim(preg_replace('#^\./+#', '', $rawPath) ?? $rawPath, '/');
+    $htdocsRoot = realpath(__DIR__ . '/../..');
+    $absPath = $htdocsRoot ? realpath($htdocsRoot . DIRECTORY_SEPARATOR . $cleanRel) : false;
+    $allowedUploads = $htdocsRoot ? realpath($htdocsRoot . DIRECTORY_SEPARATOR . 'uploads') : false;
+    $allowedImg = $htdocsRoot ? realpath($htdocsRoot . DIRECTORY_SEPARATOR . 'img') : false;
+    $isAllowed = is_string($absPath) && is_file($absPath) && (
+        (is_string($allowedUploads) && str_starts_with($absPath, $allowedUploads . DIRECTORY_SEPARATOR)) ||
+        (is_string($allowedImg) && str_starts_with($absPath, $allowedImg . DIRECTORY_SEPARATOR))
+    );
+    if (!$isAllowed) jsonError('Image file not found', 404);
+
+    $mime = function_exists('finfo_open')
+        ? (string)((new finfo(FILEINFO_MIME_TYPE))->file($absPath) ?: 'image/jpeg')
+        : 'image/jpeg';
+    if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
+        jsonError('Unsupported image format', 415);
+    }
+
+    header_remove('Content-Type');
+    header_remove('Pragma');
+    header_remove('Expires');
+    header('Content-Type: ' . $mime);
+    header('Content-Length: ' . (string)filesize($absPath));
+    header('Cache-Control: private, max-age=3600');
+    readfile($absPath);
+    exit;
+}
+
 if ('GET' === $method) {
     $stmt = $dbh->prepare(
         'SELECT kp.area_code, kp.image_path, kp.previous_image_path, kp.previous_image_expires_at,

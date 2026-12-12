@@ -8,7 +8,7 @@ require_once __DIR__ . '/../htdocs/api/recipe_import_evidence.php';
 require_once __DIR__ . '/../htdocs/api/push_helper.php';
 
 function workerExtractRecipeEvidence(string $source, bool $isUrl): string {
-    if (!$isUrl) return recipeImportCompactEvidence($source);
+    if (!$isUrl) return recipeImportManualPreFilter($source);
     $fetched = recipeImportFetchUrl($source);
     return recipeImportExtractHtmlEvidence((string)$fetched['body']);
 }
