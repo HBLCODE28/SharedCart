@@ -1,6 +1,9 @@
 // Grocery App - Frontend Logic (jQuery 3.x)
 
 const API       = '/api';
+// Hybrid Android distribution: direct APK download now; swap to Google Play URL when live.
+const ANDROID_APP_URL = '/downloads/SharedCart.apk';
+const ANDROID_BANNER_DISMISSED_KEY = 'sharedcart_android_banner_dismissed';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -552,6 +555,11 @@ function applyMainLanguage() {
     $('#groupAdminEmailTitle').text(text.emailNotifications);
     $('#groupAdminEmailDescription').text(text.emailNotificationsDescription);
     $('#groupEmailNotificationsLabel').text(text.emailNotificationsLabel);
+    $('#androidAppBannerTitle').text(text.androidAppTitle || 'SharedCart for Android');
+    $('#androidAppBannerDesc, #profileAndroidAppDesc').text(text.androidAppDesc || '');
+    $('#androidAppBannerLink, #authAndroidAppLabel, #profileAndroidAppLink').text(text.androidAppDownload || 'Download Android App');
+    $('#authAndroidAppHint').text(text.androidAppHint || '');
+    $('#androidAppBannerLink, #authAndroidAppLink, #profileAndroidAppLink').attr('href', ANDROID_APP_URL);
     $('#groupAdminMembersTitle').text(text.manageMembers);
     $('#groupAdminContentTitle').text(text.manageContent);
     $('#groupAdminContentDescription').text(text.manageContentDescription);
@@ -5338,3 +5346,19 @@ function redeemPendingInvite() {
     redeemInviteToken(token);
     return true;
 }
+
+(function initAndroidAppBanner() {
+    const $banner = $('#androidAppBanner');
+    if (!$banner.length) return;
+    const isAndroid = /\bAndroid\b/i.test(navigator.userAgent || '');
+    const dismissed = (() => {
+        try { return localStorage.getItem(ANDROID_BANNER_DISMISSED_KEY) === '1'; } catch (e) { return false; }
+    })();
+    if (isAndroid && !dismissed) {
+        $banner.removeClass('hidden');
+    }
+    $('#androidAppBannerClose').on('click', () => {
+        $banner.addClass('hidden');
+        try { localStorage.setItem(ANDROID_BANNER_DISMISSED_KEY, '1'); } catch (e) {}
+    });
+})();

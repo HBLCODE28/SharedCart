@@ -65,6 +65,18 @@
 
   <a href="#main-content" class="skip-link">דלג לתוכן</a>
 
+  <div id="androidAppBanner" class="android-app-banner hidden" role="region" aria-label="Android App">
+    <div class="android-app-banner-inner">
+      <img src="icons/icon-192.png" alt="" class="android-app-banner-icon" width="38" height="38">
+      <div class="android-app-banner-copy">
+        <strong id="androidAppBannerTitle">אפליקציית סל שיתופי לאנדרואיד</strong>
+        <span id="androidAppBannerDesc">מהירה יותר, עבודה אופליין והתראות קופצות.</span>
+      </div>
+      <a id="androidAppBannerLink" href="/downloads/SharedCart.apk" class="btn-primary android-app-banner-cta" download>הורדת אפליקציה לאנדרואיד</a>
+      <button id="androidAppBannerClose" type="button" class="android-app-banner-close" aria-label="סגור">&times;</button>
+    </div>
+  </div>
+
   <header id="appHeader" class="app-header hidden">
     <button id="btnBack" class="hdr-icon hidden" aria-label="חזור"><svg class="icon icon-tabler icon-tabler-arrow-back-up tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-arrow-back-up"></use></svg></button>
     <span class="hdr-title" id="hdrTitle">סל שיתופי</span>
@@ -174,6 +186,12 @@
           <button id="btnResetPassword" type="button" class="btn-primary">שנה סיסמה</button>
           <button id="btnBackToLoginFromNewPassword" type="button" class="btn-ghost">חזרה לכניסה</button>
         </div>
+      </div>
+      <div id="authAndroidAppWrap" class="auth-android-app">
+        <a id="authAndroidAppLink" href="/downloads/SharedCart.apk" class="btn-outline auth-android-app-btn" download>
+          <span id="authAndroidAppLabel">הורדת אפליקציה לאנדרואיד</span>
+        </a>
+        <p id="authAndroidAppHint" class="auth-android-app-hint">קובץ APK לאנדרואיד — אם תתבקשו, אשרו התקנה מהדפדפן.</p>
       </div>
       <p class="auth-legal-links"><a href="privacy.html">מדיניות פרטיות</a><span aria-hidden="true">·</span><a href="terms.html">תנאי שימוש</a></p>
     </section>
@@ -502,6 +520,10 @@
         <p id="profilePasswordIntro" class="profile-password-intro">שינוי סיסמה מחייב קוד אימות שיישלח לאימייל של החשבון.</p>
         <button id="btnStartProfilePasswordChange" type="button" class="btn-outline profile-password-button">שינוי סיסמה</button>
         <p id="profilePasswordError" class="profile-feedback profile-error hidden" role="alert"></p>
+      </div>
+      <div id="profileAndroidAppSection" class="profile-password-section profile-android-app">
+        <p id="profileAndroidAppDesc" class="profile-password-intro">מהירה יותר, עבודה אופליין והתראות קופצות.</p>
+        <a id="profileAndroidAppLink" href="/downloads/SharedCart.apk" class="btn-outline profile-password-button profile-android-app-btn" download>הורדת אפליקציה לאנדרואיד</a>
       </div>
       <button id="btnDeleteMyAccount" type="button" class="btn-danger profile-password-button">מחיקת חשבון</button>
     </div>

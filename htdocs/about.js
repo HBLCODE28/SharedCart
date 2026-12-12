@@ -150,6 +150,11 @@
         });
 
         initAccordion();
+        const androidBtn = document.getElementById('aboutAndroidAppBtn');
+        if (androidBtn) {
+            // Hybrid Android distribution: swap to Google Play URL when live.
+            androidBtn.setAttribute('href', '/downloads/SharedCart.apk');
+        }
         applyLanguage(detectInitialLanguage(), { persist: false });
     });
 })();
