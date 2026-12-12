@@ -637,3 +637,40 @@ function sendEmailNotificationsMigratedEmail(string $to, string $recipientName, 
 
     return sendAppEmail($to, $subject, $text, $html);
 }
+
+function sendAccountDeletionCodeEmail(string $to, string $recipientName, string $code, string $language = 'he'): bool {
+    $lang = strtolower(trim(explode('-', $language)[0] ?? 'he'));
+    $name = trim($recipientName) !== '' ? trim($recipientName) : 'SharedCart';
+    $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $safeCode = htmlspecialchars($code, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+    if ('he' === $lang) {
+        $subject = 'קוד אימות למחיקת חשבון - סל שיתופי';
+        $text = "שלום $name,\n\n"
+            . "התקבלה בקשה למחיקת החשבון שלך בסל שיתופי.\n"
+            . "קוד האימות החד-פעמי שלך הוא: $code\n"
+            . "הקוד תקף ל-10 דקות.\n\n"
+            . "אם לא ביקשת למחוק את החשבון, ניתן להתעלם מהודעה זו.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.6;color:#0f172a">'
+            . '<p>שלום ' . $safeName . ',</p>'
+            . '<p>התקבלה בקשה למחיקת החשבון שלך בסל שיתופי.</p>'
+            . '<p style="font-size:24px;font-weight:bold;letter-spacing:4px;color:#1b4965;margin:16px 0">' . $safeCode . '</p>'
+            . '<p>הקוד תקף ל-10 דקות. אם לא ביקשת למחוק את החשבון, ניתן להתעלם מהודעה זו.</p>'
+            . '</div>';
+    } else {
+        $subject = 'Account deletion verification code - SharedCart';
+        $text = "Hello $name,\n\n"
+            . "We received a request to permanently delete your SharedCart account.\n"
+            . "Your one-time verification code is: $code\n"
+            . "This code is valid for 10 minutes.\n\n"
+            . "If you did not request this, you can safely ignore this email.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:ltr;text-align:left;line-height:1.6;color:#0f172a">'
+            . '<p>Hello ' . $safeName . ',</p>'
+            . '<p>We received a request to permanently delete your SharedCart account.</p>'
+            . '<p style="font-size:24px;font-weight:bold;letter-spacing:4px;color:#1b4965;margin:16px 0">' . $safeCode . '</p>'
+            . '<p>This code is valid for 10 minutes. If you did not request this, you can safely ignore this email.</p>'
+            . '</div>';
+    }
+
+    return sendAppEmail($to, $subject, $text, $html);
+}

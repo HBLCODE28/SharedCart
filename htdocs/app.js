@@ -1758,15 +1758,26 @@ $('#btnConfirmProfilePasswordChange').on('click', confirmProfilePasswordChange);
 $('#btnDeleteMyAccount').on('click', async () => {
     const warning = uiText('message095');
     if (!(await showStyledConfirm(warning))) return;
-    apiCall('DELETE', '/profile/me')
+    $('#profileError').text('').addClass('hidden');
+    apiCall('POST', '/profile/delete-code')
         .done(() => {
-            clearOfflineUserStorage();
-            clearToken();
-            stopPoll();
-            hideProfilePasswordModal();
-        hideProfileModal();
-            showScreen('screenAuth');
-            showStyledAlert(uiText('message096'), uiText('message097'), 'success');
+            const promptText = currentLanguage === 'he'
+                ? 'שלחנו קוד חד-פעמי בן 6 ספרות לאימייל שלך. הזן את הקוד לאישור מחיקת החשבון:'
+                : 'We sent a 6-digit one-time code to your email. Enter the code to confirm account deletion:';
+            const entered = window.prompt(promptText, '');
+            const code = String(entered || '').replace(/\D+/g, '').slice(0, 6);
+            if (!code) return;
+            apiCall('POST', '/profile/delete', { code })
+                .done(() => {
+                    clearOfflineUserStorage();
+                    clearToken();
+                    stopPoll();
+                    hideProfilePasswordModal();
+                    hideProfileModal();
+                    showScreen('screenAuth');
+                    showStyledAlert(uiText('message096'), uiText('message097'), 'success');
+                })
+                .fail(xhr => $('#profileError').text(apiErr(xhr)).removeClass('hidden'));
         })
         .fail(xhr => $('#profileError').text(apiErr(xhr)).removeClass('hidden'));
 });
