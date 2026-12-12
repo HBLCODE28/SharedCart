@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app_bootstrap.php';
-require_once __DIR__ . '/fcm_helper.php';
+if (is_file(__DIR__ . '/fcm_helper.php')) {
+    require_once __DIR__ . '/fcm_helper.php';
+}
 
 function ensurePushSchema(PDO $dbh): void {
     static $ready = false;
@@ -52,7 +54,7 @@ function formatItemTakenPushPayload(string $language, string $actorName, string 
 
 function sendBrowserPush(PDO $dbh, int $userId, array $payload): bool {
     ensurePushSchema($dbh);
-    $fcmSent = sendFcmPush($dbh, $userId, $payload);
+    $fcmSent = function_exists('sendFcmPush') ? sendFcmPush($dbh, $userId, $payload) : false;
     if (!defined('VAPID_SUBJECT') || !defined('VAPID_PUBLIC_KEY') || !defined('VAPID_PRIVATE_KEY')) return $fcmSent;
     $autoload = __DIR__ . '/../../vendor/autoload.php';
     if (!is_file($autoload)) {
