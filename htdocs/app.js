@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261212-i18n-smtp-2').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261212-pw-modal-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -595,6 +595,8 @@ function applyMainLanguage() {
     $('#btnLogout').attr('aria-label', text.logout);
     $('#btnGroupMenu').attr('aria-label', text.moreActions);
     $('#profilePasswordTitle').text(text.accountSecurity);
+    $('#profilePasswordModalTitle').text(text.changePassword);
+    $('#profilePasswordModalClose').attr('aria-label', text.close || text.cancel);
     $('#profilePasswordIntro').text(text.passwordEmailIntro);
     $('#btnStartProfilePasswordChange').text(text.changePassword);
     $('#profilePasswordCodeLabel').text(text.verificationCode);
@@ -1375,6 +1377,7 @@ $(document).on('keydown', event => {
         hideKitchenCamera();
         hideShareChoice();
         hideJoinQrScanner();
+        hideProfilePasswordModal();
         hideProfileModal();
         hideCommentsModal();
         hideItemActionsModal();
@@ -1486,8 +1489,8 @@ function hideImagePreview() {
 
 
 function clearProfileFeedback() {
-    $('#profileError, #profilePasswordError').text('').addClass('hidden');
-    $('#profileMessage, #profilePasswordMessage').text('').addClass('hidden');
+    $('#profileError, #profilePasswordError, #profilePasswordModalError').text('').addClass('hidden');
+    $('#profileMessage, #profilePasswordMessage, #profilePasswordNewMessage').text('').addClass('hidden');
     $('#profileUsername, #profilePasswordCode, #profileNewPassword, #profilePasswordConfirm').removeAttr('aria-invalid');
 }
 
@@ -1576,11 +1579,33 @@ function saveProfileUsername() {
         .always(() => $button.prop('disabled', false).text(uiText('message077')));
 }
 
+function showProfilePasswordModal() {
+    $('#profileModal').addClass('hidden');
+    $('#profilePasswordModal').removeClass('hidden');
+    $('body').addClass('profile-modal-open');
+}
+
+function hideProfilePasswordModal() {
+    const $modal = $('#profilePasswordModal');
+    if (!$modal.length || $modal.hasClass('hidden')) return;
+
+    $modal.addClass('hidden');
+    $('body').removeClass('profile-modal-open');
+    resetProfilePasswordFlow();
+
+    if (profileReturnFocus && document.contains(profileReturnFocus)) {
+        profileReturnFocus.focus();
+    }
+    profileReturnFocus = null;
+}
+
 function requestProfilePasswordCode() {
     clearProfileFeedback();
+    const isModalOpen = !$('#profilePasswordModal').hasClass('hidden');
+    const showError = msg => $(isModalOpen ? '#profilePasswordModalError' : '#profilePasswordError').text(msg).removeClass('hidden');
     const send = () => {
         if (!currentUserEmail) {
-            $('#profilePasswordError').text(uiText('message078')).removeClass('hidden');
+            showError(uiText('message078'));
             return;
         }
         const $buttons = $('#btnStartProfilePasswordChange, #btnResendProfilePasswordCode').prop('disabled', true);
@@ -1589,14 +1614,14 @@ function requestProfilePasswordCode() {
             .done(() => {
                 profilePasswordResetToken = '';
                 profilePasswordCodeSent = true;
-                $('#btnStartProfilePasswordChange').addClass('hidden');
                 $('#profilePasswordNewFields').addClass('hidden');
                 $('#profilePasswordVerification').removeClass('hidden');
                 $('#profilePasswordEmailHint').text(uiText('message080', [maskEmail(currentUserEmail)], [maskEmail(currentUserEmail)]));
                 $('#profilePasswordMessage').text(uiText('message081')).removeClass('hidden');
-                $('#profilePasswordCode').val('').trigger('focus');
+                showProfilePasswordModal();
+                setTimeout(() => $('#profilePasswordCode').val('').trigger('focus'), 0);
             })
-            .fail(xhr => $('#profilePasswordError').text(apiErr(xhr)).removeClass('hidden'))
+            .fail(xhr => showError(apiErr(xhr)))
             .always(() => {
                 $buttons.prop('disabled', false);
                 $('#btnStartProfilePasswordChange').text(uiText('message071'));
@@ -1607,7 +1632,7 @@ function requestProfilePasswordCode() {
         send();
     } else {
         loadCurrentProfile().done(send).fail(() => {
-            $('#profilePasswordError').text(uiText('message082')).removeClass('hidden');
+            showError(uiText('message082'));
         });
     }
 }
@@ -1617,7 +1642,7 @@ function verifyProfilePasswordCode() {
     const code = $('#profilePasswordCode').val().trim();
     if (!/^\d{6}$/.test(code)) {
         $('#profilePasswordCode').attr('aria-invalid', 'true').trigger('focus');
-        $('#profilePasswordError').text(uiText('message083')).removeClass('hidden');
+        $('#profilePasswordModalError').text(uiText('message083')).removeClass('hidden');
         return;
     }
 
@@ -1631,15 +1656,15 @@ function verifyProfilePasswordCode() {
             }
             profilePasswordResetToken = String(response.reset_token || '');
             if (!profilePasswordResetToken) {
-                $('#profilePasswordError').text(uiText('message085')).removeClass('hidden');
+                $('#profilePasswordModalError').text(uiText('message085')).removeClass('hidden');
                 return;
             }
             $('#profilePasswordVerification').addClass('hidden');
             $('#profilePasswordNewFields').removeClass('hidden');
-            $('#profilePasswordMessage').text(uiText('message086')).removeClass('hidden');
+            $('#profilePasswordNewMessage').text(uiText('message086')).removeClass('hidden');
             $('#profileNewPassword').trigger('focus');
         })
-        .fail(xhr => $('#profilePasswordError').text(apiErr(xhr)).removeClass('hidden'))
+        .fail(xhr => $('#profilePasswordModalError').text(apiErr(xhr)).removeClass('hidden'))
         .always(() => $button.prop('disabled', false).text(uiText('message087')));
 }
 
@@ -1649,26 +1674,26 @@ function confirmProfilePasswordChange() {
     const confirmation = $('#profilePasswordConfirm').val();
 
     if (!profilePasswordResetToken) {
-        $('#profilePasswordError').text(uiText('message088')).removeClass('hidden');
+        $('#profilePasswordModalError').text(uiText('message088')).removeClass('hidden');
         return;
     }
     if (!newPassword || !confirmation) {
-        $('#profilePasswordError').text(uiText('message089')).removeClass('hidden');
+        $('#profilePasswordModalError').text(uiText('message089')).removeClass('hidden');
         return;
     }
     if (Array.from(newPassword).length < 8) {
         $('#profileNewPassword').attr('aria-invalid', 'true').trigger('focus');
-        $('#profilePasswordError').text(uiText('message090')).removeClass('hidden');
+        $('#profilePasswordModalError').text(uiText('message090')).removeClass('hidden');
         return;
     }
     if (Array.from(newPassword).length > 256) {
         $('#profileNewPassword').attr('aria-invalid', 'true').trigger('focus');
-        $('#profilePasswordError').text(uiText('message091')).removeClass('hidden');
+        $('#profilePasswordModalError').text(uiText('message091')).removeClass('hidden');
         return;
     }
     if (newPassword !== confirmation) {
         $('#profilePasswordConfirm').attr('aria-invalid', 'true').trigger('focus');
-        $('#profilePasswordError').text(uiText('message092')).removeClass('hidden');
+        $('#profilePasswordModalError').text(uiText('message092')).removeClass('hidden');
         return;
     }
 
@@ -1689,7 +1714,7 @@ function confirmProfilePasswordChange() {
             currentGroupCanRename = false;
             currentUserEmail = '';
             profilePasswordResetToken = '';
-            $('#profileModal').addClass('hidden');
+            $('#profileModal, #profilePasswordModal').addClass('hidden');
             $('body').removeClass('profile-modal-open');
             $('#appHeader, #bottomNav').addClass('hidden');
             showScreen('screenAuth');
@@ -1697,13 +1722,17 @@ function confirmProfilePasswordChange() {
             $('#loginPassword').val('');
             authErr(uiText('message093'));
         })
-        .fail(xhr => $('#profilePasswordError').text(apiErr(xhr)).removeClass('hidden'))
+        .fail(xhr => $('#profilePasswordModalError').text(apiErr(xhr)).removeClass('hidden'))
         .always(() => $button.prop('disabled', false).text(uiText('message094')));
 }
 
 $('#profileClose, #btnCancelProfile').on('click', hideProfileModal);
 $('#profileModal').on('click', event => {
     if (event.target && event.target.id === 'profileModal') hideProfileModal();
+});
+$('#profilePasswordModalClose').on('click', hideProfilePasswordModal);
+$('#profilePasswordModal').on('click', event => {
+    if (event.target && event.target.id === 'profilePasswordModal') hideProfilePasswordModal();
 });
 $('#btnSaveProfile').on('click', saveProfileUsername);
 $('#btnEnableBrowserNotifications').on('click', function () {
@@ -1725,7 +1754,8 @@ $('#btnDeleteMyAccount').on('click', async () => {
             clearOfflineUserStorage();
             clearToken();
             stopPoll();
-            hideProfileModal();
+            hideProfilePasswordModal();
+        hideProfileModal();
             showScreen('screenAuth');
             showStyledAlert(uiText('message096'), uiText('message097'), 'success');
         })

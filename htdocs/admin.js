@@ -11,8 +11,8 @@ const I18N = {
 };
 
 I18N.en.pendingJoinRequests = 'Pending join requests';
-Object.assign(I18N.he,{fullSecurityCheck:'אבחון מערכת',runFullCheck:'הרצת אבחון',runningScan:'מאבחן את המערכת...',scanExplanation:'אבחון קריאה בלבד של האתר הציבורי, Cloudflare, Apache/PHP, מסד הנתונים, ההעלאות, איפוס הסיסמה והאימייל. ניתן להוריד או להעתיק דוח בטוח לשיתוף.',copySecurityReport:'העתקת דוח תמיכה',securityReportCopied:'דוח התמיכה הועתק'});
-Object.assign(I18N.en,{fullSecurityCheck:'System diagnostics',runFullCheck:'Run diagnostics',runningScan:'Running diagnostics...',scanExplanation:'A read-only diagnostic of the public site, Cloudflare, Apache/PHP, database, uploads, password reset, and email. Download or copy a safe report to share for support.',copySecurityReport:'Copy support report',securityReportCopied:'Support report copied'});
+Object.assign(I18N.he,{fullSecurityCheck:'אבחון מערכת',runFullCheck:'הרצת אבחון',runningScan:'מאבחן את המערכת...',scanExplanation:'אבחון קריאה בלבד של האתר הציבורי, Cloudflare, Apache/PHP, מסד הנתונים, ההעלאות, איפוס הסיסמה והאימייל. ניתן להוריד או להעתיק דוח בטוח לשיתוף.',copySecurityReport:'העתקת דוח תמיכה',securityReportCopied:'דוח התמיכה הועתק',testSmtp:'בדיקת SMTP',testingSmtp:'בודק SMTP...',smtpOk:'חיבור ואימות SMTP תקינים',smtpFailed:'אימות SMTP נכשל',smtpWhitespaceWarning:'סיסמת SMTP מכילה רווחים או ירידת שורה',resolveErrors:'סמן שגיאות כטופלו',errorsResolved:'שגיאות סומנו כטופלו'});
+Object.assign(I18N.en,{fullSecurityCheck:'System diagnostics',runFullCheck:'Run diagnostics',runningScan:'Running diagnostics...',scanExplanation:'A read-only diagnostic of the public site, Cloudflare, Apache/PHP, database, uploads, password reset, and email. Download or copy a safe report to share for support.',copySecurityReport:'Copy support report',securityReportCopied:'Support report copied',testSmtp:'Test SMTP',testingSmtp:'Testing SMTP...',smtpOk:'SMTP connection and auth passed',smtpFailed:'SMTP auth failed',smtpWhitespaceWarning:'SMTP password contains spaces or newline',resolveErrors:'Mark errors resolved',errorsResolved:'Errors marked resolved'});
 
 I18N.he.ai='API של AI'; I18N.en.ai='AI API';
 // The administrator console is intentionally English/LTR, independently of
@@ -151,7 +151,7 @@ function buildSecuritySupportReport(scan,health){
     environment:{database_version:health?.database_version||null,php_version:health?.php_version||null,server_software:health?.server_software||null,server_time:health?.server_time||null,uploads_writable:health?.uploads_writable??null,uploads_bytes:health?.uploads_bytes??null,uploads_files:health?.uploads_files??null,disk_free_bytes:health?.disk_free_bytes??null,disk_total_bytes:health?.disk_total_bytes??null,upload_max_filesize:health?.upload_max_filesize||null,post_max_size:health?.post_max_size||null,memory_limit:health?.memory_limit||null,file_uploads:health?.file_uploads??null,email_usage:health?.email_usage||null,tables:health?.tables||{}},
     security_activity:health?.security||scan?.security||{},
     recent_security_event_totals:securityEvents,
-    recent_errors:(health?.recent_errors||[]).slice(0,20).map(x=>({event_type:x.event_type,route:supportSafePath(x.route),message_fingerprint:supportFingerprint(x.message),created_at:x.created_at||null})),
+    recent_errors:(health?.recent_errors||[]).slice(0,20).map(x=>({event_type:x.event_type,route:supportSafePath(x.route),message_fingerprint:supportFingerprint(x.message),...(x.event_type==='email_error'?{safe_summary:supportSafeText(x.message)}:{}),created_at:x.created_at||null})),
     recommended_uploads:securityRecommendedUploads(scan,health),
     instructions_for_analysis:[
       'Analyze findings in severity order: critical, then warning.',
@@ -448,13 +448,36 @@ async function renderHealth(){
       <article class="health-card"><strong>${t('uploadLimits')}</strong><p>${escapeHtml(d.upload_max_filesize||'-')} / ${escapeHtml(d.post_max_size||'-')}</p><strong>${t('fileUploads')}</strong><span class="${d.file_uploads?'health-ok':'health-bad'}">${d.file_uploads?t('enabled'):t('disabled')}</span></article>
       <article class="health-card security-health-card"><strong>${t('loginProtection')}</strong><p>${t('failedLogins24h')}: <b>${formatNumber(security.failed_logins_24h)}</b></p><p>${t('successfulLogins24h')}: <b>${formatNumber(security.successful_logins_24h)}</b></p><p>${t('blockedLoginKeys')}: <b>${formatNumber(security.blocked_login_keys)}</b></p></article>
       <article class="health-card security-health-card"><strong>${t('securityAlerts')}</strong><span class="${Number(security.unread_alerts)>0?'health-bad':'health-ok'}">${formatNumber(security.unread_alerts)}</span><p>${t('adminAttempts24h')}: <b>${formatNumber(security.admin_attempts_24h)}</b></p><p>${t('criticalChecks')}: <b>${formatNumber(security.critical_alerts)}</b></p></article>
-      <article class="health-card security-health-card"><strong>${t('emailUsage')}</strong><span style="color:${emailTone};font-weight:700">${formatNumber(emailSent)} / ${formatNumber(emailLimit)}</span><div style="height:8px;margin:11px 0 10px;border-radius:999px;background:#edf0f2;overflow:hidden"><span style="display:block;width:${emailPercent}%;height:100%;border-radius:inherit;background:${emailTone}"></span></div><p>${t('emailsRemaining')}: <b>${formatNumber(emailRemaining)}</b></p><p>${t('emailFailures24h')}: <b>${formatNumber(emailFailed)}</b></p><p style="font-size:11px">${t('emailTrackingNote')}</p></article>
+      <article class="health-card security-health-card"><strong>${t('emailUsage')}</strong><span style="color:${emailTone};font-weight:700">${formatNumber(emailSent)} / ${formatNumber(emailLimit)}</span><div style="height:8px;margin:11px 0 10px;border-radius:999px;background:#edf0f2;overflow:hidden"><span style="display:block;width:${emailPercent}%;height:100%;border-radius:inherit;background:${emailTone}"></span></div><p>${t('emailsRemaining')}: <b>${formatNumber(emailRemaining)}</b></p><p>${t('emailFailures24h')}: <b>${formatNumber(emailFailed)}</b></p><p style="font-size:11px">${t('emailTrackingNote')}</p><div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button id="btnTestSmtp" type="button" class="md-button secondary">${t('testSmtp')}</button><span id="smtpTestResult" style="font-size:12px;font-weight:600"></span></div></article>
       <article class="health-card"><strong>${t('systemErrors')}</strong><span class="${Number(d.errors_24h)>0?'health-bad':'health-ok'}">${formatNumber(d.errors_24h)}</span><p>24h</p></article>
     </section>
     ${scanBlock}
     <div class="data-card" style="margin-top:18px"><div class="data-card-header"><h2 class="data-card-title">${t('securityEvents')}</h2><div class="card-header-actions"><span>${formatNumber(security.unread_alerts)} ${t('unread')}</span><button id="btnMarkSecurityRead" type="button" class="md-button secondary" ${Number(security.unread_alerts)===0?'disabled':''}>${t('markAlertsRead')}</button></div></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>${t('lastSeen')}</th><th>${t('eventType')}</th><th>${t('user')}</th><th>${t('ipAddress')}</th><th>${t('route')} / ${t('browser')}</th><th>${t('occurrences')}</th></tr></thead><tbody>${securityRows||`<tr><td colspan="6" class="empty-table">${t('noData')}</td></tr>`}</tbody></table></div></div>
     <div class="data-card" style="margin-top:18px"><div class="data-table-wrap"><table class="data-table"><thead><tr><th>${t('database')}</th><th>${t('items')}</th></tr></thead><tbody>${Object.entries(d.tables||{}).map(([k,v])=>`<tr><td>${escapeHtml(k)}</td><td>${v===null?'-':formatNumber(v)}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="data-card" style="margin-top:18px"><div class="data-card-header"><h2 class="data-card-title">${t('recentErrors')}</h2></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>${t('date')}</th><th>${t('user')}</th><th>${t('ipAddress')}</th><th>${t('action')}</th><th>${t('route')}</th><th>${t('message')}</th></tr></thead><tbody>${(d.recent_errors||[]).map(x=>`<tr><td>${formatDate(x.created_at)}</td><td>${escapeHtml(x.username||(state.lang==='he'?'מערכת/אורח':'System/guest'))}</td><td>${escapeHtml(x.ip_address||'-')}</td><td>${escapeHtml(x.event_type)}</td><td>${escapeHtml(x.route||'-')}</td><td>${escapeHtml(x.message)}</td></tr>`).join('')||`<tr><td colspan="6" class="empty-table">${t('noData')}</td></tr>`}</tbody></table></div></div>`;
+    <div class="data-card" style="margin-top:18px"><div class="data-card-header"><h2 class="data-card-title">${t('recentErrors')}</h2><div class="card-header-actions"><button id="btnResolveSystemErrors" type="button" class="md-button secondary" ${(d.recent_errors||[]).length===0?'disabled':''}>${t('resolveErrors')}</button></div></div><div class="data-table-wrap"><table class="data-table"><thead><tr><th>${t('date')}</th><th>${t('user')}</th><th>${t('ipAddress')}</th><th>${t('action')}</th><th>${t('route')}</th><th>${t('message')}</th></tr></thead><tbody>${(d.recent_errors||[]).map(x=>`<tr><td>${formatDate(x.created_at)}</td><td>${escapeHtml(x.username||(state.lang==='he'?'מערכת/אורח':'System/guest'))}</td><td>${escapeHtml(x.ip_address||'-')}</td><td>${escapeHtml(x.event_type)}</td><td>${escapeHtml(x.route||'-')}</td><td>${escapeHtml(x.message)}</td></tr>`).join('')||`<tr><td colspan="6" class="empty-table">${t('noData')}</td></tr>`}</tbody></table></div></div>`;
+
+  document.getElementById('btnTestSmtp').onclick=async()=>{
+    const btn=document.getElementById('btnTestSmtp');
+    const out=document.getElementById('smtpTestResult');
+    btn.disabled=true;btn.textContent=t('testingSmtp');out.textContent='';
+    try{
+      const r=await api('/admin/health/test-smtp',{method:'POST'});
+      const ok=r.status==='pass';
+      const detail=[r.stage,r.smtp_code?`code ${r.smtp_code}`:'',r.encryption&&r.port?`${r.encryption}:${r.port}`:'',r.password_has_whitespace?t('smtpWhitespaceWarning'):''].filter(Boolean).join(' · ');
+      out.style.color=ok?'#188038':'#d93025';
+      out.textContent=`${ok?t('smtpOk'):t('smtpFailed')}${detail?` (${detail})`:''}`;
+    }catch(e){out.style.color='#d93025';out.textContent=e.message;}
+    finally{btn.disabled=false;btn.textContent=t('testSmtp');}
+  };
+  document.getElementById('btnResolveSystemErrors').onclick=async()=>{
+    const btn=document.getElementById('btnResolveSystemErrors');
+    btn.disabled=true;
+    try{
+      await api('/admin/health/resolve-errors',{method:'POST'});
+      toast(t('errorsResolved'));
+      await renderHealth();
+    }catch(e){toast(e.message,true);btn.disabled=false;}
+  };
 
   document.getElementById('btnRunSecurityScan').onclick=async()=>{
     const button=document.getElementById('btnRunSecurityScan');

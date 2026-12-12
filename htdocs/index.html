@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261211-staple-card-span-3">
+  <link rel="stylesheet" href="style.css?v=20261212-pw-modal-1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -501,35 +501,44 @@
       <div class="profile-password-section">
         <p id="profilePasswordIntro" class="profile-password-intro">שינוי סיסמה מחייב קוד אימות שיישלח לאימייל של החשבון.</p>
         <button id="btnStartProfilePasswordChange" type="button" class="btn-outline profile-password-button">שינוי סיסמה</button>
-
-        <div id="profilePasswordVerification" class="profile-password-step hidden">
-          <p id="profilePasswordEmailHint" class="profile-password-email-hint"></p>
-          <label id="profilePasswordCodeLabel" for="profilePasswordCode" class="profile-label">קוד אימות</label>
-          <input id="profilePasswordCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
-          <div class="profile-password-inline-actions">
-            <button id="btnVerifyProfilePasswordCode" type="button" class="btn-primary">אמת קוד</button>
-            <button id="btnResendProfilePasswordCode" type="button" class="btn-ghost">שלח שוב</button>
-          </div>
-        </div>
-
-        <div id="profilePasswordNewFields" class="profile-password-step hidden">
-          <label id="profileNewPasswordLabel" for="profileNewPassword" class="profile-label">סיסמה חדשה</label>
-          <div class="password-field">
-            <input id="profileNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="לפחות 8 תווים">
-            <button type="button" class="password-visibility-toggle" data-password-toggle="profileNewPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
-          </div>
-          <label id="profilePasswordConfirmLabel" for="profilePasswordConfirm" class="profile-label">אימות סיסמה חדשה</label>
-          <div class="password-field">
-            <input id="profilePasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="יש להזין שוב את הסיסמה החדשה">
-            <button type="button" class="password-visibility-toggle" data-password-toggle="profilePasswordConfirm" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
-          </div>
-          <button id="btnConfirmProfilePasswordChange" type="button" class="btn-primary profile-password-button">שמור סיסמה חדשה</button>
-        </div>
-
         <p id="profilePasswordError" class="profile-feedback profile-error hidden" role="alert"></p>
-        <p id="profilePasswordMessage" class="profile-feedback profile-success hidden" role="status"></p>
       </div>
       <button id="btnDeleteMyAccount" type="button" class="btn-danger profile-password-button">מחיקת חשבון</button>
+    </div>
+  </div>
+
+  <div id="profilePasswordModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profilePasswordModalTitle">
+    <div class="profile-card profile-password-modal-card">
+      <button id="profilePasswordModalClose" type="button" class="profile-close" aria-label="סגור"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="profilePasswordModalTitle" class="profile-title">שינוי סיסמה</h2>
+
+      <div id="profilePasswordVerification" class="profile-password-step hidden">
+        <p id="profilePasswordEmailHint" class="profile-password-email-hint"></p>
+        <p id="profilePasswordMessage" class="profile-feedback profile-success hidden" role="status"></p>
+        <label id="profilePasswordCodeLabel" for="profilePasswordCode" class="profile-label">קוד אימות</label>
+        <input id="profilePasswordCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+        <div class="profile-password-inline-actions">
+          <button id="btnVerifyProfilePasswordCode" type="button" class="btn-primary">אמת קוד</button>
+          <button id="btnResendProfilePasswordCode" type="button" class="btn-ghost">שלח שוב</button>
+        </div>
+      </div>
+
+      <div id="profilePasswordNewFields" class="profile-password-step hidden">
+        <label id="profileNewPasswordLabel" for="profileNewPassword" class="profile-label">סיסמה חדשה</label>
+        <div class="password-field">
+          <input id="profileNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="לפחות 8 תווים">
+          <button type="button" class="password-visibility-toggle" data-password-toggle="profileNewPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+        </div>
+        <label id="profilePasswordConfirmLabel" for="profilePasswordConfirm" class="profile-label">אימות סיסמה חדשה</label>
+        <div class="password-field">
+          <input id="profilePasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="יש להזין שוב את הסיסמה החדשה">
+          <button type="button" class="password-visibility-toggle" data-password-toggle="profilePasswordConfirm" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+        </div>
+        <button id="btnConfirmProfilePasswordChange" type="button" class="btn-primary profile-password-button">שמור סיסמה חדשה</button>
+      </div>
+
+      <p id="profilePasswordModalError" class="profile-feedback profile-error hidden" role="alert"></p>
+      <p id="profilePasswordNewMessage" class="profile-feedback profile-success hidden" role="status"></p>
     </div>
   </div>
 
@@ -783,6 +792,6 @@
   <script src="i18n/ur.js?v=20261212-i18n-smtp-1"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-  <script src="app.js?v=20261212-i18n-smtp-2"></script>
+  <script src="app.js?v=20261212-pw-modal-1"></script>
   </body>
   </html>

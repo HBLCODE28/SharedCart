@@ -2420,6 +2420,7 @@ body.report-modal-open{overflow:hidden}
   display:none!important;
 }
 .profile-password-email-hint{margin-bottom:8px;padding:8px 10px}
+.profile-password-modal-card{max-width:400px}
 .profile-password-inline-actions{gap:8px;margin-top:10px}
 .profile-feedback{margin-top:6px}
 
