@@ -141,13 +141,116 @@ if ('PATCH' === $method && 'language' === $sub) {
     jsonOut(['message' => 'Language updated', 'language' => $language]);
 }
 
-if ('DELETE' === $method && ('me' === $sub || '' === $sub)) {
+function ensureAccountDeletionCodeSchema(PDO $dbh): void {
+    $dbh->exec('CREATE TABLE IF NOT EXISTS account_deletion_codes (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        user_id INT UNSIGNED NOT NULL,
+        code_hash CHAR(64) NOT NULL,
+        attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+        expires_at DATETIME NOT NULL,
+        used_at DATETIME NULL DEFAULT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        KEY idx_adc_user_created (user_id, created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+}
+
+if ('POST' === $method && 'delete-code' === $sub) {
+    require_once __DIR__ . '/../email_helper.php';
     if ('admin' === ($auth['role'] ?? 'user')) {
         $admins = (int)$dbh->query("SELECT COUNT(*) FROM users WHERE role = 'admin' AND deleted_at IS NULL")->fetchColumn();
         if ($admins <= 1) jsonError('The last admin cannot be removed', 409);
     }
+    $email = trim((string)($auth['email'] ?? ''));
+    if ('' === $email) jsonError('Email address is required', 422);
+
+    ensureAccountDeletionCodeSchema($dbh);
+
+    $recent = $dbh->prepare(
+        'SELECT created_at
+           FROM account_deletion_codes
+          WHERE user_id = :uid
+            AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 45 SECOND)
+          ORDER BY id DESC
+          LIMIT 1'
+    );
+    $recent->execute([':uid' => $uid]);
+    if ($recent->fetch()) {
+        jsonError('Please wait before requesting another verification code', 429);
+    }
+
+    $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $hash = hash('sha256', $code);
+
+    $dbh->prepare('UPDATE account_deletion_codes SET used_at = UTC_TIMESTAMP() WHERE user_id = :uid AND used_at IS NULL')
+        ->execute([':uid' => $uid]);
+
+    $insert = $dbh->prepare(
+        'INSERT INTO account_deletion_codes (user_id, code_hash, expires_at)
+         VALUES (:uid, :hash, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 10 MINUTE))'
+    );
+    $insert->execute([':uid' => $uid, ':hash' => $hash]);
+
+    $sent = sendAccountDeletionCodeEmail(
+        $email,
+        (string)($auth['username'] ?? ''),
+        $code,
+        (string)($auth['preferred_language'] ?? 'he')
+    );
+    if (!$sent) {
+        jsonError('Could not send verification code right now', 503);
+    }
+
+    jsonOut(['message' => 'Verification code sent']);
+}
+
+if (('DELETE' === $method && ('me' === $sub || '' === $sub)) || ('POST' === $method && 'delete' === $sub)) {
+    if ('admin' === ($auth['role'] ?? 'user')) {
+        $admins = (int)$dbh->query("SELECT COUNT(*) FROM users WHERE role = 'admin' AND deleted_at IS NULL")->fetchColumn();
+        if ($admins <= 1) jsonError('The last admin cannot be removed', 409);
+    }
+
+    $body = json_decode(file_get_contents('php://input'), true) ?? [];
+    $code = trim((string)($body['code'] ?? $_GET['code'] ?? ''));
+    if (!preg_match('/^\d{6}$/', $code)) {
+        jsonError('A 6-digit email verification code is required', 422);
+    }
+
+    ensureAccountDeletionCodeSchema($dbh);
+
+    $codeStmt = $dbh->prepare(
+        'SELECT id, code_hash, attempts, expires_at
+           FROM account_deletion_codes
+          WHERE user_id = :uid
+            AND used_at IS NULL
+          ORDER BY id DESC
+          LIMIT 1'
+    );
+    $codeStmt->execute([':uid' => $uid]);
+    $codeRow = $codeStmt->fetch();
+    if (!$codeRow) {
+        jsonError('Verification code not found. Please request a new code.', 422);
+    }
+    if (strtotime((string)$codeRow['expires_at'] . ' UTC') <= time()) {
+        $dbh->prepare('UPDATE account_deletion_codes SET used_at = UTC_TIMESTAMP() WHERE id = :id')
+            ->execute([':id' => (int)$codeRow['id']]);
+        jsonError('Verification code expired. Please request a new code.', 422);
+    }
+    if ((int)$codeRow['attempts'] >= 5) {
+        $dbh->prepare('UPDATE account_deletion_codes SET used_at = UTC_TIMESTAMP() WHERE id = :id')
+            ->execute([':id' => (int)$codeRow['id']]);
+        jsonError('Too many invalid attempts. Please request a new code.', 429);
+    }
+    if (!hash_equals((string)$codeRow['code_hash'], hash('sha256', $code))) {
+        $dbh->prepare('UPDATE account_deletion_codes SET attempts = attempts + 1 WHERE id = :id')
+            ->execute([':id' => (int)$codeRow['id']]);
+        jsonError('Incorrect verification code', 422);
+    }
+
     $dbh->beginTransaction();
     try {
+        $dbh->prepare('UPDATE account_deletion_codes SET used_at = UTC_TIMESTAMP() WHERE id = :id')
+            ->execute([':id' => (int)$codeRow['id']]);
         $dbh->prepare('UPDATE `groups` SET deleted_at = UTC_TIMESTAMP(), deleted_by = :uid WHERE created_by = :uid AND deleted_at IS NULL')
             ->execute([':uid' => $uid]);
         $dbh->prepare('DELETE FROM group_members WHERE user_id = :uid')->execute([':uid' => $uid]);
