@@ -3059,3 +3059,15 @@ body.report-modal-open{overflow:hidden}
 .note-reminder-actions{display:flex;gap:8px;margin-top:16px}
 .note-reminder-actions button{min-height:46px;flex:1;margin:0;font-size:13px;padding:10px 8px}
 @media(max-width:360px){.note-reminder-actions{flex-direction:column}.note-reminder-actions button{width:100%}}
+.android-app-banner{background:linear-gradient(135deg,#ffffff 0%,#e0f2fe 100%);border-bottom:1px solid rgba(27,73,101,.16);padding:10px 14px;box-shadow:0 4px 14px rgba(15,23,42,.08);position:sticky;top:0;z-index:1200}
+.android-app-banner-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.android-app-banner-icon{width:38px;height:38px;border-radius:10px;flex-shrink:0}
+.android-app-banner-copy{flex:1;min-width:160px;display:flex;flex-direction:column;gap:2px}
+.android-app-banner-copy strong{font-size:14px;color:var(--cyan-dark);font-weight:800}
+.android-app-banner-copy span{font-size:12px;color:var(--text-2)}
+.android-app-banner-cta{text-decoration:none;font-size:13px;padding:8px 14px;border-radius:999px;white-space:nowrap;width:auto;min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+.android-app-banner-close{background:transparent;border:0;color:var(--text-2);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:999px}
+.auth-android-app{max-width:430px;width:100%;margin:14px auto 4px;text-align:center}
+.auth-android-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px}
+.auth-android-app-hint{font-size:12px;color:var(--text-2);margin:6px 0 0}
+.profile-android-app-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
