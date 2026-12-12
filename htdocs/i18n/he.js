@@ -237,6 +237,7 @@
             "androidAppTitle": "אפליקציית סל שיתופי לאנדרואיד",
             "androidAppDesc": "מהירה יותר, עבודה אופליין והתראות קופצות.",
             "androidAppDownload": "הורדת אפליקציה לאנדרואיד",
+            "androidAppButton": "אפליקציה",
             "androidAppHint": "קובץ APK לאנדרואיד — אם תתבקשו, אשרו התקנה מהדפדפן.",
             "manageMembers": "ניהול משתתפים",
             "manageContent": "ניהול תוכן",

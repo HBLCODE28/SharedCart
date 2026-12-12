@@ -237,6 +237,7 @@
             "androidAppTitle": "অ্যান্ড্রয়েডের জন্য SharedCart",
             "androidAppDesc": "দ্রুত অভিজ্ঞতা, অফলাইন সিঙ্ক এবং পপ-আপ বিজ্ঞপ্তি।",
             "androidAppDownload": "অ্যান্ড্রয়েড অ্যাপ ডাউনলোড করুন",
+            "androidAppButton": "অ্যাপ",
             "androidAppHint": "অ্যান্ড্রয়েড APK — প্রয়োজনে ব্রাউজার থেকে ইনস্টল করার অনুমতি দিন।",
             "manageMembers": "সদস্য পরিচালনা",
             "manageContent": "বিষয়বস্তু পরিচালনা",

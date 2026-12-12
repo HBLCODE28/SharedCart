@@ -2,6 +2,7 @@ Options -Indexes
 
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
+  AddType application/vnd.android.package-archive .apk
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -18,6 +19,10 @@ Options -Indexes
   # not allow an older browser or CDN copy to hide new administration views.
   <FilesMatch "^(?:sw\.js|manifest\.webmanifest|admin\.(?:js|css))$">
     Header always set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "\.apk$">
+    Header set Content-Disposition "attachment"
   </FilesMatch>
 </IfModule>
 

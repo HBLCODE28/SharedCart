@@ -237,6 +237,7 @@
             "androidAppTitle": "SharedCart 安卓版",
             "androidAppDesc": "更快体验、离线同步与弹窗通知。",
             "androidAppDownload": "下载安卓应用",
+            "androidAppButton": "应用",
             "androidAppHint": "安卓 APK — 如有提示，请允许浏览器安装应用。",
             "manageMembers": "管理成员",
             "manageContent": "管理内容",

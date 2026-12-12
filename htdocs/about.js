@@ -48,6 +48,12 @@
             if (val !== undefined) el.setAttribute('aria-label', val);
         });
 
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+            const key = el.getAttribute('data-i18n-title');
+            const val = pack[key] || fallback[key];
+            if (val !== undefined) el.setAttribute('title', val);
+        });
+
         const langLabel = document.getElementById('aboutLangLabel');
         if (langLabel && pack.name) {
             langLabel.textContent = pack.name;
@@ -150,15 +156,18 @@
         });
 
         initAccordion();
-        const isAndroid = /\bAndroid\b/i.test(navigator.userAgent || '');
-        const androidBtn = document.getElementById('aboutAndroidAppBtn');
-        const androidHint = document.querySelector('.about-android-hint');
-        if (androidBtn) {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const androidBtns = [
+            document.getElementById('aboutAndroidAppBtn'),
+            document.getElementById('aboutTopAndroidAppBtn'),
+        ].filter(Boolean);
+        const androidHint = document.getElementById('aboutAndroidAppHint') || document.querySelector('.about-android-hint');
+        androidBtns.forEach(btn => {
             // Hybrid Android distribution: swap to Google Play URL when live.
-            androidBtn.setAttribute('href', '/downloads/SharedCart.apk');
-            if (!isAndroid) androidBtn.style.display = 'none';
-        }
-        if (androidHint && !isAndroid) {
+            btn.setAttribute('href', '/downloads/SharedCart.apk');
+            if (isStandalone) btn.style.display = 'none';
+        });
+        if (androidHint && isStandalone) {
             androidHint.style.display = 'none';
         }
         applyLanguage(detectInitialLanguage(), { persist: false });

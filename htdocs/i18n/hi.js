@@ -237,6 +237,7 @@
             "androidAppTitle": "Android के लिए SharedCart",
             "androidAppDesc": "तेज़ अनुभव, ऑफ़लाइन सिंक और पॉप-अप सूचनाएँ।",
             "androidAppDownload": "Android ऐप डाउनलोड करें",
+            "androidAppButton": "ऐप",
             "androidAppHint": "Android APK — पूछे जाने पर ब्राउज़र से इंस्टॉल करने की अनुमति दें।",
             "manageMembers": "सदस्य प्रबंधित करें",
             "manageContent": "सामग्री प्रबंधित करें",

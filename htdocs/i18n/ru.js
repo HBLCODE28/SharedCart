@@ -237,6 +237,7 @@
             "androidAppTitle": "SharedCart для Android",
             "androidAppDesc": "Быстрее, офлайн-синхронизация и всплывающие уведомления.",
             "androidAppDownload": "Скачать приложение Android",
+            "androidAppButton": "Приложение",
             "androidAppHint": "APK для Android — при запросе разрешите установку из браузера.",
             "manageMembers": "Управление участниками",
             "manageContent": "Управление содержимым",

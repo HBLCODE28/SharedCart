@@ -235,6 +235,7 @@
             "androidAppTitle": "اینڈرائیڈ کے لیے SharedCart",
             "androidAppDesc": "تیز تر تجربہ، آف لائن مطابقت پذیری اور پاپ اپ اطلاعات۔",
             "androidAppDownload": "اینڈرائیڈ ایپ ڈاؤن لوڈ کریں",
+            "androidAppButton": "ایپ",
             "androidAppHint": "اینڈرائیڈ APK — اگر پوچھا جائے تو براؤزر سے انسٹالیشن کی اجازت دیں۔",
             "manageMembers": "ارکان کا انتظام",
             "manageContent": "مواد کا انتظام",

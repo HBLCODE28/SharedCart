@@ -4,9 +4,6 @@ const API       = '/api';
 // Hybrid Android distribution: direct APK download now; swap to Google Play URL when live.
 const ANDROID_APP_URL = '/downloads/SharedCart.apk';
 const ANDROID_APP_NOTICE_KEY = 'sharedcart_android_app_launch_v1_seen';
-function isAndroidBrowser() {
-    return /\bAndroid\b/i.test(navigator.userAgent || '');
-}
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -292,9 +289,9 @@ function hideAppUpdateNotice() {
 }
 
 function scheduleAppUpdateNotice() {
-    if (!hasAuthenticatedSession || isStandaloneApp() || appUpdateNoticeTimer) return;
+    if (!hasAuthenticatedSession || isStandaloneApp()) return;
     scheduleAndroidAppAnnouncement();
-    if (hasSeenNotice(APP_UPDATE_NOTICE_KEY)) return;
+    if (appUpdateNoticeTimer || hasSeenNotice(APP_UPDATE_NOTICE_KEY)) return;
     apiCall('GET', '/profile/announcements')
         .done(response => {
             if (!response || response.app_update_notice_v1_dismissed) {
@@ -563,7 +560,13 @@ function applyMainLanguage() {
     $('#androidAppAnnouncementDesc, #profileAndroidAppDesc').text(text.androidAppDesc || '');
     $('#btnDownloadAndroidAppAnnouncement, #profileAndroidAppLink').text(text.androidAppDownload || 'Download Android App').attr('href', ANDROID_APP_URL);
     $('#androidAppAnnouncementHint').text(text.androidAppHint || '');
-    $('#profileAndroidAppSection').toggleClass('hidden', !isAndroidBrowser());
+    $('#androidAppAnnouncementClose').attr('aria-label', text.close);
+    $('#btnAndroidApp, #btnAndroidAppAuth')
+        .attr('aria-label', text.androidAppDownload || 'Download Android App')
+        .attr('title', text.androidAppDownload || 'Download Android App')
+        .toggleClass('hidden', isStandaloneApp());
+    $('.app-download-trigger-label').text(text.androidAppButton || text.androidAppDownload || 'App');
+    $('#profileAndroidAppSection').toggleClass('hidden', isStandaloneApp());
     $('#groupAdminMembersTitle').text(text.manageMembers);
     $('#groupAdminContentTitle').text(text.manageContent);
     $('#groupAdminContentDescription').text(text.manageContentDescription);
@@ -1366,6 +1369,10 @@ $(document).on('keydown', event => {
     if (event.key === 'Escape') {
         if (!$('#appUpdateModal').hasClass('hidden')) {
             hideAppUpdateNotice();
+            return;
+        }
+        if (!$('#androidAppAnnouncementModal').hasClass('hidden')) {
+            hideAndroidAppAnnouncement();
             return;
         }
         if (!$('#browserNotificationNotice').hasClass('hidden')) {
@@ -5352,25 +5359,36 @@ function redeemPendingInvite() {
 }
 
 let androidAppAnnouncementTimer = null;
+let androidAppAnnouncementReturnFocus = null;
+
+function openAndroidAppAnnouncement(trigger) {
+    if ($('#androidAppAnnouncementModal').length === 0) return;
+    androidAppAnnouncementReturnFocus = trigger instanceof HTMLElement ? trigger : document.activeElement;
+    $('#androidAppAnnouncementModal').removeClass('hidden');
+    setTimeout(() => $('#btnDownloadAndroidAppAnnouncement').trigger('focus'), 0);
+}
 
 function showAndroidAppAnnouncement() {
     androidAppAnnouncementTimer = null;
-    if (!hasAuthenticatedSession || !isAndroidBrowser() || $('#androidAppAnnouncementModal').length === 0) return;
+    if (!hasAuthenticatedSession || isStandaloneApp() || $('#androidAppAnnouncementModal').length === 0) return;
     if (hasSeenNotice(ANDROID_APP_NOTICE_KEY)) return;
     markNoticeSeen(ANDROID_APP_NOTICE_KEY);
     apiCall('POST', '/profile/announcements', { announcement_id: 'android_app_launch_v1' });
-    $('#androidAppAnnouncementModal').removeClass('hidden');
-    setTimeout(() => $('#btnDownloadAndroidAppAnnouncement').trigger('focus'), 0);
+    openAndroidAppAnnouncement(document.activeElement);
 }
 
 function hideAndroidAppAnnouncement() {
     $('#androidAppAnnouncementModal').addClass('hidden');
     markNoticeSeen(ANDROID_APP_NOTICE_KEY);
     if (hasAuthenticatedSession) apiCall('POST', '/profile/announcements', { announcement_id: 'android_app_launch_v1' });
+    if (androidAppAnnouncementReturnFocus instanceof HTMLElement && document.contains(androidAppAnnouncementReturnFocus)) {
+        androidAppAnnouncementReturnFocus.focus();
+    }
+    androidAppAnnouncementReturnFocus = null;
 }
 
 function scheduleAndroidAppAnnouncement() {
-    if (!hasAuthenticatedSession || !isAndroidBrowser() || androidAppAnnouncementTimer) return;
+    if (!hasAuthenticatedSession || isStandaloneApp() || androidAppAnnouncementTimer) return;
     if (hasSeenNotice(ANDROID_APP_NOTICE_KEY)) return;
     apiCall('GET', '/profile/announcements')
         .done(response => {
@@ -5384,6 +5402,9 @@ function scheduleAndroidAppAnnouncement() {
         });
 }
 
+$('#btnAndroidApp, #btnAndroidAppAuth').on('click', function () {
+    openAndroidAppAnnouncement(this);
+});
 $('#androidAppAnnouncementClose').on('click', hideAndroidAppAnnouncement);
 $('#btnDownloadAndroidAppAnnouncement').on('click', () => {
     markNoticeSeen(ANDROID_APP_NOTICE_KEY);

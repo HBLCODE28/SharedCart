@@ -237,6 +237,7 @@
             "androidAppTitle": "تطبيق SharedCart لأندرويد",
             "androidAppDesc": "تجربة أسرع، مزامنة دون إنترنت، وإشعارات فورية.",
             "androidAppDownload": "تنزيل تطبيق أندرويد",
+            "androidAppButton": "التطبيق",
             "androidAppHint": "ملف APK لأندرويد — عند الطلب، اسمح بالتثبيت من المتصفح.",
             "manageMembers": "إدارة الأعضاء",
             "manageContent": "إدارة المحتوى",
