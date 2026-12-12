@@ -213,16 +213,26 @@ function smtpWriteCommand($socket, string $command): void {
  * an email or changes mailbox data.
  */
 function smtpAuthenticateForDiagnostics(): array {
-    if (!smtpConfigured()) return ['status' => 'critical', 'stage' => 'configuration'];
+    if (!smtpConfigured()) {
+        return ['status' => 'critical', 'stage' => 'configuration', 'smtp_code' => null, 'port' => defined('SMTP_PORT') ? (int)SMTP_PORT : 0, 'encryption' => defined('SMTP_ENCRYPTION') ? strtolower(trim((string)SMTP_ENCRYPTION)) : '', 'password_has_whitespace' => false];
+    }
 
     $host = trim(SMTP_HOST);
     $port = (int)SMTP_PORT;
     $encryption = strtolower(trim(SMTP_ENCRYPTION));
-    if ('' === $host || $port < 1 || $port > 65535 || !in_array($encryption, ['ssl', 'tls'], true)) {
-        return ['status' => 'critical', 'stage' => 'configuration'];
+    $useSsl = in_array($encryption, ['ssl', 'smtps'], true);
+    $useStartTls = in_array($encryption, ['tls', 'starttls'], true);
+    $passHasWhitespace = (bool)preg_match('/\s/', (string)SMTP_PASS);
+    $base = [
+        'port' => $port,
+        'encryption' => $encryption,
+        'password_has_whitespace' => $passHasWhitespace,
+    ];
+    if ('' === $host || $port < 1 || $port > 65535 || (!$useSsl && !$useStartTls)) {
+        return $base + ['status' => 'critical', 'stage' => 'configuration', 'smtp_code' => null];
     }
 
-    $remote = ('ssl' === $encryption ? 'ssl://' : '') . $host . ':' . $port;
+    $remote = ($useSsl ? 'ssl://' : '') . $host . ':' . $port;
     $context = stream_context_create(['ssl' => [
         'verify_peer' => true,
         'verify_peer_name' => true,
@@ -233,43 +243,47 @@ function smtpAuthenticateForDiagnostics(): array {
     $socket = @stream_socket_client($remote, $errno, $errstr, 12, STREAM_CLIENT_CONNECT, $context);
     if (!$socket) {
         error_log('SMTP diagnostics connection failed');
-        return ['status' => 'critical', 'stage' => 'connection'];
+        return $base + ['status' => 'critical', 'stage' => 'connection', 'smtp_code' => null];
     }
 
     stream_set_timeout($socket, 12);
     $stage = 'greeting';
     try {
         [$code] = smtpReadResponse($socket);
-        if (220 !== $code) return ['status' => 'critical', 'stage' => $stage];
+        if (220 !== $code) return $base + ['status' => 'critical', 'stage' => $stage, 'smtp_code' => $code];
 
         $hostname = parse_url(appBaseUrl(), PHP_URL_HOST) ?: 'localhost';
         smtpWriteCommand($socket, 'EHLO ' . $hostname);
         [$code] = smtpReadResponse($socket);
-        if (250 !== $code) return ['status' => 'critical', 'stage' => 'ehlo'];
+        if (250 !== $code) return $base + ['status' => 'critical', 'stage' => 'ehlo', 'smtp_code' => $code];
 
-        if ('tls' === $encryption) {
+        if ($useStartTls) {
             smtpWriteCommand($socket, 'STARTTLS');
             [$code] = smtpReadResponse($socket);
             if (220 !== $code || !stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
-                return ['status' => 'critical', 'stage' => 'tls'];
+                return $base + ['status' => 'critical', 'stage' => 'tls', 'smtp_code' => $code];
             }
             smtpWriteCommand($socket, 'EHLO ' . $hostname);
             [$code] = smtpReadResponse($socket);
-            if (250 !== $code) return ['status' => 'critical', 'stage' => 'ehlo_after_tls'];
+            if (250 !== $code) return $base + ['status' => 'critical', 'stage' => 'ehlo_after_tls', 'smtp_code' => $code];
         }
 
         smtpWriteCommand($socket, 'AUTH LOGIN');
         [$code] = smtpReadResponse($socket);
-        if (334 !== $code) return ['status' => 'critical', 'stage' => 'auth_method'];
-        smtpWriteCommand($socket, base64_encode(SMTP_USER));
+        if (334 === $code) {
+            smtpWriteCommand($socket, base64_encode(SMTP_USER));
+            [$code] = smtpReadResponse($socket);
+            if (334 !== $code) return $base + ['status' => 'critical', 'stage' => 'username', 'smtp_code' => $code];
+            smtpWriteCommand($socket, base64_encode(SMTP_PASS));
+            [$code] = smtpReadResponse($socket);
+            return $base + ['status' => 235 === $code ? 'pass' : 'critical', 'stage' => 235 === $code ? 'authenticated' : 'password', 'smtp_code' => $code];
+        }
+        smtpWriteCommand($socket, 'AUTH PLAIN ' . base64_encode("\0" . SMTP_USER . "\0" . SMTP_PASS));
         [$code] = smtpReadResponse($socket);
-        if (334 !== $code) return ['status' => 'critical', 'stage' => 'username'];
-        smtpWriteCommand($socket, base64_encode(SMTP_PASS));
-        [$code] = smtpReadResponse($socket);
-        return ['status' => 235 === $code ? 'pass' : 'critical', 'stage' => 235 === $code ? 'authenticated' : 'password'];
+        return $base + ['status' => 235 === $code ? 'pass' : 'critical', 'stage' => 235 === $code ? 'authenticated' : 'password', 'smtp_code' => $code];
     } catch (Throwable $e) {
         error_log('SMTP diagnostics check failed');
-        return ['status' => 'critical', 'stage' => $stage];
+        return $base + ['status' => 'critical', 'stage' => $stage, 'smtp_code' => null];
     } finally {
         @smtpWriteCommand($socket, 'QUIT');
         @fclose($socket);
