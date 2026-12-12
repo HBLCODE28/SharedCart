@@ -150,10 +150,16 @@
         });
 
         initAccordion();
+        const isAndroid = /\bAndroid\b/i.test(navigator.userAgent || '');
         const androidBtn = document.getElementById('aboutAndroidAppBtn');
+        const androidHint = document.querySelector('.about-android-hint');
         if (androidBtn) {
             // Hybrid Android distribution: swap to Google Play URL when live.
             androidBtn.setAttribute('href', '/downloads/SharedCart.apk');
+            if (!isAndroid) androidBtn.style.display = 'none';
+        }
+        if (androidHint && !isAndroid) {
+            androidHint.style.display = 'none';
         }
         applyLanguage(detectInitialLanguage(), { persist: false });
     });
