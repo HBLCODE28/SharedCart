@@ -466,14 +466,13 @@ if ('complete' === $sub && null !== $id && 'PATCH' === $method) {
         jsonOut(['message' => 'Already handled', 'email_notification' => 'not_requested']);
     }
 
-    // The group-management setting controls email to the group creator.
+    // The group-management setting controls regular (in-app + push) notifications to the group creator.
     // Only notify when another participant marks an item as taken.
-    $emailPayload = null;
     $groupNotification = $dbh->prepare(
         'SELECT g.created_by AS group_creator_id,
                 g.notify_creator_on_item_taken,
                 u.username AS creator_username,
-                u.email AS creator_email
+                u.preferred_language AS creator_language
            FROM `groups` g
            JOIN users u ON u.id = g.created_by AND u.deleted_at IS NULL
           WHERE g.id = :group_id
@@ -483,67 +482,61 @@ if ('complete' === $sub && null !== $id && 'PATCH' === $method) {
     $groupNotification->execute([':group_id' => (int)$item['group_id']]);
     $groupNotificationRow = $groupNotification->fetch();
 
+    $notifyGroupCreator = $groupNotificationRow
+        && (int)$groupNotificationRow['notify_creator_on_item_taken'] === 1
+        && (int)$groupNotificationRow['group_creator_id'] !== (int)$uid;
+
     $actorName = '';
-    $needsActorName = ((int)$item['created_by'] !== (int)$uid)
-        || ($groupNotificationRow
-            && (int)$groupNotificationRow['notify_creator_on_item_taken'] === 1
-            && (int)$groupNotificationRow['group_creator_id'] !== (int)$uid);
+    $needsActorName = ((int)$item['created_by'] !== (int)$uid) || $notifyGroupCreator;
     if ($needsActorName) {
         $actor = $dbh->prepare('SELECT username FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1');
         $actor->execute([':id' => $uid]);
         $actorName = (string)($actor->fetchColumn() ?: 'משתתף/ת');
     }
 
-    if ($groupNotificationRow
-        && (int)$groupNotificationRow['notify_creator_on_item_taken'] === 1
-        && (int)$groupNotificationRow['group_creator_id'] !== (int)$uid
-    ) {
-        $emailPayload = [
-            'to' => (string)$groupNotificationRow['creator_email'],
-            'recipient_name' => (string)$groupNotificationRow['creator_username'],
-            'actor_name' => $actorName,
-            'item_name' => (string)$item['name'],
-            'group_name' => (string)$item['group_name'],
-        ];
-    }
-
     notifyCreatorAndContributors($dbh, $item, $uid, 'completed', 1);
+    if ($notifyGroupCreator && (int)$groupNotificationRow['group_creator_id'] !== (int)$item['created_by']) {
+        insertNotification($dbh, (int)$groupNotificationRow['group_creator_id'], (int)$item['id'], $uid, 'completed', 1);
+    }
     logActivity($dbh, (int)$item['group_id'], $uid, $id, 'completed', $item['name'], 1);
     $dbh->commit();
 
-    // Send high-urgency browser push immediately before any slower SMTP email delivery.
+    // Send high-urgency push notifications to item creator and (when enabled) group creator.
     $browserNotification = 'not_requested';
+    $pushRecipients = [];
     if ((int)$item['created_by'] !== (int)$uid) {
+        $pushRecipients[(int)$item['created_by']] = (string)($item['creator_language'] ?? 'he');
+    }
+    if ($notifyGroupCreator) {
+        $gcId = (int)$groupNotificationRow['group_creator_id'];
+        if (!isset($pushRecipients[$gcId])) {
+            $pushRecipients[$gcId] = (string)($groupNotificationRow['creator_language'] ?? 'he');
+        }
+    }
+    foreach ($pushRecipients as $recipientId => $recipientLang) {
         try {
             $pushPayload = formatItemTakenPushPayload(
-                (string)($item['creator_language'] ?? 'he'),
+                $recipientLang,
                 $actorName,
                 (string)$item['name'],
                 (int)$id,
                 (int)$item['group_id']
             );
-            $browserNotification = sendBrowserPush($dbh, (int)$item['created_by'], $pushPayload) ? 'sent' : 'not_available';
+            $sent = sendBrowserPush($dbh, $recipientId, $pushPayload);
+            if ($sent) {
+                $browserNotification = 'sent';
+            } elseif ('not_requested' === $browserNotification) {
+                $browserNotification = 'not_available';
+            }
         } catch (Throwable $pushError) {
-            $browserNotification = 'failed';
+            if ('sent' !== $browserNotification) {
+                $browserNotification = 'failed';
+            }
             error_log('Browser notification failed for item ' . $id . ': ' . $pushError->getMessage());
         }
     }
 
-    $emailNotification = 'not_requested';
-    if ($emailPayload && $emailPayload['to']) {
-        $emailNotification = sendNotificationEmail(
-            (string)$emailPayload['to'],
-            (string)$emailPayload['recipient_name'],
-            (string)$emailPayload['actor_name'],
-            (string)$emailPayload['item_name'],
-            (string)$emailPayload['group_name']
-        ) ? 'sent' : 'failed';
-        if ('failed' === $emailNotification) {
-            error_log('Notification email failed for item ' . $id);
-        }
-    }
-
-    jsonOut(['message' => 'Completed', 'email_notification' => $emailNotification, 'browser_notification' => $browserNotification]);
+    jsonOut(['message' => 'Completed', 'email_notification' => 'not_requested', 'browser_notification' => $browserNotification]);
 }
 
 // DELETE /api/items/{id}
@@ -841,22 +834,16 @@ if ('comments' === $sub && null !== $id) {
         $commentId = (int)$dbh->lastInsertId();
 
         $emailNotification = 'not_requested';
-        if ($emailPayload && '' !== trim($emailPayload['to'])) {
+        if ((int)$item['created_by'] !== (int)$uid) {
             try {
-                $emailNotification = sendCommentNotificationEmail(
-                    (string)$emailPayload['to'],
-                    (string)$emailPayload['recipient_name'],
-                    $username,
-                    (string)$item['name'],
-                    (string)$item['group_name'],
-                    $comment
-                ) ? 'sent' : 'failed';
-                if ('failed' === $emailNotification) {
-                    error_log('Comment notification email failed for item ' . $id);
-                }
+                sendBrowserPush($dbh, (int)$item['created_by'], [
+                    'title' => 'SharedCart',
+                    'body' => $username . ': ' . mb_substr($comment, 0, 120, 'UTF-8'),
+                    'tag' => 'item-comment-' . $id,
+                    'url' => '/index.html?group=' . (int)$item['group_id'],
+                ]);
             } catch (Throwable $e) {
-                $emailNotification = 'failed';
-                error_log('Comment notification email failed for item ' . $id . ': ' . $e->getMessage());
+                error_log('Comment push notification failed for item ' . $id . ': ' . $e->getMessage());
             }
         }
 

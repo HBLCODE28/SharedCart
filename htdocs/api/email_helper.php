@@ -590,3 +590,50 @@ function sendJoinRequestExpiredEmail(string $to, string $recipientName, string $
 
     return sendAppEmail($to, $subject, $text, $html);
 }
+
+function sendEmailNotificationsMigratedEmail(string $to, string $recipientName, array $groupNames = [], string $language = 'he'): bool {
+    $lang = strtolower(trim(explode('-', $language)[0] ?? 'he'));
+    $name = trim($recipientName) !== '' ? trim($recipientName) : 'SharedCart';
+    $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $cleanGroups = array_values(array_filter(array_map(static fn($g): string => trim((string)$g), $groupNames)));
+
+    if ('he' === $lang) {
+        $subject = 'עדכון חשוב: התראות במייל הוחלפו בהתראות רגילות';
+        $groupText = $cleanGroups ? "\nקבוצות מושפעות: " . implode(', ', $cleanGroups) . "\n" : '';
+        $groupHtml = $cleanGroups
+            ? '<p><strong>קבוצות מושפעות:</strong> ' . htmlspecialchars(implode(', ', $cleanGroups), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>'
+            : '';
+        $text = "שלום $name,\n\n"
+            . "רצינו לעדכן אותך שהתראות במייל בסל שיתופי הוחלפו בהתראות רגילות (באפליקציה ובדפדפן).\n"
+            . "מעתה תקבל/י התראות רגילות במקום הודעות מייל כאשר משתתפים אחרים מסמנים פריטים כנלקחים."
+            . $groupText
+            . "\nאפשר לשנות את הגדרת ההתראות בכל עת תחת ניהול קבוצה.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.6;color:#0f172a">'
+            . '<p>שלום ' . $safeName . ',</p>'
+            . '<p>רצינו לעדכן אותך שהתראות במייל בסל שיתופי הוחלפו <strong>בהתראות רגילות</strong> (באפליקציה ובדפדפן).</p>'
+            . '<p>מעתה תקבל/י התראות רגילות במקום הודעות מייל כאשר משתתפים אחרים מסמנים פריטים כנלקחים.</p>'
+            . $groupHtml
+            . '<p>אפשר לשנות את הגדרת ההתראות בכל עת תחת ניהול קבוצה.</p>'
+            . '</div>';
+    } else {
+        $subject = 'Important update: Email notifications switched to regular notifications';
+        $groupText = $cleanGroups ? "\nAffected groups: " . implode(', ', $cleanGroups) . "\n" : '';
+        $groupHtml = $cleanGroups
+            ? '<p><strong>Affected groups:</strong> ' . htmlspecialchars(implode(', ', $cleanGroups), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>'
+            : '';
+        $text = "Hello $name,\n\n"
+            . "We wanted to let you know that email notifications in SharedCart have been changed to regular notifications (in-app and push notifications).\n"
+            . "From now on, you will receive regular notifications instead of emails when another member marks an item as taken."
+            . $groupText
+            . "\nYou can change this setting at any time under Group Management.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:ltr;text-align:left;line-height:1.6;color:#0f172a">'
+            . '<p>Hello ' . $safeName . ',</p>'
+            . '<p>We wanted to let you know that email notifications in SharedCart have been changed to <strong>regular notifications</strong> (in-app and push notifications).</p>'
+            . '<p>From now on, you will receive regular notifications instead of emails when another member marks an item as taken.</p>'
+            . $groupHtml
+            . '<p>You can change this setting at any time under Group Management.</p>'
+            . '</div>';
+    }
+
+    return sendAppEmail($to, $subject, $text, $html);
+}
