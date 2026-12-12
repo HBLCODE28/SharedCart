@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../admin_helper.php';
+require_once __DIR__ . '/../join_request_helper.php';
 
 const INVITE_TTL_HOURS = 24;
 const INVITE_TOKEN_BYTES = 32;
@@ -25,21 +26,6 @@ function ensureInviteTokensTable(PDO $dbh): void {
     } catch (PDOException $e) {
         error_log('Invite table setup failed: ' . $e->getMessage());
         jsonError('Invite storage unavailable', 500);
-    }
-}
-
-function ensureGroupJoinRequestsTable(PDO $dbh): void {
-    try {
-        $dbh->exec('CREATE TABLE IF NOT EXISTS group_join_requests (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, group_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL,
-            status ENUM("pending", "approved", "rejected") NOT NULL DEFAULT "pending",
-            requested_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_at DATETIME NULL, resolved_by INT UNSIGNED NULL,
-            PRIMARY KEY (id), UNIQUE KEY uq_group_join_request (group_id, user_id),
-            KEY idx_group_join_request_status (group_id, status, requested_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
-    } catch (PDOException $e) {
-        error_log('Join request table setup failed: ' . $e->getMessage());
-        jsonError('Join request storage unavailable', 500);
     }
 }
 
@@ -90,6 +76,7 @@ if ('join' === $sub) {
     if ((int)$capacityRow['member_limit'] > 0 && (int)$capacityRow['member_count'] >= (int)$capacityRow['member_limit']) {
         jsonError('Group member limit reached', 409);
     }
+    purgeExpiredGroupJoinRequests($dbh, $groupId, $uid);
     $stmt = $dbh->prepare('INSERT INTO group_join_requests (group_id, user_id, status, requested_at, resolved_at, resolved_by) VALUES (:group_id, :user_id, "pending", UTC_TIMESTAMP(), NULL, NULL) ON DUPLICATE KEY UPDATE status = "pending", requested_at = UTC_TIMESTAMP(), resolved_at = NULL, resolved_by = NULL');
     $stmt->execute([':group_id' => $groupId, ':user_id' => $uid]);
     jsonOut(['status' => 'pending', 'name' => (string)$group['name']]);

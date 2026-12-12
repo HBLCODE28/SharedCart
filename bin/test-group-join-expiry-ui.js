@@ -29,7 +29,7 @@ assert.equal(requests[0].endpoint,'/profile/join-expiry-notices');
 requests[0].resolve({notices:[{id:'1',group_name:'<script>test</script>'}]});
 assert.equal(container.hidden,false);
 assert.match(container.children[0].children[0].value, /<script>test<\/script>/); // inserted via .text(), not HTML
-assert.match(container.children[0].children[0].value, /4 ימים/);
+assert.match(container.children[0].children[0].value, /שבוע/);
 container.children[0].children[1].click();
 assert.equal(requests[1].method,'POST');
 assert.equal(requests[1].data.notice_id,'1');
@@ -42,6 +42,6 @@ assert.equal(container.hidden,true);
 run('loadJoinExpiryNotices()');
 assert.equal(requests.length,3);
 assert.ok(html.includes('id="joinExpiryNotices"'));
-assert.ok(html.includes('app.js?v=20261203-ai-cost-sync-5') && sw.includes('app.js?v=20261203-ai-cost-sync-5'));
+assert.ok(html.includes('app.js?v=20261212-join-expiry-1') && sw.includes('app.js?v=20261212-join-expiry-1'));
 assert.ok(app.includes("$('#btnStartRecipeImport').on('click', () => startPendingRecipeImport());"));
 console.log('PASS: notice loading, safe rendering, acknowledgement, logout protection, cache version, previous group import fix');

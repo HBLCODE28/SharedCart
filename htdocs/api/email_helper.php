@@ -558,3 +558,35 @@ function sendCommentNotificationEmail(string $to, string $recipientName, string 
 
     return sendAppEmail($to, $subject, $text, $html);
 }
+
+function sendJoinRequestExpiredEmail(string $to, string $recipientName, string $groupName, string $language = 'he'): bool {
+    $lang = strtolower(trim(explode('-', $language)[0] ?? 'he'));
+    $name = trim($recipientName) !== '' ? trim($recipientName) : 'SharedCart';
+    $group = trim($groupName);
+    $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $safeGroup = htmlspecialchars($group, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+    if ('he' === $lang) {
+        $subject = 'פג תוקף בקשת ההצטרפות לקבוצה';
+        $groupText = '' !== $group ? ' לקבוצה "' . $group . '"' : '';
+        $groupHtml = '' !== $group ? ' לקבוצה <strong>"' . $safeGroup . '"</strong>' : '';
+        $text = "שלום $name,\n\nבקשת ההצטרפות שלך{$groupText} פגה ונמחקה לאחר שבוע ללא אישור.\nכדי להצטרף, יש לבקש קישור הזמנה חדש ממנהל הקבוצה.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.6;color:#0f172a">'
+            . '<p>שלום ' . $safeName . ',</p>'
+            . '<p>בקשת ההצטרפות שלך' . $groupHtml . ' פגה ונמחקה לאחר שבוע ללא אישור.</p>'
+            . '<p>כדי להצטרף, יש לבקש קישור הזמנה חדש ממנהל הקבוצה.</p>'
+            . '</div>';
+    } else {
+        $subject = 'Your group join request has expired';
+        $groupText = '' !== $group ? ' "' . $group . '"' : ' the group';
+        $groupHtml = '' !== $group ? ' <strong>"' . $safeGroup . '"</strong>' : ' the group';
+        $text = "Hello $name,\n\nYour request to join{$groupText} expired and was removed after 7 days without approval.\nPlease ask a group manager for a new invitation link to join.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:ltr;text-align:left;line-height:1.6;color:#0f172a">'
+            . '<p>Hello ' . $safeName . ',</p>'
+            . '<p>Your request to join' . $groupHtml . ' expired and was removed after 7 days without approval.</p>'
+            . '<p>Please ask a group manager for a new invitation link to join.</p>'
+            . '</div>';
+    }
+
+    return sendAppEmail($to, $subject, $text, $html);
+}

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
+require_once __DIR__ . '/../join_request_helper.php';
 
 $auth = requireAuth();
 $uid  = (int)$auth['sub'];
@@ -39,6 +40,20 @@ if ('POST' === $method && 'announcements' === $sub) {
     $stmt = $dbh->prepare('INSERT IGNORE INTO user_dismissed_announcements (user_id, announcement_id) VALUES (:uid, :id)');
     $stmt->execute([':uid' => $uid, ':id' => $announcementId]);
     jsonOut(['dismissed' => true]);
+}
+
+if ('GET' === $method && 'join-expiry-notices' === $sub) {
+    jsonOut(['notices' => getUnacknowledgedJoinExpiryNotices($dbh, $uid)]);
+}
+
+if ('POST' === $method && 'join-expiry-notices' === $sub) {
+    $body = json_decode(file_get_contents('php://input'), true) ?? [];
+    $noticeId = (int)($body['notice_id'] ?? 0);
+    if ($noticeId <= 0) {
+        jsonError('notice_id required', 422);
+    }
+    acknowledgeJoinExpiryNotice($dbh, $uid, $noticeId);
+    jsonOut(['acknowledged' => true]);
 }
 
 const PROFILE_MAX_PASSWORD_LEN = 256;

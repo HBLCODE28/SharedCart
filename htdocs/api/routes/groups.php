@@ -3,21 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
-
-function ensureGroupJoinRequestsTable(PDO $dbh): void {
-    try {
-        $dbh->exec('CREATE TABLE IF NOT EXISTS group_join_requests (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, group_id INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL,
-            status ENUM("pending", "approved", "rejected") NOT NULL DEFAULT "pending",
-            requested_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_at DATETIME NULL, resolved_by INT UNSIGNED NULL,
-            PRIMARY KEY (id), UNIQUE KEY uq_group_join_request (group_id, user_id),
-            KEY idx_group_join_request_status (group_id, status, requested_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
-    } catch (PDOException $e) {
-        error_log('Join request table setup failed: ' . $e->getMessage());
-        jsonError('Join request storage unavailable', 500);
-    }
-}
+require_once __DIR__ . '/../join_request_helper.php';
 
 $auth = requireAuth();
 $uid  = (int)$auth['sub'];
@@ -92,6 +78,8 @@ if ('management' === $sub && null !== $id && 'GET' === $method) {
         'comment_count' => (int)$item['comment_count'],
     ], $itemsStmt->fetchAll());
 
+    purgeExpiredGroupJoinRequests($dbh, $id);
+
     $requestsStmt = $dbh->prepare(
         'SELECT r.id, r.user_id, u.username, r.requested_at
            FROM group_join_requests r
@@ -133,12 +121,14 @@ if ('join-requests' === $sub && null !== $id && 'POST' === $method) {
     if (!$group) jsonError('Group not found', 404);
     if (!groupCanManage($dbh, $id, $uid)) jsonError('Only group managers can manage join requests', 403);
 
+    purgeExpiredGroupJoinRequests($dbh, $id);
+
     $dbh->beginTransaction();
     try {
         $stmt = $dbh->prepare('SELECT user_id FROM group_join_requests WHERE id = :request_id AND group_id = :group_id AND status = "pending" FOR UPDATE');
         $stmt->execute([':request_id' => $requestId, ':group_id' => $id]);
         $request = $stmt->fetch();
-        if (!$request) jsonError('Join request not found', 404);
+        if (!$request) jsonError('Join request not found or expired', 404);
         $status = 'approve' === $action ? 'approved' : 'rejected';
         $stmt = $dbh->prepare('UPDATE group_join_requests SET status = :status, resolved_at = UTC_TIMESTAMP(), resolved_by = :resolved_by WHERE id = :request_id');
         $stmt->execute([':status' => $status, ':resolved_by' => $uid, ':request_id' => $requestId]);
@@ -252,6 +242,7 @@ if ('members' === $sub && null !== $id && 'GET' === $method) {
     $joinRequests = [];
     $canManage = groupCanManage($dbh, $id, $uid);
     if ($canManage) {
+        purgeExpiredGroupJoinRequests($dbh, $id);
         $requestsStmt = $dbh->prepare(
             'SELECT r.id, r.user_id, u.username, r.requested_at
                FROM group_join_requests r
