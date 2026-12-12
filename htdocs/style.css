@@ -852,6 +852,9 @@ body.language-modal-open{overflow:hidden}
   align-items:center;
   justify-content:center;
   gap:7px;
+  min-height:38px;
+  white-space:nowrap;
+  flex-shrink:0;
 }
 .language-trigger .tabler-icon{width:20px;height:20px}
 .auth-wrap{position:relative}
@@ -929,7 +932,7 @@ body.language-modal-open{overflow:hidden}
 }
 @media(max-width:600px){
   #btnLanguage .language-trigger-label{display:none}
-  #btnLanguage{width:42px;height:42px;padding:0}
+  #btnLanguage{min-width:42px;width:42px;height:42px;padding:0;flex-shrink:0}
   .language-list{grid-template-columns:1fr}
 }
 
@@ -3069,7 +3072,9 @@ body.report-modal-open{overflow:hidden}
   align-items:center;
   justify-content:center;
   gap:6px;
-  min-height:42px;
+  min-height:38px;
+  white-space:nowrap;
+  flex-shrink:0;
   color:var(--cyan-dark);
   border-color:var(--cyan);
   background:rgba(190,233,232,.28);
@@ -3093,5 +3098,13 @@ body.report-modal-open{overflow:hidden}
 .auth-secondary-actions .auth-app-trigger:hover{background:var(--cyan-light);border-color:var(--cyan-dark)}
 .auth-secondary-actions .auth-app-trigger:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 @media(max-width:600px){
+  .hdr-right #btnAndroidApp{
+    width:auto;
+    height:42px;
+    min-height:42px;
+    padding:0 10px;
+    gap:5px;
+    flex-shrink:0;
+  }
   #btnAndroidApp .app-download-trigger-label{font-size:12px}
 }
