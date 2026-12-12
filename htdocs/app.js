@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261212-profile-password-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261212-profile-password-2').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -54,6 +54,9 @@ const BROWSER_NOTIFICATION_COPY = {
         enabled: 'התראות דפדפן פעילות.',
         default: 'הפעילו התראות כדי לקבל עדכון כשמישהו אחר לוקח פריט שהוספתם.',
         denied: 'ההתראות חסומות ב-Chrome. פתחו את הגדרות האתר ואפשרו התראות.',
+        deniedHelpIos: 'באייפון: פתחו הגדרות › התראות › SharedCart (או Safari), ואפשרו התראות.',
+        deniedHelpAndroid: 'ב-Android: פתחו את הגדרות האתר ב-Chrome ואפשרו התראות עבור SharedCart.',
+        deniedHelpDesktop: 'פתחו את הגדרות האתר בדפדפן ואפשרו התראות עבור SharedCart.',
         unsupported: 'הדפדפן הזה אינו תומך בהתראות.',
         failed: 'לא ניתן היה להפעיל התראות כרגע. נסו שוב מאוחר יותר.'
     },
@@ -64,6 +67,9 @@ const BROWSER_NOTIFICATION_COPY = {
         enabled: 'Browser notifications are enabled.',
         default: 'Enable notifications to receive an alert when another member takes an item you added.',
         denied: 'Notifications are blocked in Chrome. Open the site settings and allow notifications.',
+        deniedHelpIos: 'On iPhone: open Settings › Notifications › SharedCart (or Safari) and allow notifications.',
+        deniedHelpAndroid: 'On Android: open the site settings in Chrome and allow notifications for SharedCart.',
+        deniedHelpDesktop: 'Open your browser site settings and allow notifications for SharedCart.',
         unsupported: 'This browser does not support notifications.',
         failed: 'Notifications could not be enabled right now. Please try again later.'
     }
@@ -200,9 +206,9 @@ function updateBrowserNotificationSettings(result = '') {
 
 function browserNotificationDeniedHelp() {
     const userAgent = navigator.userAgent || '';
-    if (/iPhone|iPad|iPod/i.test(userAgent)) return 'באייפון: פתחו הגדרות › התראות › SharedCart (או Safari), ואפשרו התראות.';
-    if (/Android/i.test(userAgent)) return 'ב-Android: פתחו את הגדרות האתר ב-Chrome ואפשרו התראות עבור SharedCart.';
-    return 'פתחו את הגדרות האתר בדפדפן ואפשרו התראות עבור SharedCart.';
+    if (/iPhone|iPad|iPod/i.test(userAgent)) return browserNotificationText('deniedHelpIos');
+    if (/Android/i.test(userAgent)) return browserNotificationText('deniedHelpAndroid');
+    return browserNotificationText('deniedHelpDesktop');
 }
 
 function normalizeLanguage(language) {
@@ -633,7 +639,7 @@ function apiCall(method, endpoint, data) {
     };
     if (data !== undefined) opts.data = JSON.stringify(data);
     return $.ajax(opts).fail(xhr => {
-        if (xhr.status === 401 && hasAuthenticatedSession) handleUnauthorized();
+        if (xhr.status === 401 && hasAuthenticatedSession && !String(endpoint || '').startsWith('/auth/')) handleUnauthorized();
     });
 }
 
@@ -657,7 +663,7 @@ function apiUpload(method, endpoint, formData) {
         contentType: false
     };
     return $.ajax(opts).fail(xhr => {
-        if (xhr.status === 401 && hasAuthenticatedSession) handleUnauthorized();
+        if (xhr.status === 401 && hasAuthenticatedSession && !String(endpoint || '').startsWith('/auth/')) handleUnauthorized();
     });
 }
 
