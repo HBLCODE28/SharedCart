@@ -276,6 +276,16 @@ function smtpAuthenticateForDiagnostics(): array {
     }
 }
 
+function logEmailFailure(string $reason): void {
+    error_log($reason);
+    if (function_exists('logSystemEvent')) {
+        try {
+            logSystemEvent(getDb(), 'email_error', $reason, '/api/email');
+        } catch (Throwable $ignored) {
+        }
+    }
+}
+
 function smtpSendMessage(
     string $to,
     string $subject,
@@ -283,6 +293,7 @@ function smtpSendMessage(
     string $htmlBody
 ): bool {
     if (!smtpConfigured()) {
+        logEmailFailure('SMTP is not configured');
         return false;
     }
 
@@ -302,13 +313,13 @@ function smtpSendMessage(
     ]]);
     $socket = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $context);
     if (!$socket) {
-        error_log('SMTP connect failed: ' . $errno . ' ' . $errstr);
+        logEmailFailure('SMTP connect failed (errno ' . (int)$errno . ')');
         return false;
     }
 
     stream_set_timeout($socket, 15);
     $fail = static function ($sock, string $stage, ?int $code = null): bool {
-        error_log('SMTP failed at ' . $stage . (null !== $code ? ' (code ' . $code . ')' : ''));
+        logEmailFailure('SMTP failed at ' . $stage . (null !== $code ? ' (code ' . $code . ')' : ''));
         @smtpWriteCommand($sock, 'QUIT');
         @fclose($sock);
         return false;
@@ -393,6 +404,7 @@ function smtpSendMessage(
     $messageIdHost = parse_url(appBaseUrl(), PHP_URL_HOST) ?: 'localhost';
     $fromName = defined('SMTP_FROM_NAME') && '' !== trim((string)SMTP_FROM_NAME) ? trim((string)SMTP_FROM_NAME) : APP_NAME;
     $fromName = str_replace(["\r", "\n"], '', $fromName);
+    $encodedFromName = preg_match('/[^\x20-\x7E]/', $fromName) ? encodeMailSubject($fromName) : $fromName;
     $normalizedText = preg_replace("/\r\n|\r|\n/", "\r\n", $textBody) ?? $textBody;
     $normalizedHtml = preg_replace("/\r\n|\r|\n/", "\r\n", $htmlBody) ?? $htmlBody;
     $encodedText = rtrim(chunk_split(base64_encode($normalizedText), 76, "\r\n"), "\r\n");
@@ -400,7 +412,7 @@ function smtpSendMessage(
     $message = implode("\r\n", [
         'Date: ' . gmdate('D, d M Y H:i:s') . ' +0000',
         'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $messageIdHost . '>',
-        'From: ' . $fromName . ' <' . $from . '>',
+        'From: ' . $encodedFromName . ' <' . $from . '>',
         'To: <' . $to . '>',
         'Subject: ' . encodeMailSubject($subject),
         'MIME-Version: 1.0',
@@ -477,7 +489,7 @@ function emailDomainCanReceiveMail(string $email): bool {
 function sendAppEmail(string $to, string $subject, string $textBody, string $htmlBody): bool {
     $to = trim($to);
     if (preg_match('/[\r\n]/', $to . $subject) || !emailDomainCanReceiveMail($to)) {
-        error_log('Invalid email recipient or subject');
+        logEmailFailure('Email recipient or domain validation failed');
         return false;
     }
 
@@ -487,7 +499,7 @@ function sendAppEmail(string $to, string $subject, string $textBody, string $htm
         return $sent;
     }
 
-    error_log('SMTP is not configured');
+    logEmailFailure('SMTP is not configured');
     recordEmailDelivery($to, false);
     return false;
 }
