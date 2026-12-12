@@ -563,9 +563,10 @@ function applyMainLanguage() {
     $('#androidAppAnnouncementClose').attr('aria-label', text.close);
     $('#btnAndroidApp, #btnAndroidAppAuth')
         .attr('aria-label', text.androidAppDownload || 'Download Android App')
-        .attr('title', text.androidAppDownload || 'Download Android App')
-        .toggleClass('hidden', isStandaloneApp());
-    $('.app-download-trigger-label').text(text.androidAppButton || text.androidAppDownload || 'App');
+        .attr('title', text.androidAppDownload || 'Download Android App');
+    $('#btnAndroidAppAuth').toggleClass('hidden', isStandaloneApp());
+    $('#btnAndroidApp').toggleClass('hidden', isStandaloneApp() || !$('#btnBack').hasClass('hidden'));
+    $('.app-download-trigger-label').text(text.androidAppButton || 'App');
     $('#profileAndroidAppSection').toggleClass('hidden', isStandaloneApp());
     $('#groupAdminMembersTitle').text(text.manageMembers);
     $('#groupAdminContentTitle').text(text.manageContent);
@@ -2282,6 +2283,7 @@ function setHeader(title, showBack, canRename = false) {
     $('#btnBack').toggleClass('hidden', !showBack);
     $('#btnGroupMenu').toggleClass('hidden', !showBack);
     $('#btnProfile').toggleClass('hidden', !showBack);
+    $('#btnAndroidApp').toggleClass('hidden', showBack || isStandaloneApp());
     $('#btnRenameGroup').toggleClass('hidden', !showBack || !canRename);
     $('#mobileMenuRename').toggleClass('hidden', !showBack || !canRename);
     if (!showBack) closeMobileGroupMenu();
