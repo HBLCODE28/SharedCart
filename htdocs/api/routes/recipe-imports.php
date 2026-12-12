@@ -320,6 +320,13 @@ if ('POST' === $method && null === $id) {
         'status_code' => 202,
     ]);
 
+    // Trigger the lock-guarded background worker immediately so imports finish in seconds
+    // instead of waiting for the next cron tick.
+    $workerScript = dirname(__DIR__, 3) . '/bin/run-recipe-import-worker.sh';
+    if (function_exists('exec') && is_file($workerScript)) {
+        @exec('nohup /bin/bash ' . escapeshellarg($workerScript) . ' >/dev/null 2>&1 &');
+    }
+
     jsonOut([
         'id' => $importId,
         'state' => RECIPE_IMPORT_STATE_QUEUED,
