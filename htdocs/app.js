@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261211-staple-card-span-3').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261212-profile-password-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -1451,6 +1451,11 @@ function verifyProfilePasswordCode() {
     const $button = $('#btnVerifyProfilePasswordCode').prop('disabled', true).text(uiText('message084'));
     apiCall('POST', '/auth/verify-reset-code', { email: currentUserEmail, code })
         .done(response => {
+            if (response.code_resent) {
+                $('#profilePasswordCode').val('').trigger('focus');
+                $('#profilePasswordMessage').text(response.message || uiText('message141')).removeClass('hidden');
+                return;
+            }
             profilePasswordResetToken = String(response.reset_token || '');
             if (!profilePasswordResetToken) {
                 $('#profilePasswordError').text(uiText('message085')).removeClass('hidden');
@@ -2241,6 +2246,7 @@ $('#formLogin').on('submit', async event => {
     const $button = $('#btnLogin').prop('disabled', true);
     apiCall('POST', '/auth/login', { identifier, password, turnstile_token:turnstileToken })
         .done(res => {
+            resetAuthTurnstile('turnstileLogin');
             saveToken();
             currentUserRole = String(res.role || 'user');
             currentAdminPath = currentUserRole === 'admin' ? String(res.admin_path || '') : '';
@@ -2350,6 +2356,7 @@ $('#btnRegister').on('click', async () => {
         language: currentLanguage, turnstile_token: turnstileToken
     })
         .done(res => {
+            resetAuthTurnstile('turnstileRegister');
             saveToken();
             $('#regUsername, #regEmail, #regPassword, #regPasswordConfirm').val('');
             applyMainLanguage();
@@ -2387,6 +2394,7 @@ $('#btnSendResetCode').on('click', async () => {
     const $button = $('#btnSendResetCode').prop('disabled', true);
     apiCall('POST', '/auth/forgot-password', { email, turnstile_token:turnstileToken })
         .done(res => {
+            resetAuthTurnstile('turnstileForgot');
             resetSessionEmail = email;
             sessionStorage.setItem('cg_reset_email', email);
             $('#resetEmail').val(email);
