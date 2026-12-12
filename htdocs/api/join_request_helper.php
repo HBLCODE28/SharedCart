@@ -2,8 +2,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app_bootstrap.php';
-require_once __DIR__ . '/email_helper.php';
-require_once __DIR__ . '/push_helper.php';
+if (is_file(__DIR__ . '/email_helper.php')) {
+    require_once __DIR__ . '/email_helper.php';
+}
+if (is_file(__DIR__ . '/push_helper.php')) {
+    require_once __DIR__ . '/push_helper.php';
+}
 
 const JOIN_REQUEST_EXPIRY_DAYS = 7;
 const JOIN_REQUEST_EXPIRY_HOURS = 168;
@@ -153,7 +157,7 @@ function purgeExpiredGroupJoinRequests(PDO $dbh, ?int $groupId = null, ?int $use
     }
 
     foreach ($toNotify as $item) {
-        if ('' !== $item['email'] && smtpConfigured()) {
+        if ('' !== $item['email'] && function_exists('smtpConfigured') && smtpConfigured() && function_exists('sendJoinRequestExpiredEmail')) {
             try {
                 sendJoinRequestExpiredEmail(
                     $item['email'],
@@ -166,15 +170,17 @@ function purgeExpiredGroupJoinRequests(PDO $dbh, ?int $groupId = null, ?int $use
             }
         }
 
-        try {
-            $payload = formatJoinRequestExpiredPushPayload(
-                $item['language'],
-                $item['group_name'],
-                $item['notice_id']
-            );
-            sendBrowserPush($dbh, $item['user_id'], $payload);
-        } catch (Throwable $e) {
-            error_log('Join request expiry push failed: ' . $e->getMessage());
+        if (function_exists('formatJoinRequestExpiredPushPayload') && function_exists('sendBrowserPush')) {
+            try {
+                $payload = formatJoinRequestExpiredPushPayload(
+                    $item['language'],
+                    $item['group_name'],
+                    $item['notice_id']
+                );
+                sendBrowserPush($dbh, $item['user_id'], $payload);
+            } catch (Throwable $e) {
+                error_log('Join request expiry push failed: ' . $e->getMessage());
+            }
         }
     }
 

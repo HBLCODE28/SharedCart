@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
-require_once __DIR__ . '/../join_request_helper.php';
 
 $auth = requireAuth();
 $uid  = (int)$auth['sub'];
@@ -43,10 +42,12 @@ if ('POST' === $method && 'announcements' === $sub) {
 }
 
 if ('GET' === $method && 'join-expiry-notices' === $sub) {
+    require_once __DIR__ . '/../join_request_helper.php';
     jsonOut(['notices' => getUnacknowledgedJoinExpiryNotices($dbh, $uid)]);
 }
 
 if ('POST' === $method && 'join-expiry-notices' === $sub) {
+    require_once __DIR__ . '/../join_request_helper.php';
     $body = json_decode(file_get_contents('php://input'), true) ?? [];
     $noticeId = (int)($body['notice_id'] ?? 0);
     if ($noticeId <= 0) {
