@@ -485,18 +485,6 @@ if ('complete' === $sub && null !== $id && 'PATCH' === $method) {
     logActivity($dbh, (int)$item['group_id'], $uid, $id, 'completed', $item['name'], 1);
     $dbh->commit();
 
-    if ($emailPayload && $emailPayload['to']) {
-        if (!sendNotificationEmail(
-            (string)$emailPayload['to'],
-            (string)$emailPayload['recipient_name'],
-            (string)$emailPayload['actor_name'],
-            (string)$emailPayload['item_name'],
-            (string)$emailPayload['group_name']
-        )) {
-            error_log('Notification email failed for item ' . $id);
-        }
-    }
-
     jsonOut(['message' => 'Completed']);
 }
 
