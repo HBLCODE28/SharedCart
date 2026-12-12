@@ -2,12 +2,14 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../diagnostics_helper.php';
+require_once __DIR__ . '/../join_request_helper.php';
 
 ensureDiagnosticsSchema($dbh);
 
 function diagnosticPage(): array { $page=max(1,(int)($_GET['page']??1)); $per=min(100,max(10,(int)($_GET['per_page']??25))); return [$page,$per,($page-1)*$per]; }
 function diagnosticsTableExists(PDO $db, string $table): bool { try { return (bool)$db->query('SHOW TABLES LIKE '.$db->quote($table))->fetchColumn(); } catch (Throwable) { return false; } }
 function diagnosticsOverview(PDO $db): array {
+    purgeExpiredGroupJoinRequests($db);
     $count = static function(string $sql) use ($db): int { try { return (int)$db->query($sql)->fetchColumn(); } catch(Throwable) { return 0; } };
     $scalar = static function(string $sql) use ($db): mixed { try { return $db->query($sql)->fetchColumn(); } catch(Throwable) { return null; } };
     $manifest=diagnosticsVerifyManifest();
@@ -18,7 +20,7 @@ function diagnosticsOverview(PDO $db): array {
       ['key'=>'php_api','status'=>'healthy','last_verification'=>gmdate('c'),'response_ms'=>null],
       ['key'=>'openai_api','status'=>defined('OPENAI_API_KEY')&&trim((string)constant('OPENAI_API_KEY'))!==''?'unknown':'not_configured','last_verification'=>null],
       ['key'=>'recipe_import_worker','status'=>'unknown','last_verification'=>$scalar("SELECT MAX(completed_at) FROM scheduled_job_executions WHERE job_key='recipe_import_worker'")],
-      ['key'=>'join_request_expiry','status'=>'not_configured','last_verification'=>null],
+      ['key'=>'join_request_expiry','status'=>'healthy','last_verification'=>gmdate('c')],
       ['key'=>'shopping_sync','status'=>$count("SELECT COUNT(*) FROM sync_operations WHERE started_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 24 HOUR) AND state IN ('permanently_failed','server_failure')")?'degraded':'unknown','last_verification'=>$scalar('SELECT MAX(updated_at) FROM sync_operations')],
       ['key'=>'email','status'=>defined('SMTP_HOST')?'unknown':'not_configured','last_verification'=>null],
     ];
@@ -27,7 +29,7 @@ function diagnosticsOverview(PDO $db): array {
         'users'=>$count('SELECT COUNT(*) FROM users WHERE deleted_at IS NULL'),'new_users_7d'=>$count('SELECT COUNT(*) FROM users WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 7 DAY)'),'new_users_30d'=>$count('SELECT COUNT(*) FROM users WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)'),
         'active_users_today'=>$count("SELECT COUNT(DISTINCT user_id) FROM activity_log WHERE created_at>=UTC_DATE()"),'active_users_7d'=>$count("SELECT COUNT(DISTINCT user_id) FROM activity_log WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 7 DAY)"),'active_users_30d'=>$count("SELECT COUNT(DISTINCT user_id) FROM activity_log WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)"),
         'groups'=>$count('SELECT COUNT(*) FROM `groups` WHERE deleted_at IS NULL'),'active_groups'=>$count("SELECT COUNT(DISTINCT group_id) FROM activity_log WHERE created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)"),'shopping_items'=>$count('SELECT COUNT(*) FROM grocery_items WHERE deleted_at IS NULL'), 'shopping_lists'=>$count('SELECT COUNT(*) FROM `groups` WHERE deleted_at IS NULL'),
-        'pending_join_requests'=>diagnosticsTableExists($db,'group_join_requests')?$count("SELECT COUNT(*) FROM group_join_requests WHERE status='pending'"):null,'join_requests_expiring'=>diagnosticsTableExists($db,'group_join_requests')?$count("SELECT COUNT(*) FROM group_join_requests WHERE status='pending' AND requested_at<=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 84 HOUR) AND requested_at>DATE_SUB(UTC_TIMESTAMP(),INTERVAL 96 HOUR)"):null,'join_requests_expired'=>diagnosticsTableExists($db,'group_join_requests')?$count("SELECT COUNT(*) FROM group_join_requests WHERE status='pending' AND requested_at<=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 96 HOUR)"):null,
+        'pending_join_requests'=>diagnosticsTableExists($db,'group_join_requests')?$count("SELECT COUNT(*) FROM group_join_requests WHERE status='pending'"):null,'join_requests_expiring'=>diagnosticsTableExists($db,'group_join_requests')?$count("SELECT COUNT(*) FROM group_join_requests WHERE status='pending' AND requested_at<=DATE_SUB(UTC_TIMESTAMP(),INTERVAL ".JOIN_REQUEST_EXPIRING_SOON_HOURS." HOUR) AND requested_at>DATE_SUB(UTC_TIMESTAMP(),INTERVAL ".JOIN_REQUEST_EXPIRY_HOURS." HOUR)"):null,'join_requests_expired'=>diagnosticsTableExists($db,'group_join_requests')?$count("SELECT COUNT(*) FROM group_join_requests WHERE status='pending' AND requested_at<=DATE_SUB(UTC_TIMESTAMP(),INTERVAL ".JOIN_REQUEST_EXPIRY_HOURS." HOUR)"):null,
         'open_incidents'=>$count("SELECT COUNT(*) FROM diagnostic_incidents WHERE status IN ('open','investigating','reopened')"),'critical_incidents'=>$count("SELECT COUNT(*) FROM diagnostic_incidents WHERE status IN ('open','investigating','reopened') AND severity='critical'"),'warnings'=>$count("SELECT COUNT(*) FROM diagnostic_incidents WHERE status IN ('open','investigating','reopened') AND severity='warning'"),
         'failed_sync_operations'=>$count("SELECT COUNT(*) FROM sync_operations WHERE started_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY) AND state='permanently_failed'"), 'sync_success_rate'=>$scalar("SELECT ROUND(100*SUM(state='success')/NULLIF(COUNT(*),0),2) FROM sync_operations WHERE started_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 30 DAY)"),
       ],'services'=>$services,'jobs'=>$jobs,'version'=>$manifest,

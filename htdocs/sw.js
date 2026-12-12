@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v63-pw-modal';
+const CACHE_NAME = 'sharedcart-shell-v64-join-expiry';
 const APP_SHELL = [
   '/',
   '/about.html',
@@ -8,7 +8,7 @@ const APP_SHELL = [
   '/about-i18n.js?v=20261210-seo-1',
   '/about.js?v=20261210-seo-1',
   '/style.css?v=20261212-pw-modal-1',
-  '/app.js?v=20261212-pw-modal-1',
+  '/app.js?v=20261212-join-expiry-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261212-i18n-smtp-1',
   '/i18n/en.js?v=20261212-i18n-smtp-1',
