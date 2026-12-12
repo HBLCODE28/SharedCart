@@ -166,5 +166,5 @@ function recipeImportExtractHtmlEvidence(string $html): string {
 
     recipeImportRemoveHtmlNoise($xpath);
     $content = $xpath->query('//article | //main | //*[@role="main"]')->item(0) ?: $dom->documentElement;
-    return recipeImportCompactEvidence((string)($content?->textContent ?? ''));
+    return recipeImportManualPreFilter((string)($content?->textContent ?? ''));
 }
