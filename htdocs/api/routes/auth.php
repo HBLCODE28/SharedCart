@@ -425,12 +425,7 @@ if ('register' === $sub) {
         jsonError('יצירת החשבון נכשלה', 500);
     }
 
-    $token = jwtEncode([
-        'sub' => $userId,
-        'ver' => 0,
-        'iat' => time(),
-        'exp' => time() + JWT_EXPIRY_SECONDS,
-    ]);
+    $token = jwtEncode(authSessionClaims($userId, 0, isAndroidClientRequest($body)));
     setAuthSessionCookie($token);
 
     $response = [
@@ -547,12 +542,7 @@ if ('login' === $sub) {
 
     $dbh->prepare('UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = :id')->execute([':id' => (int)$user['id']]);
 
-    $token = jwtEncode([
-        'sub' => (int)$user['id'],
-        'ver' => (int)($user['token_version'] ?? 0),
-        'iat' => time(),
-        'exp' => time() + JWT_EXPIRY_SECONDS,
-    ]);
+    $token = jwtEncode(authSessionClaims((int)$user['id'], (int)($user['token_version'] ?? 0), isAndroidClientRequest($body)));
     setAuthSessionCookie($token);
 
     $role = (string)($user['role'] ?? 'user');

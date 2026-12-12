@@ -169,3 +169,5 @@ The application includes authentication, content moderation, audit records, requ
 ## License
 
 No license has been selected. All rights reserved; do not redistribute without the owner’s permission.
+
+Native Android clients support renewable 90-day sessions; see [Android sessions and deployment](_CODEX/ANDROID_SESSIONS.md).

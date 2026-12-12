@@ -27,6 +27,26 @@ function jwtEncode(array $payload): string {
     return "$header.$payload.$sig";
 }
 
+// Native sessions survive app restarts and renew while the user remains active.
+// The usual account/token_version checks in requireAuth still apply on every request.
+const MOBILE_SESSION_SECONDS = 90 * 86400;
+const MOBILE_SESSION_RENEW_BEFORE = 30 * 86400;
+
+function authSessionClaims(int $userId, int $version, bool $mobile, ?int $now = null): array {
+    $now = $now ?? time();
+    $claims = ['sub' => $userId, 'ver' => $version, 'iat' => $now,
+        'exp' => $now + ($mobile ? MOBILE_SESSION_SECONDS : JWT_EXPIRY_SECONDS)];
+    if ($mobile) $claims['mobile_session'] = true;
+    return $claims;
+}
+
+function renewedMobileSession(array $payload, ?int $now = null): ?string {
+    $now = $now ?? time();
+    if (($payload['mobile_session'] ?? false) !== true || (int)($payload['exp'] ?? 0) < $now ||
+        (int)$payload['exp'] - $now > MOBILE_SESSION_RENEW_BEFORE) return null;
+    return jwtEncode(authSessionClaims((int)$payload['sub'], (int)($payload['ver'] ?? 0), true, $now));
+}
+
 function jwtDecode(string $token): ?array {
     // Decode and verify a JWT token.
     // Input: JWT string.
@@ -119,6 +139,12 @@ function requireAuth(): array {
                 'blocked_until' => $user['blocked_until'],
                 'reason' => $user['blocked_reason'] ?: 'Policy violation',
             ], 403);
+        }
+
+        // Only renew after the account, revocation version and block checks passed.
+        if ('android' === strtolower(trim((string)($_SERVER['HTTP_X_CLIENT_PLATFORM'] ?? '')))) {
+            $renewed = renewedMobileSession($payload);
+            if (null !== $renewed) header('X-SharedCart-Session: ' . $renewed);
         }
 
         $payload['role'] = (string)($user['role'] ?? 'user');
