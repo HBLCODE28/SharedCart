@@ -289,7 +289,9 @@ function smtpSendMessage(
     $host = trim(SMTP_HOST);
     $port = (int)SMTP_PORT;
     $encryption = strtolower(trim(SMTP_ENCRYPTION));
-    $remote = ('ssl' === $encryption ? 'ssl://' : '') . $host . ':' . $port;
+    $useSsl = in_array($encryption, ['ssl', 'smtps'], true);
+    $useStartTls = in_array($encryption, ['tls', 'starttls'], true);
+    $remote = ($useSsl ? 'ssl://' : '') . $host . ':' . $port;
 
     $context = stream_context_create(['ssl' => [
         'verify_peer' => true,
@@ -305,93 +307,96 @@ function smtpSendMessage(
     }
 
     stream_set_timeout($socket, 15);
+    $fail = static function ($sock, string $stage, ?int $code = null): bool {
+        error_log('SMTP failed at ' . $stage . (null !== $code ? ' (code ' . $code . ')' : ''));
+        @smtpWriteCommand($sock, 'QUIT');
+        @fclose($sock);
+        return false;
+    };
 
     [$code] = smtpReadResponse($socket);
     if (220 !== $code) {
-        fclose($socket);
-        return false;
+        return $fail($socket, 'greeting', $code);
     }
 
     $hostname = parse_url(appBaseUrl(), PHP_URL_HOST) ?: (string)($_SERVER['SERVER_NAME'] ?? 'localhost');
     smtpWriteCommand($socket, 'EHLO ' . $hostname);
-    [$code, $response] = smtpReadResponse($socket);
+    [$code] = smtpReadResponse($socket);
     if (250 !== $code) {
         smtpWriteCommand($socket, 'HELO ' . $hostname);
         [$code] = smtpReadResponse($socket);
         if (250 !== $code) {
-            fclose($socket);
-            return false;
+            return $fail($socket, 'ehlo_helo', $code);
         }
     }
 
-    if ('tls' === $encryption) {
+    if ($useStartTls) {
         smtpWriteCommand($socket, 'STARTTLS');
         [$code] = smtpReadResponse($socket);
         if (220 !== $code) {
-            fclose($socket);
-            return false;
+            return $fail($socket, 'starttls', $code);
         }
 
         if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
-            fclose($socket);
-            return false;
+            return $fail($socket, 'tls_handshake');
         }
 
         smtpWriteCommand($socket, 'EHLO ' . $hostname);
         [$code] = smtpReadResponse($socket);
         if (250 !== $code) {
-            fclose($socket);
-            return false;
+            return $fail($socket, 'ehlo_after_tls', $code);
         }
     }
 
     smtpWriteCommand($socket, 'AUTH LOGIN');
     [$code] = smtpReadResponse($socket);
-    if (334 !== $code) {
-        fclose($socket);
-        return false;
-    }
+    if (334 === $code) {
+        smtpWriteCommand($socket, base64_encode(SMTP_USER));
+        [$code] = smtpReadResponse($socket);
+        if (334 !== $code) {
+            return $fail($socket, 'auth_login_user', $code);
+        }
 
-    smtpWriteCommand($socket, base64_encode(SMTP_USER));
-    [$code] = smtpReadResponse($socket);
-    if (334 !== $code) {
-        fclose($socket);
-        return false;
-    }
-
-    smtpWriteCommand($socket, base64_encode(SMTP_PASS));
-    [$code] = smtpReadResponse($socket);
-    if (235 !== $code) {
-        fclose($socket);
-        return false;
+        smtpWriteCommand($socket, base64_encode(SMTP_PASS));
+        [$code] = smtpReadResponse($socket);
+        if (235 !== $code) {
+            return $fail($socket, 'auth_login_pass', $code);
+        }
+    } else {
+        smtpWriteCommand($socket, 'AUTH PLAIN ' . base64_encode("\0" . SMTP_USER . "\0" . SMTP_PASS));
+        [$code] = smtpReadResponse($socket);
+        if (235 !== $code) {
+            return $fail($socket, 'auth_plain', $code);
+        }
     }
 
     $from = mailFromAddress();
     smtpWriteCommand($socket, 'MAIL FROM:<' . $from . '>');
     [$code] = smtpReadResponse($socket);
     if (250 !== $code) {
-        fclose($socket);
-        return false;
+        return $fail($socket, 'mail_from', $code);
     }
 
     smtpWriteCommand($socket, 'RCPT TO:<' . $to . '>');
     [$code] = smtpReadResponse($socket);
     if (250 !== $code && 251 !== $code) {
-        fclose($socket);
-        return false;
+        return $fail($socket, 'rcpt_to', $code);
     }
 
     smtpWriteCommand($socket, 'DATA');
     [$code] = smtpReadResponse($socket);
     if (354 !== $code) {
-        fclose($socket);
-        return false;
+        return $fail($socket, 'data', $code);
     }
 
     $boundary = 'b_' . bin2hex(random_bytes(12));
     $messageIdHost = parse_url(appBaseUrl(), PHP_URL_HOST) ?: 'localhost';
     $fromName = defined('SMTP_FROM_NAME') && '' !== trim((string)SMTP_FROM_NAME) ? trim((string)SMTP_FROM_NAME) : APP_NAME;
     $fromName = str_replace(["\r", "\n"], '', $fromName);
+    $normalizedText = preg_replace("/\r\n|\r|\n/", "\r\n", $textBody) ?? $textBody;
+    $normalizedHtml = preg_replace("/\r\n|\r|\n/", "\r\n", $htmlBody) ?? $htmlBody;
+    $encodedText = rtrim(chunk_split(base64_encode($normalizedText), 76, "\r\n"), "\r\n");
+    $encodedHtml = rtrim(chunk_split(base64_encode($normalizedHtml), 76, "\r\n"), "\r\n");
     $message = implode("\r\n", [
         'Date: ' . gmdate('D, d M Y H:i:s') . ' +0000',
         'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $messageIdHost . '>',
@@ -403,14 +408,14 @@ function smtpSendMessage(
         '',
         '--' . $boundary,
         'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
+        'Content-Transfer-Encoding: base64',
         '',
-        $textBody,
+        $encodedText,
         '--' . $boundary,
         'Content-Type: text/html; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
+        'Content-Transfer-Encoding: base64',
         '',
-        $htmlBody,
+        $encodedHtml,
         '--' . $boundary . '--',
         '',
     ]);
@@ -425,10 +430,13 @@ function smtpSendMessage(
     fwrite($socket, ".\r\n");
 
     [$code] = smtpReadResponse($socket);
+    if (250 !== $code) {
+        return $fail($socket, 'data_end', $code);
+    }
     smtpWriteCommand($socket, 'QUIT');
     fclose($socket);
 
-    return 250 === $code;
+    return true;
 }
 
 function emailDomainCanReceiveMail(string $email): bool {
@@ -449,8 +457,8 @@ function emailDomainCanReceiveMail(string $email): bool {
     }
 
     if (!function_exists('getmxrr') || !function_exists('checkdnsrr')) {
-        error_log('Email DNS validation is unavailable on this server');
-        return false;
+        error_log('Email DNS validation is unavailable on this server; falling back to syntax validation');
+        return true;
     }
 
     $mxHosts = [];

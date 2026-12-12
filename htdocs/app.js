@@ -4,7 +4,7 @@ const API       = '/api';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261212-profile-password-2').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261212-i18n-smtp-1').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -66,17 +66,156 @@ const BROWSER_NOTIFICATION_COPY = {
         enable: 'Enable browser notifications',
         enabled: 'Browser notifications are enabled.',
         default: 'Enable notifications to receive an alert when another member takes an item you added.',
-        denied: 'Notifications are blocked in Chrome. Open the site settings and allow notifications.',
+        denied: 'Notifications are blocked in your browser. Open site settings and allow notifications.',
         deniedHelpIos: 'On iPhone: open Settings › Notifications › SharedCart (or Safari) and allow notifications.',
         deniedHelpAndroid: 'On Android: open the site settings in Chrome and allow notifications for SharedCart.',
         deniedHelpDesktop: 'Open your browser site settings and allow notifications for SharedCart.',
         unsupported: 'This browser does not support notifications.',
         failed: 'Notifications could not be enabled right now. Please try again later.'
+    },
+    zh: {
+        title: '浏览器通知',
+        description: '当其他成员拿走您添加的商品时收到提醒。',
+        enable: '启用浏览器通知',
+        enabled: '浏览器通知已启用。',
+        default: '启用通知，当他人拿走您添加的商品时收到提醒。',
+        denied: '浏览器已阻止通知。请打开网站设置并允许通知。',
+        deniedHelpIos: '在 iPhone 上：打开设置 › 通知 › SharedCart（或 Safari）并允许通知。',
+        deniedHelpAndroid: '在 Android 上：在 Chrome 中打开网站设置并允许 SharedCart 发送通知。',
+        deniedHelpDesktop: '请打开浏览器网站设置并允许 SharedCart 发送通知。',
+        unsupported: '此浏览器不支持通知。',
+        failed: '目前无法启用通知，请稍后重试。'
+    },
+    hi: {
+        title: 'ब्राउज़र सूचनाएँ',
+        description: 'जब कोई अन्य सदस्य आपके जोड़े गए आइटम को ले, तो अलर्ट पाएँ।',
+        enable: 'ब्राउज़र सूचनाएँ सक्षम करें',
+        enabled: 'ब्राउज़र सूचनाएँ सक्षम हैं।',
+        default: 'जब कोई अन्य सदस्य आपका आइटम ले तो अलर्ट पाने के लिए सूचनाएँ सक्षम करें।',
+        denied: 'ब्राउज़र में सूचनाएँ ब्लॉक हैं। साइट सेटिंग्स खोलें और सूचनाएँ अनुमति दें।',
+        deniedHelpIos: 'iPhone पर: Settings › Notifications › SharedCart (या Safari) खोलें और सूचनाएँ अनुमति दें।',
+        deniedHelpAndroid: 'Android पर: Chrome में साइट सेटिंग्स खोलें और SharedCart के लिए सूचनाएँ अनुमति दें।',
+        deniedHelpDesktop: 'ब्राउज़र की साइट सेटिंग्स खोलें और SharedCart के लिए सूचनाएँ अनुमति दें।',
+        unsupported: 'यह ब्राउज़र सूचनाओं का समर्थन नहीं करता।',
+        failed: 'अभी सूचनाएँ सक्षम नहीं की जा सकीं। कृपया बाद में प्रयास करें।'
+    },
+    es: {
+        title: 'Notificaciones del navegador',
+        description: 'Recibe una alerta cuando otro miembro tome un artículo que añadiste.',
+        enable: 'Activar notificaciones del navegador',
+        enabled: 'Las notificaciones del navegador están activadas.',
+        default: 'Activa las notificaciones para recibir una alerta cuando alguien tome un artículo que añadiste.',
+        denied: 'Las notificaciones están bloqueadas en el navegador. Abre la configuración del sitio y permítelas.',
+        deniedHelpIos: 'En iPhone: abre Ajustes › Notificaciones › SharedCart (o Safari) y permite las notificaciones.',
+        deniedHelpAndroid: 'En Android: abre la configuración del sitio en Chrome y permite las notificaciones de SharedCart.',
+        deniedHelpDesktop: 'Abre la configuración del sitio en tu navegador y permite las notificaciones de SharedCart.',
+        unsupported: 'Este navegador no admite notificaciones.',
+        failed: 'No se pudieron activar las notificaciones ahora. Inténtalo más tarde.'
+    },
+    fr: {
+        title: 'Notifications du navigateur',
+        description: 'Recevez une alerte lorsqu’un autre membre prend un article que vous avez ajouté.',
+        enable: 'Activer les notifications du navigateur',
+        enabled: 'Les notifications du navigateur sont activées.',
+        default: 'Activez les notifications pour être alerté lorsqu’un membre prend un article que vous avez ajouté.',
+        denied: 'Les notifications sont bloquées dans le navigateur. Ouvrez les paramètres du site pour les autoriser.',
+        deniedHelpIos: 'Sur iPhone : ouvrez Réglages › Notifications › SharedCart (ou Safari) et autorisez les notifications.',
+        deniedHelpAndroid: 'Sur Android : ouvrez les paramètres du site dans Chrome et autorisez les notifications pour SharedCart.',
+        deniedHelpDesktop: 'Ouvrez les paramètres du site dans votre navigateur et autorisez les notifications pour SharedCart.',
+        unsupported: 'Ce navigateur ne prend pas en charge les notifications.',
+        failed: 'Impossible d’activer les notifications pour le moment. Veuillez réessayer plus tard.'
+    },
+    ar: {
+        title: 'إشعارات المتصفح',
+        description: 'احصل على تنبيه عندما يأخذ عضو آخر عنصرًا أضفته.',
+        enable: 'تفعيل إشعارات المتصفح',
+        enabled: 'إشعارات المتصفح مفعّلة.',
+        default: 'فعّل الإشعارات لتلقي تنبيه عندما يأخذ شخص آخر عنصرًا أضفته.',
+        denied: 'الإشعارات محظورة في المتصفح. افتح إعدادات الموقع واسمح بالإشعارات.',
+        deniedHelpIos: 'على iPhone: افتح الإعدادات › الإشعارات › SharedCart (أو Safari) واسمح بالإشعارات.',
+        deniedHelpAndroid: 'على Android: افتح إعدادات الموقع في Chrome واسمح بالإشعارات لـ SharedCart.',
+        deniedHelpDesktop: 'افتح إعدادات الموقع في المتصفح واسمح بالإشعارات لـ SharedCart.',
+        unsupported: 'هذا المتصفح لا يدعم الإشعارات.',
+        failed: 'تعذر تفعيل الإشعارات الآن. يرجى المحاولة لاحقًا.'
+    },
+    bn: {
+        title: 'ব্রাউজার বিজ্ঞপ্তি',
+        description: 'অন্য সদস্য আপনার যোগ করা আইটেম নিলে সতর্কতা পান।',
+        enable: 'ব্রাউজার বিজ্ঞপ্তি চালু করুন',
+        enabled: 'ব্রাউজার বিজ্ঞপ্তি চালু আছে।',
+        default: 'অন্য কেউ আপনার যোগ করা আইটেম নিলে সতর্কতা পেতে বিজ্ঞপ্তি চালু করুন।',
+        denied: 'ব্রাউজারে বিজ্ঞপ্তি ব্লক করা আছে। সাইট সেটিংস খুলে বিজ্ঞপ্তির অনুমতি দিন।',
+        deniedHelpIos: 'iPhone-এ: Settings › Notifications › SharedCart (অথবা Safari) খুলে বিজ্ঞপ্তির অনুমতি দিন।',
+        deniedHelpAndroid: 'Android-এ: Chrome-এ সাইট সেটিংস খুলে SharedCart-এর জন্য বিজ্ঞপ্তির অনুমতি দিন।',
+        deniedHelpDesktop: 'ব্রাউজারের সাইট সেটিংস খুলে SharedCart-এর জন্য বিজ্ঞপ্তির অনুমতি দিন।',
+        unsupported: 'এই ব্রাউজার বিজ্ঞপ্তি সমর্থন করে না।',
+        failed: 'এই মুহূর্তে বিজ্ঞপ্তি চালু করা যায়নি। পরে আবার চেষ্টা করুন।'
+    },
+    pt: {
+        title: 'Notificações do navegador',
+        description: 'Receba um alerta quando outro membro pegar um item que você adicionou.',
+        enable: 'Ativar notificações do navegador',
+        enabled: 'As notificações do navegador estão ativadas.',
+        default: 'Ative as notificações para receber um alerta quando alguém pegar um item que você adicionou.',
+        denied: 'As notificações estão bloqueadas no navegador. Abra as configurações do site e permita notificações.',
+        deniedHelpIos: 'No iPhone: abra Ajustes › Notificações › SharedCart (ou Safari) e permita as notificações.',
+        deniedHelpAndroid: 'No Android: abra as configurações do site no Chrome e permita notificações para o SharedCart.',
+        deniedHelpDesktop: 'Abra as configurações do site no navegador e permita notificações para o SharedCart.',
+        unsupported: 'Este navegador não suporta notificações.',
+        failed: 'Não foi possível ativar as notificações agora. Tente novamente mais tarde.'
+    },
+    ru: {
+        title: 'Уведомления браузера',
+        description: 'Получайте уведомление, когда другой участник берёт добавленный вами товар.',
+        enable: 'Включить уведомления браузера',
+        enabled: 'Уведомления браузера включены.',
+        default: 'Включите уведомления, чтобы узнавать, когда кто-то берёт добавленный вами товар.',
+        denied: 'Уведомления заблокированы в браузере. Откройте настройки сайта и разрешите уведомления.',
+        deniedHelpIos: 'На iPhone: откройте Настройки › Уведомления › SharedCart (или Safari) и разрешите уведомления.',
+        deniedHelpAndroid: 'На Android: откройте настройки сайта в Chrome и разрешите уведомления для SharedCart.',
+        deniedHelpDesktop: 'Откройте настройки сайта в браузере и разрешите уведомления для SharedCart.',
+        unsupported: 'Этот браузер не поддерживает уведомления.',
+        failed: 'Не удалось включить уведомления сейчас. Попробуйте позже.'
+    },
+    ur: {
+        title: 'براؤزر اطلاعات',
+        description: 'جب کوئی اور رکن آپ کا شامل کردہ آئٹم لے تو الرٹ حاصل کریں۔',
+        enable: 'براؤزر اطلاعات فعال کریں',
+        enabled: 'براؤزر اطلاعات فعال ہیں۔',
+        default: 'جب کوئی اور آپ کا شامل کردہ آئٹم لے تو الرٹ پانے کے لیے اطلاعات فعال کریں۔',
+        denied: 'براؤزر میں اطلاعات بلاک ہیں۔ سائٹ کی ترتیبات کھولیں اور اطلاعات کی اجازت دیں۔',
+        deniedHelpIos: 'iPhone پر: Settings › Notifications › SharedCart (یا Safari) کھولیں اور اطلاعات کی اجازت دیں۔',
+        deniedHelpAndroid: 'Android پر: Chrome میں سائٹ کی ترتیبات کھولیں اور SharedCart کے لیے اطلاعات کی اجازت دیں۔',
+        deniedHelpDesktop: 'براؤزر کی سائٹ ترتیبات کھولیں اور SharedCart کے لیے اطلاعات کی اجازت دیں۔',
+        unsupported: 'یہ براؤزر اطلاعات کی سہولت نہیں دیتا۔',
+        failed: 'اس وقت اطلاعات فعال نہیں کی جا سکیں۔ براہِ کرم بعد میں دوبارہ کوشش کریں۔'
     }
 };
 const BROWSER_NOTIFICATION_NOTICE_COPY = {
     he: { title: 'רוצים לקבל עדכונים?', description: 'הפעילו התראות בדפדפן כדי לקבל עדכון כשמישהו לוקח פריט שהוספתם.', open: 'להפעלת התראות', dismiss: 'אולי אחר כך', close: 'סגור הודעה' },
-    en: { title: 'Want to receive updates?', description: 'Enable browser notifications to receive an alert when another member takes an item you added.', open: 'Enable notifications', dismiss: 'Maybe later', close: 'Close notice' }
+    en: { title: 'Want to receive updates?', description: 'Enable browser notifications to receive an alert when another member takes an item you added.', open: 'Enable notifications', dismiss: 'Maybe later', close: 'Close notice' },
+    zh: { title: '想接收更新提醒吗？', description: '启用浏览器通知，当其他成员拿走您添加的商品时收到提醒。', open: '启用通知', dismiss: '以后再说', close: '关闭通知' },
+    hi: { title: 'अपडेट पाना चाहते हैं?', description: 'जब कोई अन्य सदस्य आपके जोड़े गए आइटम को ले, तो अलर्ट पाने के लिए ब्राउज़र सूचनाएँ सक्षम करें।', open: 'सूचनाएँ सक्षम करें', dismiss: 'शायद बाद में', close: 'सूचना बंद करें' },
+    es: { title: '¿Quieres recibir avisos?', description: 'Activa las notificaciones del navegador para saber cuándo otro miembro toma un artículo que añadiste.', open: 'Activar notificaciones', dismiss: 'Quizás más tarde', close: 'Cerrar aviso' },
+    fr: { title: 'Recevoir des mises à jour ?', description: 'Activez les notifications du navigateur pour être averti lorsqu’un membre prend un article que vous avez ajouté.', open: 'Activer les notifications', dismiss: 'Peut-être plus tard', close: 'Fermer l’avis' },
+    ar: { title: 'هل تريد تلقي التحديثات؟', description: 'فعّل إشعارات المتصفح لتلقي تنبيه عندما يأخذ شخص آخر عنصرًا أضفته.', open: 'تفعيل الإشعارات', dismiss: 'ربما لاحقًا', close: 'إغلاق الإشعار' },
+    bn: { title: 'আপডেট পেতে চান?', description: 'অন্য সদস্য আপনার যোগ করা আইটেম নিলে সতর্কতা পেতে ব্রাউজার বিজ্ঞপ্তি চালু করুন।', open: 'বিজ্ঞপ্তি চালু করুন', dismiss: 'হয়তো পরে', close: 'বিজ্ঞপ্তি বন্ধ করুন' },
+    pt: { title: 'Quer receber atualizações?', description: 'Ative as notificações do navegador para receber um alerta quando alguém pegar um item que você adicionou.', open: 'Ativar notificações', dismiss: 'Talvez depois', close: 'Fechar aviso' },
+    ru: { title: 'Хотите получать обновления?', description: 'Включите уведомления браузера, чтобы получать оповещение, когда другой участник берёт ваш товар.', open: 'Включить уведомления', dismiss: 'Может быть, позже', close: 'Закрыть уведомление' },
+    ur: { title: 'اپ ڈیٹس حاصل کرنا چاہتے ہیں؟', description: 'جب کوئی اور آپ کا شامل کردہ آئٹم لے تو الرٹ پانے کے لیے براؤزر اطلاعات فعال کریں۔', open: 'اطلاعات فعال کریں', dismiss: 'شاید بعد میں', close: 'نوٹس بند کریں' }
+};
+const APP_UPDATE_NOTICE_COPY = {
+    he: { title: 'נדרש עדכון ל־SharedCart', description: 'כדי שהאפליקציה תעבוד כראוי, יש לעדכן אותה. לחצו על הכפתור כדי ש‑Chrome יציע את ההתקנה.', button: 'עדכון / התקנת האפליקציה', close: 'סגור הודעת עדכון', fallback: 'Chrome לא הציע התקנה אוטומטית. פתחו את תפריט Chrome (⋮) ובחרו "התקנת אפליקציה" או "הוספה למסך הבית".' },
+    en: { title: 'SharedCart update available', description: 'Install or update the SharedCart app for the best experience. Tap the button below to prompt installation.', button: 'Update / Install app', close: 'Close update notice', fallback: 'Chrome did not offer an automatic install prompt. Open the Chrome ⋮ menu and choose “Install app” or “Add to Home screen”. If neither option appears, remove the existing SharedCart app and open sharedcart.h1la.com directly in Chrome.' },
+    zh: { title: 'SharedCart 有可用更新', description: '为获得最佳体验，请安装或更新 SharedCart 应用。点击下方按钮以提示安装。', button: '更新 / 安装应用', close: '关闭更新提示', fallback: '浏览器未自动弹出安装提示。请打开浏览器菜单并选择“安装应用”或“添加到主屏幕”。' },
+    hi: { title: 'SharedCart अपडेट उपलब्ध है', description: 'बेहतर अनुभव के लिए SharedCart ऐप इंस्टॉल या अपडेट करें। इंस्टॉल करने के लिए नीचे बटन दबाएँ।', button: 'ऐप अपडेट / इंस्टॉल करें', close: 'अपडेट सूचना बंद करें', fallback: 'ब्राउज़र ने स्वचालित इंस्टॉल प्रॉम्प्ट नहीं दिखाया। Chrome के ⋮ मेनू में “Install app” या “Add to Home screen” चुनें।' },
+    es: { title: 'Actualización de SharedCart disponible', description: 'Instala o actualiza la app de SharedCart para la mejor experiencia. Pulsa el botón para iniciar la instalación.', button: 'Actualizar / Instalar app', close: 'Cerrar aviso de actualización', fallback: 'El navegador no mostró el aviso automático. Abre el menú ⋮ de Chrome y elige “Instalar app” o “Añadir a la pantalla de inicio”.' },
+    fr: { title: 'Mise à jour de SharedCart disponible', description: 'Installez ou mettez à jour l’application SharedCart pour une meilleure expérience. Appuyez sur le bouton ci-dessous.', button: 'Mettre à jour / Installer', close: 'Fermer l’avis de mise à jour', fallback: 'Le navigateur n’a pas proposé l’installation automatique. Ouvrez le menu ⋮ de Chrome et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».' },
+    ar: { title: 'يتوفر تحديث لـ SharedCart', description: 'ثبّت تطبيق SharedCart أو حدّثه للحصول على أفضل تجربة. اضغط على الزر أدناه لبدء التثبيت.', button: 'تحديث / تثبيت التطبيق', close: 'إغلاق إشعار التحديث', fallback: 'لم يعرض المتصفح نافذة التثبيت تلقائيًا. افتح قائمة Chrome (⋮) واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".' },
+    bn: { title: 'SharedCart আপডেট উপলব্ধ', description: 'সর্বোত্তম অভিজ্ঞতার জন্য SharedCart অ্যাপ ইনস্টল বা আপডেট করুন। ইনস্টল করতে নিচের বোতামে ট্যাপ করুন।', button: 'অ্যাপ আপডেট / ইনস্টল করুন', close: 'আপডেট বিজ্ঞপ্তি বন্ধ করুন', fallback: 'ব্রাউজার স্বয়ংক্রিয় ইনস্টল প্রম্পট দেখায়নি। Chrome-এর ⋮ মেনু খুলে “Install app” বা “Add to Home screen” বেছে নিন।' },
+    pt: { title: 'Atualização do SharedCart disponível', description: 'Instale ou atualize o app SharedCart para a melhor experiência. Toque no botão abaixo para instalar.', button: 'Atualizar / Instalar app', close: 'Fechar aviso de atualização', fallback: 'O navegador não exibiu o aviso automático. Abra o menu ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”.' },
+    ru: { title: 'Доступно обновление SharedCart', description: 'Установите или обновите приложение SharedCart для лучшей работы. Нажмите кнопку ниже для установки.', button: 'Обновить / Установить', close: 'Закрыть уведомление об обновлении', fallback: 'Браузер не показал автоматический запрос установки. Откройте меню Chrome (⋮) и выберите «Установить приложение» или «Добавить на главный экран».' },
+    ur: { title: 'SharedCart اپ ڈیٹ دستیاب ہے', description: 'بہترین تجربے کے لیے SharedCart ایپ انسٹال یا اپ ڈیٹ کریں۔ انسٹال کرنے کے لیے نیچے دیے گئے بٹن پر ٹیپ کریں۔', button: 'ایپ اپ ڈیٹ / انسٹال کریں', close: 'اپ ڈیٹ نوٹس بند کریں', fallback: 'براؤزر نے خودکار انسٹال پرامپٹ نہیں دکھایا۔ Chrome کا ⋮ مینو کھولیں اور “Install app” یا “Add to Home screen” منتخب کریں۔' }
 };
 let deferredInstallPrompt = null;
 let appUpdateReturnFocus = null;
@@ -104,18 +243,34 @@ window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
     $('#appUpdateModal').addClass('hidden');
     markNoticeSeen(APP_UPDATE_NOTICE_KEY);
+    if (hasAuthenticatedSession) apiCall('POST', '/profile/announcements', { announcement_id: 'app_update_notice_v1' });
 });
 
 function isStandaloneApp() {
     return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
 
+function appUpdateNoticeText(key) {
+    const copy = APP_UPDATE_NOTICE_COPY[normalizeLanguage(currentLanguage)] || APP_UPDATE_NOTICE_COPY.en;
+    return copy[key] || APP_UPDATE_NOTICE_COPY.en[key] || key;
+}
+
+function applyAppUpdateNoticeLanguage() {
+    $('#appUpdateTitle').text(appUpdateNoticeText('title'));
+    $('#appUpdateDescription').text(appUpdateNoticeText('description'));
+    $('#btnInstallApp').text(appUpdateNoticeText('button'));
+    $('#appUpdateClose').attr('aria-label', appUpdateNoticeText('close'));
+    if (!$('#appUpdateFallback').hasClass('hidden')) $('#appUpdateFallback').text(appUpdateNoticeText('fallback'));
+}
+
 function showAppUpdateNotice() {
     appUpdateNoticeTimer = null;
     if (!hasAuthenticatedSession || isStandaloneApp() || $('#appUpdateModal').length === 0) return;
     if (hasSeenNotice(APP_UPDATE_NOTICE_KEY)) return;
-    // Mark it as seen as soon as it is displayed so it never appears again.
+    // Mark it as seen both locally and on the server so it never appears again across devices/browsers.
     markNoticeSeen(APP_UPDATE_NOTICE_KEY);
+    apiCall('POST', '/profile/announcements', { announcement_id: 'app_update_notice_v1' });
+    applyAppUpdateNoticeLanguage();
     appUpdateReturnFocus = document.activeElement;
     $('#appUpdateModal').removeClass('hidden');
     setTimeout(() => $('#btnInstallApp').trigger('focus'), 0);
@@ -124,6 +279,7 @@ function showAppUpdateNotice() {
 function hideAppUpdateNotice() {
     $('#appUpdateModal').addClass('hidden');
     markNoticeSeen(APP_UPDATE_NOTICE_KEY);
+    if (hasAuthenticatedSession) apiCall('POST', '/profile/announcements', { announcement_id: 'app_update_notice_v1' });
     if (appUpdateReturnFocus instanceof HTMLElement && document.contains(appUpdateReturnFocus)) appUpdateReturnFocus.focus();
     appUpdateReturnFocus = null;
     scheduleBrowserNotificationNotice();
@@ -132,12 +288,21 @@ function hideAppUpdateNotice() {
 function scheduleAppUpdateNotice() {
     if (!hasAuthenticatedSession || isStandaloneApp() || appUpdateNoticeTimer) return;
     if (hasSeenNotice(APP_UPDATE_NOTICE_KEY)) return;
-    appUpdateNoticeTimer = setTimeout(showAppUpdateNotice, 700);
+    apiCall('GET', '/profile/announcements')
+        .done(response => {
+            if (!response || response.app_update_notice_v1_dismissed) {
+                markNoticeSeen(APP_UPDATE_NOTICE_KEY);
+                return;
+            }
+            if (!appUpdateNoticeTimer && !hasSeenNotice(APP_UPDATE_NOTICE_KEY)) {
+                appUpdateNoticeTimer = setTimeout(showAppUpdateNotice, 700);
+            }
+        });
 }
 
 function showAppInstallFallback() {
     $('#appUpdateFallback')
-        .text('Chrome did not offer an automatic install prompt. Open the Chrome ⋮ menu and choose “Install app” or “Add to Home screen”. If neither option appears, remove the existing SharedCart app and open sharedcart.h1la.com directly in Chrome.')
+        .text(appUpdateNoticeText('fallback'))
         .removeClass('hidden');
 }
 
@@ -440,6 +605,8 @@ function applyMainLanguage() {
     $('#btnConfirmProfilePasswordChange').text(text.saveNewPassword);
     $('#btnAdminDashboard').attr({'aria-label': text.admin, title: text.admin});
     $('#adminDashboardLabel').text(text.admin);
+    applyAppUpdateNoticeLanguage();
+    applyBrowserNotificationNoticeLanguage();
     $('#kitchenTitle').text(uiText('message032'));
     $('.kitchen-eyebrow span').text(uiText('message018'));
     $('#kitchenCameraClose').attr('aria-label', uiText('message033'));
@@ -5036,8 +5203,10 @@ function apiErr(xhr) {
     }
 
     const translations = getLanguagePack().apiErrors || {};
-    if (message && /[א-ת]/.test(message)) return message;
     if (translations[message]) return translations[message];
+    const englishTranslations = getLanguagePack('en').apiErrors || {};
+    if (currentLanguage !== 'he' && englishTranslations[message]) return englishTranslations[message];
+    if (message && /[א-ת]/.test(message)) return currentLanguage === 'he' ? message : (englishTranslations[message] || (getLanguagePack().statusErrors || getLanguagePack('en').statusErrors || {})[xhr.status] || getLanguagePack('en').statusErrors.default);
     if (message && currentLanguage !== 'he') return message;
 
     const statusMessages = getLanguagePack().statusErrors || getLanguagePack('en').statusErrors || {};

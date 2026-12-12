@@ -20,18 +20,24 @@ function ensureAnnouncementSchema(PDO $dbh): void {
 
 if ('GET' === $method && 'announcements' === $sub) {
     ensureAnnouncementSchema($dbh);
-    $id = 'recipe_import_launch_v1';
-    $stmt = $dbh->prepare('SELECT 1 FROM user_dismissed_announcements WHERE user_id = :uid AND announcement_id = :id LIMIT 1');
-    $stmt->execute([':uid' => $uid, ':id' => $id]);
-    jsonOut(['recipe_import_launch_v1_dismissed' => (bool)$stmt->fetchColumn()]);
+    $stmt = $dbh->prepare('SELECT announcement_id FROM user_dismissed_announcements WHERE user_id = :uid');
+    $stmt->execute([':uid' => $uid]);
+    $dismissed = array_fill_keys($stmt->fetchAll(PDO::FETCH_COLUMN) ?: [], true);
+    jsonOut([
+        'recipe_import_launch_v1_dismissed' => !empty($dismissed['recipe_import_launch_v1']),
+        'app_update_notice_v1_dismissed' => !empty($dismissed['app_update_notice_v1']),
+    ]);
 }
 
 if ('POST' === $method && 'announcements' === $sub) {
     $body = json_decode(file_get_contents('php://input'), true) ?? [];
-    if ('recipe_import_launch_v1' !== ($body['announcement_id'] ?? '')) jsonError('Unknown announcement', 422);
+    $announcementId = (string)($body['announcement_id'] ?? '');
+    if (!in_array($announcementId, ['recipe_import_launch_v1', 'app_update_notice_v1'], true)) {
+        jsonError('Unknown announcement', 422);
+    }
     ensureAnnouncementSchema($dbh);
     $stmt = $dbh->prepare('INSERT IGNORE INTO user_dismissed_announcements (user_id, announcement_id) VALUES (:uid, :id)');
-    $stmt->execute([':uid' => $uid, ':id' => 'recipe_import_launch_v1']);
+    $stmt->execute([':uid' => $uid, ':id' => $announcementId]);
     jsonOut(['dismissed' => true]);
 }
 
