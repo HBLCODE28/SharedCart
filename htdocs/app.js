@@ -4,6 +4,9 @@ const API       = '/api';
 // Hybrid Android distribution: direct APK download now; swap to Google Play URL when live.
 const ANDROID_APP_URL = '/downloads/SharedCart.apk';
 const ANDROID_APP_NOTICE_KEY = 'sharedcart_android_app_launch_v1_seen';
+function isAndroidBrowser() {
+    return /\bAndroid\b/i.test(navigator.userAgent || '');
+}
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -560,6 +563,7 @@ function applyMainLanguage() {
     $('#androidAppAnnouncementDesc, #profileAndroidAppDesc').text(text.androidAppDesc || '');
     $('#btnDownloadAndroidAppAnnouncement, #profileAndroidAppLink').text(text.androidAppDownload || 'Download Android App').attr('href', ANDROID_APP_URL);
     $('#androidAppAnnouncementHint').text(text.androidAppHint || '');
+    $('#profileAndroidAppSection').toggleClass('hidden', !isAndroidBrowser());
     $('#groupAdminMembersTitle').text(text.manageMembers);
     $('#groupAdminContentTitle').text(text.manageContent);
     $('#groupAdminContentDescription').text(text.manageContentDescription);
@@ -5351,7 +5355,7 @@ let androidAppAnnouncementTimer = null;
 
 function showAndroidAppAnnouncement() {
     androidAppAnnouncementTimer = null;
-    if (!hasAuthenticatedSession || $('#androidAppAnnouncementModal').length === 0) return;
+    if (!hasAuthenticatedSession || !isAndroidBrowser() || $('#androidAppAnnouncementModal').length === 0) return;
     if (hasSeenNotice(ANDROID_APP_NOTICE_KEY)) return;
     markNoticeSeen(ANDROID_APP_NOTICE_KEY);
     apiCall('POST', '/profile/announcements', { announcement_id: 'android_app_launch_v1' });
@@ -5366,7 +5370,7 @@ function hideAndroidAppAnnouncement() {
 }
 
 function scheduleAndroidAppAnnouncement() {
-    if (!hasAuthenticatedSession || androidAppAnnouncementTimer) return;
+    if (!hasAuthenticatedSession || !isAndroidBrowser() || androidAppAnnouncementTimer) return;
     if (hasSeenNotice(ANDROID_APP_NOTICE_KEY)) return;
     apiCall('GET', '/profile/announcements')
         .done(response => {
