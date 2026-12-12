@@ -50,21 +50,48 @@
 
 .about-back-link:focus-visible,
 .about-lang-trigger:focus-visible,
+.about-app-trigger:focus-visible,
+.about-android-cta:focus-visible,
 .about-acc-trigger:focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 3px solid var(--cyan);
   outline-offset: 2px;
 }
 
-.about-back-link .about-svg,
-.about-lang-trigger .about-svg {
-  width: 19px;
-  height: 19px;
+.about-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.about-lang-trigger {
+.about-back-link .about-svg,
+.about-lang-trigger .about-svg,
+.about-app-trigger .about-svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.about-lang-trigger,
+.about-app-trigger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-height: 44px;
+}
+
+.about-app-trigger {
+  text-decoration: none;
+  color: #1b4965;
+  border-color: var(--cyan);
+  background: rgba(190, 233, 232, .32);
+  font-weight: 700;
+}
+
+.about-app-trigger:hover {
+  background: var(--cyan-light);
+  border-color: #1b4965;
 }
 
 .about-page {
@@ -1283,6 +1310,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 46px;
   padding: 12px 22px;
   border-radius: 999px;
   border: 1.5px solid #1b4965;

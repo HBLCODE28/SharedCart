@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261212-android-promo-1">
+  <link rel="stylesheet" href="style.css?v=20261212-android-promo-2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -72,6 +72,7 @@
       <button id="btnRenameGroup" class="hdr-text-btn hidden" aria-label="שנה את שם הקבוצה">שנה שם</button>
       <button id="btnGroupManage" class="hdr-text-btn hidden" type="button" aria-label="פתח ניהול קבוצה">ניהול קבוצה</button>
       <button id="btnLanguage" class="hdr-text-btn language-trigger" type="button" aria-label="בחירת שפה" aria-haspopup="dialog"><svg class="icon icon-tabler icon-tabler-language-hiragana tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-language-hiragana"></use></svg><span class="language-trigger-label">שפה</span></button>
+      <button id="btnAndroidApp" class="hdr-text-btn app-download-trigger" type="button" aria-label="הורדת אפליקציה לאנדרואיד" title="הורדת אפליקציה לאנדרואיד" aria-haspopup="dialog" aria-controls="androidAppAnnouncementModal"><svg class="icon icon-tabler icon-tabler-download tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-download"></use></svg><span class="app-download-trigger-label">אפליקציה</span></button>
       <button id="btnProfile" class="hdr-text-btn hdr-profile-btn" aria-label="פתח פרופיל">פרופיל</button>
       <button id="btnAdminDashboard" class="hdr-text-btn admin-dashboard-btn hidden" type="button" aria-label="פתח לוח ניהול" title="לוח ניהול"><svg class="icon icon-tabler icon-tabler-layout-dashboard tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-layout-dashboard"></use></svg><span id="adminDashboardLabel">לוח ניהול</span></button>
       <button id="btnNotifications" class="hdr-icon hidden" aria-label="התראות">
@@ -97,6 +98,7 @@
         <div class="auth-secondary-actions">
           <a id="btnAbout" href="about.html" class="auth-about-button">מי אנחנו</a>
           <button id="btnLanguageAuth" class="auth-language-trigger language-trigger" type="button" aria-label="בחירת שפה" aria-haspopup="dialog"><svg class="icon icon-tabler icon-tabler-language-hiragana tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-language-hiragana"></use></svg><span class="language-trigger-label">שפה</span></button>
+          <button id="btnAndroidAppAuth" class="auth-app-trigger app-download-trigger" type="button" aria-label="הורדת אפליקציה לאנדרואיד" title="הורדת אפליקציה לאנדרואיד" aria-haspopup="dialog" aria-controls="androidAppAnnouncementModal"><svg class="icon icon-tabler icon-tabler-download tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-download"></use></svg><span class="app-download-trigger-label">אפליקציה</span></button>
         </div>
 
         <div id="authError" class="msg-error hidden" role="alert"></div>
@@ -795,19 +797,19 @@
   <script src="vendor/jquery-3.7.1.min.js?v=3.7.1-full-1"></script>
   <script src="vendor/qrcode.min.js?v=1.0.0"></script>
   <script src="vendor/jsQR.js?v=1.4.0"></script>
-  <script src="i18n/he.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/en.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/zh.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/hi.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/es.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/fr.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/ar.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/bn.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/pt.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/ru.js?v=20261212-i18n-smtp-1"></script>
-  <script src="i18n/ur.js?v=20261212-i18n-smtp-1"></script>
+  <script src="i18n/he.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/en.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/zh.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/hi.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/es.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/fr.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/ar.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/bn.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/pt.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/ru.js?v=20261212-android-promo-2"></script>
+  <script src="i18n/ur.js?v=20261212-android-promo-2"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-  <script src="app.js?v=20261212-android-promo-1"></script>
+  <script src="app.js?v=20261212-android-promo-2"></script>
   </body>
   </html>

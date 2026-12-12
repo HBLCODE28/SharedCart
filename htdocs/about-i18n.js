@@ -89,6 +89,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'פחות הודעות, פחות בלבול, ויותר קניות משותפות מסודרות.',
     ctaButton: 'כניסה לסל שיתופי',
     androidAppDownload: "הורדת אפליקציה לאנדרואיד",
+    androidAppButton: "אפליקציה",
     androidAppHint: "קובץ APK לאנדרואיד — אם תתבקשו, אשרו התקנה מהדפדפן.",
     privacyLink: 'מדיניות פרטיות',
     termsLink: 'תנאי שימוש'
@@ -182,6 +183,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'Fewer messages, less confusion, and smoother shared shopping.',
     ctaButton: 'Open SharedCart',
     androidAppDownload: "Download Android App",
+    androidAppButton: "App",
     androidAppHint: "Android APK — if prompted, allow installation from your browser.",
     privacyLink: 'Privacy Policy',
     termsLink: 'Terms of Use'
@@ -275,6 +277,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'رسائل أقل، ارتباك أقل، وتسوق مشترك أكثر تنظيماً.',
     ctaButton: 'فتح سلة مشتركة',
     androidAppDownload: "تنزيل تطبيق أندرويد",
+    androidAppButton: "التطبيق",
     androidAppHint: "ملف APK لأندرويد — عند الطلب، اسمح بالتثبيت من المتصفح.",
     privacyLink: 'سياسة الخصوصية',
     termsLink: 'شروط الاستخدام'
@@ -368,6 +371,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'Menos mensajes, menos confusión y compras compartidas más fáciles.',
     ctaButton: 'Ir a SharedCart',
     androidAppDownload: "Descargar app para Android",
+    androidAppButton: "App",
     androidAppHint: "APK de Android — si se solicita, permite la instalación desde el navegador.",
     privacyLink: 'Política de privacidad',
     termsLink: 'Términos de uso'
@@ -461,6 +465,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'Moins de messages, moins d’oublis et des courses partagées plus fluides.',
     ctaButton: 'Ouvrir SharedCart',
     androidAppDownload: "Télécharger l’app Android",
+    androidAppButton: "App",
     androidAppHint: "APK Android — si demandé, autorisez l’installation depuis le navigateur.",
     privacyLink: 'Confidentialité',
     termsLink: 'Conditions d’utilisation'
@@ -554,6 +559,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'Menos mensagens, menos confusão e compras compartilhadas mais práticas.',
     ctaButton: 'Abrir SharedCart',
     androidAppDownload: "Baixar app para Android",
+    androidAppButton: "App",
     androidAppHint: "APK do Android — se solicitado, permita a instalação pelo navegador.",
     privacyLink: 'Política de Privacidade',
     termsLink: 'Termos de Uso'
@@ -647,6 +653,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'Меньше сообщений, меньше путаницы и удобные совместные покупки.',
     ctaButton: 'Открыть SharedCart',
     androidAppDownload: "Скачать приложение Android",
+    androidAppButton: "Приложение",
     androidAppHint: "APK для Android — при запросе разрешите установку из браузера.",
     privacyLink: 'Политика конфиденциальности',
     termsLink: 'Условия использования'
@@ -740,6 +747,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: '更少消息、更少混乱，让一起购物更轻松。',
     ctaButton: '进入 SharedCart',
     androidAppDownload: "下载安卓应用",
+    androidAppButton: "应用",
     androidAppHint: "安卓 APK — 如有提示，请允许浏览器安装应用。",
     privacyLink: '隐私政策',
     termsLink: '使用条款'
@@ -833,6 +841,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'कम संदेश, कम उलझन और आसान साझा खरीदारी।',
     ctaButton: 'SharedCart खोलें',
     androidAppDownload: "Android ऐप डाउनलोड करें",
+    androidAppButton: "ऐप",
     androidAppHint: "Android APK — पूछे जाने पर ब्राउज़र से इंस्टॉल करने की अनुमति दें।",
     privacyLink: 'गोपनीयता नीति',
     termsLink: 'उपयोग की शर्तें'
@@ -926,6 +935,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'কম মেসেজ, কম বিভ্রান্তি এবং গোছানো যৌথ কেনাকাটা।',
     ctaButton: 'SharedCart খুলুন',
     androidAppDownload: "অ্যান্ড্রয়েড অ্যাপ ডাউনলোড করুন",
+    androidAppButton: "অ্যাপ",
     androidAppHint: "অ্যান্ড্রয়েড APK — প্রয়োজনে ব্রাউজার থেকে ইনস্টল করার অনুমতি দিন।",
     privacyLink: 'গোপনীয়তা নীতি',
     termsLink: 'ব্যবহারের শর্তাবলি'
@@ -1019,6 +1029,7 @@ window.SharedCartAboutTranslations = {
     ctaSubtitle: 'کم پیغامات، کم الجھن اور منظم مشترکہ خریداری۔',
     ctaButton: 'SharedCart کھولیں',
     androidAppDownload: "اینڈرائیڈ ایپ ڈاؤن لوڈ کریں",
+    androidAppButton: "ایپ",
     androidAppHint: "اینڈرائیڈ APK — اگر پوچھا جائے تو براؤزر سے انسٹالیشن کی اجازت دیں۔",
     privacyLink: 'رازداری کی پالیسی',
     termsLink: 'استعمال کی شرائط'

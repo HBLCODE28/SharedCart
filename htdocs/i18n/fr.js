@@ -237,6 +237,7 @@
             "androidAppTitle": "SharedCart pour Android",
             "androidAppDesc": "Plus rapide, synchronisation hors ligne et notifications pop-up.",
             "androidAppDownload": "Télécharger l’app Android",
+            "androidAppButton": "App",
             "androidAppHint": "APK Android — si demandé, autorisez l’installation depuis le navigateur.",
             "manageMembers": "Gérer les membres",
             "manageContent": "Gérer le contenu",
