@@ -6,7 +6,10 @@ $auth = requireAuth();
 $uid = (int)$auth['sub'];
 $dbh = getDb();
 ensurePushSchema($dbh);
-ensureFcmSchema($dbh);
+if ('fcm' === $sub) {
+    if (!function_exists('ensureFcmSchema')) jsonError('Android push notifications are not configured', 503);
+    ensureFcmSchema($dbh);
+}
 if ('fcm' === $sub && 'register' === $id && 'POST' === $method) {
     $body = json_decode(file_get_contents('php://input'), true) ?? [];
     $token = trim((string)($body['token'] ?? ''));
