@@ -152,6 +152,18 @@
             "default": "एक त्रुटि पाई गई। पुनः प्रयास करें।"
         },
         "main": {
+            "profilePhoto": "प्रोफ़ाइल फ़ोटो",
+            "profilePhotoView": "फ़ोटो देखें",
+            "profilePhotoChoose": "फ़ोन से चुनें",
+            "profilePhotoCamera": "फ़ोटो लें",
+            "profilePhotoRemove": "फ़ोटो हटाएँ",
+            "profilePhotoRemoveConfirm": "इससे आपकी प्रोफ़ाइल फ़ोटो सर्वर से स्थायी रूप से हट जाएगी। इस कार्रवाई को वापस नहीं लिया जा सकता।",
+            "profilePhotoReplaceConfirm": "नई फ़ोटो चुनने पर प्रोफ़ाइल फ़ोटो स्थायी रूप से हट जाएगी, इस कार्रवाई को वापस नहीं लिया जा सकता।",
+            "profilePhotoFailed": "फ़ोटो अपडेट नहीं हुई। JPEG, PNG या WebP चुनें।",
+            "profilePhotoSaved": "फ़ोटो अपडेट हुई",
+            "profilePhotoCropTitle": "प्रोफ़ाइल फ़ोटो समायोजित करें",
+            "profilePhotoZoom": "ज़ूम",
+
             "siteTitle": "साझा कार्ट",
             "language": "भाषा",
             "chooseLanguage": "भाषा चुनें",

@@ -125,3 +125,12 @@ sample_data/
 .cache/
 tmp/
 temp/
+
+# Local QA outputs and generated release bundles
+/_CODEX/artifacts/
+/_CODEX/project_temp/
+/_CODEX/backups/
+/profile-photos/
+
+# This local QA configuration contains no application credentials.
+!/_CODEX/playwright/profile.config.cjs

@@ -152,6 +152,18 @@
             "default": "Une erreur s'est produite. Essayer à nouveau."
         },
         "main": {
+            "profilePhoto": "Photo de profil",
+            "profilePhotoView": "Voir la photo",
+            "profilePhotoChoose": "Choisir sur le téléphone",
+            "profilePhotoCamera": "Prendre une photo",
+            "profilePhotoRemove": "Supprimer la photo",
+            "profilePhotoRemoveConfirm": "Cela supprimera définitivement votre photo de profil du serveur. Cette action est irréversible.",
+            "profilePhotoReplaceConfirm": "Choisir une nouvelle photo supprimera définitivement la photo de profil, cette action est irréversible.",
+            "profilePhotoFailed": "Impossible de modifier la photo. Essayez JPEG, PNG ou WebP.",
+            "profilePhotoSaved": "Photo modifiée",
+            "profilePhotoCropTitle": "Ajuster la photo de profil",
+            "profilePhotoZoom": "Zoom",
+
             "siteTitle": "Panier partagé",
             "language": "Langue",
             "chooseLanguage": "Choisir la langue",

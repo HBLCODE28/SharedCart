@@ -152,6 +152,18 @@
             "default": "একটি ত্রুটি ঘটেছে. আবার চেষ্টা করুন"
         },
         "main": {
+            "profilePhoto": "প্রোফাইল ছবি",
+            "profilePhotoView": "ছবি দেখুন",
+            "profilePhotoChoose": "ফোন থেকে বাছুন",
+            "profilePhotoCamera": "ছবি তুলুন",
+            "profilePhotoRemove": "ছবি সরান",
+            "profilePhotoRemoveConfirm": "এটি সার্ভার থেকে আপনার প্রোফাইল ছবি স্থায়ীভাবে মুছে ফেলবে। এই কাজটি আর ফিরিয়ে আনা যাবে না।",
+            "profilePhotoReplaceConfirm": "নতুন ছবি বেছে নিলে প্রোফাইল ছবি স্থায়ীভাবে মুছে যাবে, এই কাজটি আর ফিরিয়ে আনা যাবে না।",
+            "profilePhotoFailed": "ছবি আপডেট করা যায়নি। JPEG, PNG বা WebP বাছুন।",
+            "profilePhotoSaved": "ছবি আপডেট হয়েছে",
+            "profilePhotoCropTitle": "প্রোফাইল ছবি ঠিক করুন",
+            "profilePhotoZoom": "জুম",
+
             "siteTitle": "শেয়ার্ড কার্ট",
             "language": "ভাষা",
             "chooseLanguage": "ভাষা বেছে নিন",

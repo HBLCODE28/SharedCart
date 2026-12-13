@@ -152,6 +152,18 @@
             "default": "Произошла ошибка. Попробуйте снова."
         },
         "main": {
+            "profilePhoto": "Фото профиля",
+            "profilePhotoView": "Посмотреть фото",
+            "profilePhotoChoose": "Выбрать с телефона",
+            "profilePhotoCamera": "Сделать фото",
+            "profilePhotoRemove": "Удалить фото",
+            "profilePhotoRemoveConfirm": "Фото профиля будет навсегда удалено с сервера. Это действие нельзя отменить.",
+            "profilePhotoReplaceConfirm": "Выбор нового фото навсегда удалит фото профиля, это действие нельзя отменить.",
+            "profilePhotoFailed": "Не удалось обновить фото. Выберите JPEG, PNG или WebP.",
+            "profilePhotoSaved": "Фото обновлено",
+            "profilePhotoCropTitle": "Настройка фото профиля",
+            "profilePhotoZoom": "Масштаб",
+
             "siteTitle": "Общая корзина",
             "language": "Язык",
             "chooseLanguage": "Выберите язык",

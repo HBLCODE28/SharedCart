@@ -152,6 +152,18 @@
             "default": "حدث خطأ. حاول ثانية."
         },
         "main": {
+            "profilePhoto": "صورة الملف الشخصي",
+            "profilePhotoView": "عرض الصورة",
+            "profilePhotoChoose": "اختيار من الهاتف",
+            "profilePhotoCamera": "التقاط صورة",
+            "profilePhotoRemove": "إزالة الصورة",
+            "profilePhotoRemoveConfirm": "سيؤدي هذا إلى حذف صورة ملفك الشخصي نهائيًا من الخادم. لا يمكن التراجع عن هذا الإجراء.",
+            "profilePhotoReplaceConfirm": "سيؤدي اختيار صورة جديدة إلى حذف صورة الملف الشخصي نهائيًا، ولا يمكن التراجع عن هذا الإجراء.",
+            "profilePhotoFailed": "تعذر تحديث الصورة. جرّب صورة JPEG أو PNG أو WebP.",
+            "profilePhotoSaved": "تم تحديث الصورة",
+            "profilePhotoCropTitle": "ضبط صورة الملف الشخصي",
+            "profilePhotoZoom": "تكبير",
+
             "siteTitle": "سلة مشتركة",
             "language": "اللغة",
             "chooseLanguage": "اختيار اللغة",
