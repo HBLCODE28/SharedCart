@@ -1215,6 +1215,16 @@ body.image-preview-open{overflow:hidden}
   border-radius:20px;
   background:#fff;
   box-shadow:0 24px 70px rgba(0,0,0,0.38);
+  touch-action:none;
+  user-select:none;
+  cursor:zoom-in;
+  transition:transform 0.08s ease-out;
+}
+.image-preview-image.is-zoomed{
+  cursor:grab;
+}
+.image-preview-image.is-zoomed:active{
+  cursor:grabbing;
 }
 .image-preview-title{
   max-width:100%;

@@ -744,6 +744,40 @@ let resetSessionEmail     = sessionStorage.getItem('cg_reset_email') || '';
 let pendingExistingItem   = null;
 let pendingNewItemImage   = null;
 let imagePreviewReturnFocus = null;
+let imagePreviewZoom = 1;
+let imagePreviewPanX = 0;
+let imagePreviewPanY = 0;
+
+function applyImagePreviewTransform() {
+    const $img = $('#imagePreviewImage');
+    if (!$img.length) return;
+    $img.css('transform', `translate(${imagePreviewPanX}px, ${imagePreviewPanY}px) scale(${imagePreviewZoom})`);
+    $img.toggleClass('is-zoomed', imagePreviewZoom > 1.01);
+}
+
+function resetImagePreviewZoom() {
+    imagePreviewZoom = 1;
+    imagePreviewPanX = 0;
+    imagePreviewPanY = 0;
+    applyImagePreviewTransform();
+}
+
+function setImagePreviewZoom(nextZoom) {
+    const clamped = Math.min(4, Math.max(1, Number(nextZoom) || 1));
+    imagePreviewZoom = clamped;
+    if (clamped <= 1.01) {
+        imagePreviewZoom = 1;
+        imagePreviewPanX = 0;
+        imagePreviewPanY = 0;
+    } else {
+        const imgEl = document.getElementById('imagePreviewImage');
+        const maxPanX = imgEl ? (imgEl.clientWidth * (clamped - 1)) / 2 : 0;
+        const maxPanY = imgEl ? (imgEl.clientHeight * (clamped - 1)) / 2 : 0;
+        imagePreviewPanX = Math.min(maxPanX, Math.max(-maxPanX, imagePreviewPanX));
+        imagePreviewPanY = Math.min(maxPanY, Math.max(-maxPanY, imagePreviewPanY));
+    }
+    applyImagePreviewTransform();
+}
 let profileReturnFocus      = null;
 let currentProfilePhoto = '';
 let profilePhotoBusy = false;
@@ -1511,6 +1545,7 @@ function showImagePreview(src, itemName, trigger) {
     if (!cleanSrc) return;
 
     imagePreviewReturnFocus = trigger || document.activeElement;
+    resetImagePreviewZoom();
     $('#imagePreviewImage')
         .attr('src', cleanSrc)
         .attr('alt', cleanName ? uiText('message067', [cleanName], [cleanName]) : uiText('message068'));
@@ -1528,6 +1563,7 @@ function hideImagePreview() {
 
     $modal.addClass('hidden');
     $modal.removeClass('kitchen-image-preview');
+    resetImagePreviewZoom();
     $('#imagePreviewImage').attr('src', '').attr('alt', '');
     $('body').removeClass('image-preview-open');
 
@@ -2048,6 +2084,87 @@ $('#imagePreviewClose').on('click', hideImagePreview);
 $('#imagePreviewModal').on('click', event => {
     if (event.target && event.target.id === 'imagePreviewModal') hideImagePreview();
 });
+(() => {
+    const modal = document.getElementById('imagePreviewModal');
+    const img = document.getElementById('imagePreviewImage');
+    if (!modal || !img) return;
+
+    modal.addEventListener('wheel', event => {
+        if (modal.classList.contains('hidden')) return;
+        event.preventDefault();
+        const factor = event.deltaY < 0 ? 1.18 : 1 / 1.18;
+        setImagePreviewZoom(imagePreviewZoom * factor);
+    }, { passive: false });
+
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let panStartX = 0;
+    let panStartY = 0;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+
+    const touchDist = touches => Math.hypot(
+        touches[0].clientX - touches[1].clientX,
+        touches[0].clientY - touches[1].clientY
+    );
+
+    img.addEventListener('dblclick', event => {
+        event.preventDefault();
+        setImagePreviewZoom(imagePreviewZoom > 1.05 ? 1 : 2.2);
+    });
+
+    img.addEventListener('mousedown', event => {
+        if (imagePreviewZoom <= 1.01) return;
+        event.preventDefault();
+        dragging = true;
+        dragStartX = event.clientX;
+        dragStartY = event.clientY;
+        panStartX = imagePreviewPanX;
+        panStartY = imagePreviewPanY;
+    });
+
+    window.addEventListener('mousemove', event => {
+        if (!dragging) return;
+        imagePreviewPanX = panStartX + (event.clientX - dragStartX);
+        imagePreviewPanY = panStartY + (event.clientY - dragStartY);
+        setImagePreviewZoom(imagePreviewZoom);
+    });
+
+    window.addEventListener('mouseup', () => { dragging = false; });
+
+    img.addEventListener('touchstart', event => {
+        if (event.touches.length === 2) {
+            event.preventDefault();
+            dragging = false;
+            pinchStartDist = touchDist(event.touches);
+            pinchStartZoom = imagePreviewZoom;
+        } else if (event.touches.length === 1 && imagePreviewZoom > 1.01) {
+            dragging = true;
+            dragStartX = event.touches[0].clientX;
+            dragStartY = event.touches[0].clientY;
+            panStartX = imagePreviewPanX;
+            panStartY = imagePreviewPanY;
+        }
+    }, { passive: false });
+
+    img.addEventListener('touchmove', event => {
+        if (event.touches.length === 2 && pinchStartDist > 0) {
+            event.preventDefault();
+            setImagePreviewZoom(pinchStartZoom * (touchDist(event.touches) / pinchStartDist));
+        } else if (event.touches.length === 1 && dragging && imagePreviewZoom > 1.01) {
+            event.preventDefault();
+            imagePreviewPanX = panStartX + (event.touches[0].clientX - dragStartX);
+            imagePreviewPanY = panStartY + (event.touches[0].clientY - dragStartY);
+            setImagePreviewZoom(imagePreviewZoom);
+        }
+    }, { passive: false });
+
+    img.addEventListener('touchend', event => {
+        if (event.touches.length < 2) pinchStartDist = 0;
+        if (event.touches.length === 0) dragging = false;
+    });
+})();
 
 
 function openReportModal(targetType, targetId, label, trigger) {
@@ -4031,6 +4148,24 @@ async function moveItemBetweenLists(itemId, toNotNeeded, { skipConfirm = false }
     return true;
 }
 
+function normalizeItemImagePath(imagePath) {
+    const raw = String(imagePath || '').trim();
+    if (!raw) return '';
+    if (/^(?:data:|blob:|https?:\/\/|\/)/i.test(raw)) return raw;
+    return '/' + raw.replace(/^\.\//, '');
+}
+
+function resolveItemImageUrl(item) {
+    const raw = String(item?.image_path || '').trim();
+    if (!raw) return '';
+    if (/^(?:data:|blob:|https?:\/\/|\/api\/)/i.test(raw)) return raw;
+    const itemId = Number(item?.id || 0);
+    if (itemId > 0) {
+        return `/api/items/${itemId}/image?v=${encodeURIComponent(raw)}`;
+    }
+    return normalizeItemImagePath(raw);
+}
+
 function buildRow(item) {
     const isDone = !!Number(item.is_completed);
     const isCreator = Number(currentUserId) === Number(item.created_by);
@@ -4112,22 +4247,29 @@ function buildRow(item) {
 
     const $titleWrap = $('<div class="item-title-wrap">');
     if (imagePath) {
+        const primarySrc = resolveItemImageUrl(item);
+        const fallbackSrc = normalizeItemImagePath(imagePath);
         const imageAlt = rawItemName ? uiText('message180', [rawItemName], [rawItemName]) : uiText('message181');
         const imageAria = rawItemName ? uiText('message182', [rawItemName], [rawItemName]) : uiText('message183');
         const $thumbImage = $('<img class="item-thumb">')
             .attr({
-                src: imagePath,
+                src: primarySrc,
                 alt: imageAlt
             })
             .on('error', function () {
-                $(this).closest('.item-thumb-button').remove();
+                const $img = $(this);
+                if (fallbackSrc && fallbackSrc !== $img.attr('src') && !$img.data('fallbackTried')) {
+                    $img.data('fallbackTried', true).attr('src', fallbackSrc);
+                    return;
+                }
+                $img.closest('.item-thumb-button').remove();
             });
 
         $('<button type="button" class="item-thumb-button">')
             .attr('aria-label', imageAria)
             .append($thumbImage)
             .on('click', function () {
-                showImagePreview(imagePath, rawItemName, this);
+                showImagePreview($thumbImage.attr('src') || primarySrc, rawItemName, this);
             })
             .appendTo($titleWrap);
     }
