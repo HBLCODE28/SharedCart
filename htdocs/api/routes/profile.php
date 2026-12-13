@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
+require_once __DIR__ . '/../profile_photo_helper.php';
 
 $auth = requireAuth();
 $uid  = (int)$auth['sub'];
@@ -93,7 +94,7 @@ function profileUnicodeLength(string $value): int {
 
 if ('GET' === $method && ('me' === $sub || '' === $sub)) {
     $stmt = $dbh->prepare(
-        'SELECT id, username, email, role, preferred_language, blocked_until, blocked_reason, created_at, last_login_at
+        'SELECT id, username, email, role, preferred_language, profile_image_path, blocked_until, blocked_reason, created_at, last_login_at
            FROM users
           WHERE id = :id AND deleted_at IS NULL
           LIMIT 1'
@@ -103,10 +104,57 @@ if ('GET' === $method && ('me' === $sub || '' === $sub)) {
     if (!$user) jsonError('User not found', 404);
     unset($user['blocked_reason']);
     $user['id'] = (int)$user['id'];
+    $user['profile_image_path'] = profilePhotoUrl($user['id'], $user['profile_image_path']);
     if ('admin' === (string)($user['role'] ?? 'user')) {
         $user['admin_path'] = ADMIN_CONSOLE_PATH;
     }
     jsonOut($user);
+}
+
+if ('photo' === $sub && in_array($method, ['GET', 'POST', 'DELETE'], true)) {
+    if ('GET' === $method) {
+        $target = filter_var($_GET['user_id'] ?? 0, FILTER_VALIDATE_INT);
+        if (!$target || $target < 1) jsonError('Photo not found', 404);
+        $stmt = $dbh->prepare('SELECT u.profile_image_path FROM users u
+            WHERE u.id = :target AND u.deleted_at IS NULL AND
+            (u.id = :viewer OR EXISTS (
+                SELECT 1 FROM group_members mine
+                JOIN group_members theirs ON theirs.group_id = mine.group_id
+                JOIN `groups` g ON g.id = mine.group_id AND g.deleted_at IS NULL
+                WHERE mine.user_id = :member AND theirs.user_id = u.id
+            )) LIMIT 1');
+        $stmt->execute([':target' => $target, ':viewer' => $uid, ':member' => $uid]);
+        $key = $stmt->fetchColumn();
+        $file = profilePhotoFile(is_string($key) ? $key : null);
+        if (!$file || !is_file($file)) jsonError('Photo not found', 404);
+        header('Content-Type: image/jpeg');
+        header('Cache-Control: private, no-store');
+        header('Content-Length: ' . filesize($file));
+        readfile($file);
+        exit;
+    }
+    if (!profilePhotoMutationAllowed($_SERVER)) jsonError('Forbidden', 403);
+    $newKey = null;
+    if ('POST' === $method) {
+        try { $newKey = saveProfilePhoto($_FILES['image'] ?? []); }
+        catch (InvalidArgumentException $e) { jsonError('Invalid profile photo', 422); }
+    }
+    try {
+        $dbh->beginTransaction();
+        $stmt = $dbh->prepare('SELECT profile_image_path FROM users WHERE id = :uid AND deleted_at IS NULL FOR UPDATE');
+        $stmt->execute([':uid' => $uid]);
+        $oldKey = $stmt->fetchColumn();
+        if (false === $oldKey) throw new RuntimeException('Profile unavailable');
+        $stmt = $dbh->prepare('UPDATE users SET profile_image_path = :photo WHERE id = :uid AND deleted_at IS NULL');
+        $stmt->execute([':photo' => $newKey, ':uid' => $uid]);
+        $dbh->commit();
+    } catch (Throwable $e) {
+        if ($dbh->inTransaction()) $dbh->rollBack();
+        deleteProfilePhoto($newKey);
+        throw $e;
+    }
+    deleteProfilePhoto(is_string($oldKey) ? $oldKey : null);
+    jsonOut(['profile_image_path' => profilePhotoUrl($uid, $newKey)]);
 }
 
 if ('PATCH' === $method && 'username' === $sub) {
@@ -264,6 +312,10 @@ if (('DELETE' === $method && ('me' === $sub || '' === $sub)) || ('POST' === $met
         if ($dbh->inTransaction()) $dbh->rollBack();
         throw $e;
     }
+    $photo = $dbh->prepare('SELECT profile_image_path FROM users WHERE id = :uid LIMIT 1');
+    $photo->execute([':uid' => $uid]);
+    $photoKey = $photo->fetchColumn();
+    deleteProfilePhoto(is_string($photoKey) ? $photoKey : null);
     clearAuthSessionCookie();
     jsonOut(['message' => 'Account deleted']);
 }

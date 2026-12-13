@@ -152,6 +152,18 @@
             "default": "An error occurred. Try again."
         },
         "main": {
+            "profilePhoto": "Profile photo",
+            "profilePhotoView": "View photo",
+            "profilePhotoChoose": "Choose from phone",
+            "profilePhotoCamera": "Take photo",
+            "profilePhotoRemove": "Remove photo",
+            "profilePhotoRemoveConfirm": "This will permanently delete your profile photo from the server. This action cannot be undone.",
+            "profilePhotoReplaceConfirm": "Choosing a new photo will permanently delete the profile photo, this action cannot be undone.",
+            "profilePhotoFailed": "Could not update photo. Try a JPEG, PNG or WebP image.",
+            "profilePhotoSaved": "Photo updated",
+            "profilePhotoCropTitle": "Adjust profile photo",
+            "profilePhotoZoom": "Zoom",
+
             "siteTitle": "SharedCart",
             "language": "Language",
             "chooseLanguage": "Choose language",

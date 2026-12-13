@@ -45,7 +45,7 @@ const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn'
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
-const SHARED_CART_FRONTEND_VERSION = '20261209-update-notice-auth-1';
+const SHARED_CART_FRONTEND_VERSION = '20261213-profile-1';
 const APP_UPDATE_NOTICE_KEY = 'sharedcart_update_notice_seen_1';
 const RECIPE_ANNOUNCEMENT_KEY = 'sharedcart_recipe_import_launch_v1_seen';
 const BROWSER_NOTIFICATION_NOTICE_KEY = 'sharedcart_browser_notification_notice_20261204_1';
@@ -363,7 +363,7 @@ function updateBrowserNotificationSettings(result = '') {
     if (statusKey === 'granted' || result === 'subscribed') statusKey = 'enabled';
     if (statusKey !== 'enabled' && statusKey !== 'default' && statusKey !== 'denied' && statusKey !== 'unsupported' && statusKey !== 'failed') statusKey = 'unsupported';
 
-    $('#browserNotificationTitle').text(browserNotificationText('title'));
+    $('#browserNotificationTitle, #browserNotificationsModalTitle').text(browserNotificationText('title'));
     $('#browserNotificationDescription').text(browserNotificationText('description'));
     let statusText = browserNotificationText(statusKey);
     if (statusKey === 'denied') statusText += ' ' + browserNotificationDeniedHelp();
@@ -469,7 +469,7 @@ function applyMainLanguage() {
     $('#btnShowForgotPassword').text(text.forgot);
     $('#btnRegister').text(text.register);
     $('#btnShowLogin').text(text.loginLink);
-    $('#btnProfile, #btnHomeProfileLabel, #mobileMenuProfile span:last-child').text(text.profile);
+    $('#mobileMenuProfile span:last-child').text(text.profile);
     $('#btnLogout, #mobileMenuLogout span:last-child').text(text.logout);
     $('#btnGroupsLogout span').text(uiText('message003'));
     $('#mobileMenuLeave span:last-child').text(text.leaveGroup);
@@ -501,7 +501,7 @@ function applyMainLanguage() {
     $('#joinPendingTitle').text(uiText('message016'));
     $('#btnPendingBack').text(uiText('message017'));
     $('#newItemName').attr({placeholder: text.itemPlaceholder, 'aria-label': text.itemPlaceholder});
-    $('#newItemQty').attr('aria-label', text.quantity);
+    $('#newItemQtyStepper').attr('aria-label', text.quantity);
     $('#addItemForm .add-btn').text(text.addItem).attr('aria-label', text.addItem);
     $('.nav-btn[data-tab="items"] span:last-child').text(text.list);
     $('.nav-btn[data-tab="activity"] span:last-child').text(text.history);
@@ -558,7 +558,8 @@ function applyMainLanguage() {
     $('#groupEmailNotificationsLabel').text(text.emailNotificationsLabel);
     $('#androidAppAnnouncementTitle').text(text.androidAppTitle || 'SharedCart for Android');
     $('#androidAppAnnouncementDesc, #profileAndroidAppDesc').text(text.androidAppDesc || '');
-    $('#btnDownloadAndroidAppAnnouncement, #profileAndroidAppLink').text(text.androidAppDownload || 'Download Android App').attr('href', ANDROID_APP_URL);
+    $('#btnDownloadAndroidAppAnnouncement').text(text.androidAppDownload || 'Download Android App').attr('href', ANDROID_APP_URL);
+    $('#profileAndroidAppLink').empty().append(tablerIcon('download'), document.createTextNode(text.androidAppDownload || 'Download Android App')).attr('href', ANDROID_APP_URL);
     $('#androidAppAnnouncementHint').text(text.androidAppHint || '');
     $('#androidAppAnnouncementClose').attr('aria-label', text.close);
     $('#btnAndroidApp, #btnAndroidAppAuth')
@@ -567,7 +568,7 @@ function applyMainLanguage() {
     $('#btnAndroidAppAuth').toggleClass('hidden', isStandaloneApp());
     $('#btnAndroidApp').toggleClass('hidden', isStandaloneApp() || !$('#btnBack').hasClass('hidden'));
     $('.app-download-trigger-label').text(text.androidAppButton || 'App');
-    $('#profileAndroidAppSection').toggleClass('hidden', isStandaloneApp());
+    $('#profileAndroidAppSection').toggleClass('hidden', !/Android/i.test(navigator.userAgent || '') || isStandaloneApp());
     $('#groupAdminMembersTitle').text(text.manageMembers);
     $('#groupAdminContentTitle').text(text.manageContent);
     $('#groupAdminContentDescription').text(text.manageContentDescription);
@@ -576,6 +577,19 @@ function applyMainLanguage() {
     $('#uiAlertOk').text(text.ok);
     $('#uiAlertCancel').text(text.cancel);
     $('#profileTitle').text(text.profile);
+    $('#profileLanguage').empty().append(tablerIcon('language-hiragana'), document.createTextNode(text.language + ' · ' + getLanguagePack().name));
+    $('#profileLogout').empty().append(tablerIcon('logout'), document.createTextNode(text.logout));
+    $('#profilePhotoPreview').attr('aria-label', text.profilePhotoView);
+    $('#profilePhotoEdit').attr('aria-label', text.profilePhoto);
+    $('#profileNameLabel').text(text.username);
+    $('#profilePhotoChoose').text(text.profilePhotoChoose);
+    $('#profilePhotoCamera').text(text.profilePhotoCamera);
+    $('#profilePhotoRemove').text(text.profilePhotoRemove);
+    $('#profileCropTitle').text(text.profilePhotoCropTitle);
+    $('#profileCropZoomLabel').text(text.profilePhotoZoom);
+    $('#profileCropSave').text(text.saveChanges);
+    $('#profileCropCancel').text(text.cancel);
+    $('#profileCropClose').attr('aria-label', text.close || text.cancel);
     $('.profile-description').text(text.profileDescription);
     $('#profileUsername').attr('placeholder', text.username);
     $('#btnSaveProfile').text(text.saveChanges);
@@ -613,8 +627,9 @@ function applyMainLanguage() {
     $('#profilePasswordTitle').text(text.accountSecurity);
     $('#profilePasswordModalTitle').text(text.changePassword);
     $('#profilePasswordModalClose').attr('aria-label', text.close || text.cancel);
+    $('#browserNotificationsModalClose').attr('aria-label', text.close || text.cancel);
     $('#profilePasswordIntro').text(text.passwordEmailIntro);
-    $('#btnStartProfilePasswordChange').text(text.changePassword);
+    $('#btnStartProfilePasswordChange').empty().append(tablerIcon('key'), document.createTextNode(text.changePassword));
     $('#profilePasswordCodeLabel').text(text.verificationCode);
     $('#btnVerifyProfilePasswordCode').text(text.verifyCode);
     $('#btnResendProfilePasswordCode').text(text.resend);
@@ -643,7 +658,7 @@ $('#groupMemberLimit').closest('label').contents().filter(function () { return t
     $('#groupAdminMembersEmpty').text(uiText('message042'));
     $('#groupAdminContentList').attr('aria-label', text.manageContent);
     $('#groupAdminContentEmpty').text(uiText('message043'));
-    $('#btnDeleteMyAccount').text(uiText('message044'));
+    $('#btnDeleteMyAccount').empty().append(tablerIcon('trash'), document.createTextNode(uiText('message044')));
     $('#itemActionImageText').text(uiText('message002'));
     $('#itemListTabs').attr('aria-label', uiText('message045'));
     $('#btnItemActionStapleInfo .item-action-text').text(uiText('message046'));
@@ -673,6 +688,8 @@ function loadCurrentProfile() {
             currentUserId = Number(profile.id) || null;
             if (currentUserId) sessionStorage.setItem(OFFLINE_ID_KEY, String(currentUserId));
             currentUsername = String(profile.username || '');
+            currentProfilePhoto = safeProfilePhoto(profile.profile_image_path);
+            renderProfilePhoto();
             currentUserEmail = String(profile.email || '').trim().toLowerCase();
             updateHomeProfileName();
             currentUserRole = String(profile.role || 'user');
@@ -728,6 +745,9 @@ let pendingExistingItem   = null;
 let pendingNewItemImage   = null;
 let imagePreviewReturnFocus = null;
 let profileReturnFocus      = null;
+let currentProfilePhoto = '';
+let profilePhotoBusy = false;
+let autoOpenSingleGroup = true;
 let commentsReturnFocus     = null;
 let commentsModalItemId     = null;
 let commentsModalItemName   = '';
@@ -839,7 +859,7 @@ function apiCall(method, endpoint, data) {
 
 function reportClientDiagnostic(type, payload = {}) {
     if (!hasAuthenticatedSession || type === 'frontend_exception' && payload.__reporting) return;
-    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v36-notification-notice', ...payload};
+    const body = {type, frontend_version: SHARED_CART_FRONTEND_VERSION, service_worker_version: 'sharedcart-shell-v65-profile', ...payload};
     // Diagnostic delivery is intentionally best-effort and never feeds its own failures back into telemetry.
     $.ajax({url: API + '/diagnostics', method:'POST', contentType:'application/json', data:JSON.stringify(body), timeout:4000, headers:{'X-Request-ID':createOfflineId()}});
 }
@@ -1368,6 +1388,7 @@ function hideStyledAlert(confirmed = false) {
 
 $(document).on('keydown', event => {
     if (event.key === 'Escape') {
+        if (!$('#imagePreviewModal').hasClass('hidden')) { hideImagePreview(); return; }
         if (!$('#appUpdateModal').hasClass('hidden')) {
             hideAppUpdateNotice();
             return;
@@ -1537,6 +1558,7 @@ function updateHomeProfileName() {
         ? uiText('message069', [currentUsername], [currentUsername])
         : uiText('message070');
     $('#homeProfileName').text(label);
+    $('#profileDisplayName').text(currentUsername);
 }
 
 function resetProfilePasswordFlow() {
@@ -1544,9 +1566,204 @@ function resetProfilePasswordFlow() {
     profilePasswordCodeSent = false;
     $('#profilePasswordCode, #profileNewPassword, #profilePasswordConfirm').val('');
     $('#profilePasswordVerification, #profilePasswordNewFields').addClass('hidden');
-    $('#btnStartProfilePasswordChange').removeClass('hidden').prop('disabled', false).text(uiText('message071'));
+    $('#btnStartProfilePasswordChange').removeClass('hidden').prop('disabled', false).empty().append(tablerIcon('key'), document.createTextNode(uiText('message071')));
     clearProfileFeedback();
 }
+
+function safeProfilePhoto(value) {
+    const photo = String(value || '');
+    return /^\/api\/profile\/photo\?user_id=[1-9][0-9]*&v=[a-f0-9]{32}$/.test(photo) ? photo : '';
+}
+
+function fillProfileAvatar($element, photo) {
+    $element.empty();
+    if (photo) {
+        $('<img>').attr({src: photo, alt: ''}).on('error', () => $element.empty().append(tablerIcon('user-check'))).appendTo($element);
+    } else $element.append(tablerIcon('user-check'));
+}
+
+function renderProfilePhoto() {
+    $('#btnProfile, #profilePhotoPreview').each(function () { fillProfileAvatar($(this), currentProfilePhoto); });
+    $('#profilePhotoRemove').toggleClass('hidden', !currentProfilePhoto);
+}
+
+async function cropProfilePhoto(file) {
+    const bitmap = await createImageBitmap(file);
+    const modal = $('#profileCropModal');
+    const canvas = document.getElementById('profileCropCanvas');
+    const viewport = document.getElementById('profileCropViewport');
+    const zoomInput = document.getElementById('profileCropZoom');
+    const size = 280;
+    const baseScale = Math.max(size / bitmap.width, size / bitmap.height);
+    let zoom = 1;
+    let tx = 0;
+    let ty = 0;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function clampOffsets() {
+        const scale = baseScale * zoom;
+        const maxTx = Math.max(0, (bitmap.width * scale - size) / 2);
+        const maxTy = Math.max(0, (bitmap.height * scale - size) / 2);
+        tx = Math.max(-maxTx, Math.min(maxTx, tx));
+        ty = Math.max(-maxTy, Math.min(maxTy, ty));
+    }
+
+    function draw() {
+        clampOffsets();
+        const ctx = canvas.getContext('2d');
+        const scale = baseScale * zoom;
+        const drawW = bitmap.width * scale;
+        const drawH = bitmap.height * scale;
+        const dx = (size - drawW) / 2 + tx;
+        const dy = (size - drawH) / 2 + ty;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(bitmap, dx, dy, drawW, drawH);
+    }
+
+    zoomInput.value = '1';
+    draw();
+    modal.removeClass('hidden');
+
+    return await new Promise(resolve => {
+        function cleanup(result) {
+            modal.addClass('hidden');
+            viewport.removeEventListener('pointerdown', onDown);
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            viewport.removeEventListener('wheel', onWheel);
+            zoomInput.removeEventListener('input', onZoom);
+            $('#profileCropSave').off('click.crop');
+            $('#profileCropCancel, #profileCropClose').off('click.crop');
+            bitmap.close();
+            resolve(result);
+        }
+
+        function onDown(e) {
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            viewport.setPointerCapture?.(e.pointerId);
+        }
+        function onMove(e) {
+            if (!dragging) return;
+            tx += e.clientX - lastX;
+            ty += e.clientY - lastY;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            draw();
+        }
+        function onUp() { dragging = false; }
+        function onZoom() {
+            zoom = Math.max(1, Math.min(3, Number(zoomInput.value) || 1));
+            draw();
+        }
+        function onWheel(e) {
+            e.preventDefault();
+            zoom = Math.max(1, Math.min(3, zoom + (e.deltaY < 0 ? 0.1 : -0.1)));
+            zoomInput.value = String(zoom);
+            draw();
+        }
+
+        viewport.addEventListener('pointerdown', onDown);
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        viewport.addEventListener('wheel', onWheel, { passive: false });
+        zoomInput.addEventListener('input', onZoom);
+
+        $('#profileCropCancel, #profileCropClose').on('click.crop', () => cleanup(null));
+        $('#profileCropSave').on('click.crop', () => {
+            clampOffsets();
+            const scale = baseScale * zoom;
+            const drawW = bitmap.width * scale;
+            const drawH = bitmap.height * scale;
+            const srcX = ((drawW - size) / 2 - tx) / scale;
+            const srcY = ((drawH - size) / 2 - ty) / scale;
+            const srcSize = size / scale;
+            const out = document.createElement('canvas');
+            out.width = 640;
+            out.height = 640;
+            const outCtx = out.getContext('2d');
+            outCtx.fillStyle = '#ffffff';
+            outCtx.fillRect(0, 0, 640, 640);
+            outCtx.drawImage(bitmap, srcX, srcY, srcSize, srcSize, 0, 0, 640, 640);
+            out.toBlob(blob => cleanup(blob || null), 'image/jpeg', 0.82);
+        });
+    });
+}
+
+async function changeProfilePhoto(file, remove = false) {
+    if (profilePhotoBusy || (!file && !remove)) return;
+    profilePhotoBusy = true;
+    const version = authStateVersion;
+    $('#profilePhotoChoose, #profilePhotoCamera, #profilePhotoRemove').prop('disabled', true);
+    clearProfileFeedback();
+    try {
+        let response;
+        if (remove) response = await apiCall('DELETE', '/profile/photo');
+        else {
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 20 * 1024 * 1024) throw new Error('Invalid photo');
+            if (currentProfilePhoto && !(await showStyledConfirm(mainText('profilePhotoReplaceConfirm'), mainText('profilePhoto'), mainText('confirm')))) return;
+            const blob = await cropProfilePhoto(file);
+            if (!blob) return;
+            const form = new FormData();
+            form.append('image', blob, 'profile.jpg');
+            response = await apiUpload('POST', '/profile/photo', form);
+        }
+        if (version !== authStateVersion) return;
+        currentProfilePhoto = safeProfilePhoto(response.profile_image_path);
+        renderProfilePhoto();
+        if (currentGroupId) loadMembers();
+        $('#profileMessage').text(mainText('profilePhotoSaved')).removeClass('hidden');
+    } catch (error) {
+        if (version === authStateVersion) $('#profileError').text(mainText('profilePhotoFailed')).removeClass('hidden');
+    } finally {
+        profilePhotoBusy = false;
+        $('#profilePhotoChoose, #profilePhotoCamera, #profilePhotoRemove').prop('disabled', false);
+    }
+}
+
+$('#profilePhotoChoose').on('click', () => $('#profilePhotoInput').val('').trigger('click'));
+$('#profilePhotoCamera').on('click', () => $('#profileCameraInput').val('').trigger('click'));
+$('#profilePhotoInput, #profileCameraInput').on('change', function () { changeProfilePhoto(this.files?.[0]); });
+$('#profilePhotoRemove').on('click', async () => {
+    if (!(await showStyledConfirm(mainText('profilePhotoRemoveConfirm'), mainText('profilePhotoRemove'), mainText('profilePhotoRemove')))) return;
+    changeProfilePhoto(null, true);
+});
+$('#profilePhotoPreview').on('click', function () {
+    if (currentProfilePhoto) { showImagePreview(currentProfilePhoto, currentUsername, this); $('#imagePreviewImage').attr('alt', mainText('profilePhoto')); }
+    else $('#profilePhotoEdit').trigger('click');
+});
+$('#profilePhotoEdit').on('click', function () {
+    const expanded = $(this).attr('aria-expanded') !== 'true';
+    $(this).attr('aria-expanded', String(expanded));
+    $('#profilePhotoActions').toggleClass('hidden', !expanded);
+});
+$('#profileNameEdit').on('click', function () {
+    $('#profileNameFields').removeClass('hidden');
+    $(this).attr('aria-expanded', 'true');
+    $('#profileUsername').val(currentUsername).trigger('focus').trigger('select');
+});
+$('#profileLanguage').on('click', function () { showLanguageModal(this); });
+$('#btnOpenBrowserNotifications').on('click', function () {
+    updateBrowserNotificationSettings();
+    $('#profileModal').addClass('hidden');
+    $('#browserNotificationsModal').removeClass('hidden');
+    $('#browserNotificationsModalClose').trigger('focus');
+});
+$('#browserNotificationsModalClose').on('click', () => {
+    $('#browserNotificationsModal').addClass('hidden');
+    $('#profileModal').removeClass('hidden');
+    $('#btnOpenBrowserNotifications').trigger('focus');
+});
+$('#browserNotificationsModal').on('click', function (e) {
+    if (e.target === this) $('#browserNotificationsModalClose').trigger('click');
+});
+$('#profileLogout').on('click', () => $('#btnLogout').trigger('click'));
 
 function showProfileModal(trigger) {
     profileReturnFocus = trigger || document.activeElement;
@@ -1554,9 +1771,13 @@ function showProfileModal(trigger) {
     resetProfilePasswordFlow();
     updateBrowserNotificationSettings();
     $('#profileUsername').val(currentUsername || '');
+    $('#profileDisplayName').text(currentUsername);
+    $('#profileNameFields, #profilePhotoActions').addClass('hidden');
+    $('#profileNameEdit, #profilePhotoEdit').attr('aria-expanded', 'false');
     $('#profileModal').removeClass('hidden');
     $('body').addClass('profile-modal-open');
-    setTimeout(() => $('#profileUsername').trigger('focus').trigger('select'), 0);
+    renderProfilePhoto();
+    setTimeout(() => $('#profileClose').trigger('focus'), 0);
 }
 
 function hideProfileModal() {
@@ -1598,6 +1819,8 @@ function saveProfileUsername() {
         .done(response => {
             currentUsername = String(response.username || username);
             $('#profileUsername').val(currentUsername);
+            $('#profileNameFields').addClass('hidden');
+            $('#profileNameEdit').attr('aria-expanded', 'false').trigger('focus');
             updateHomeProfileName();
             $('#profileMessage').text(uiText('message076')).removeClass('hidden');
             if (currentGroupId) loadMembers();
@@ -1638,7 +1861,7 @@ function requestProfilePasswordCode() {
             return;
         }
         const $buttons = $('#btnStartProfilePasswordChange, #btnResendProfilePasswordCode').prop('disabled', true);
-        $('#btnStartProfilePasswordChange').text(uiText('message079'));
+        $('#btnStartProfilePasswordChange').empty().append(tablerIcon('key'), document.createTextNode(uiText('message079')));
         apiCall('POST', '/auth/forgot-password', { email: currentUserEmail })
             .done(() => {
                 profilePasswordResetToken = '';
@@ -1653,7 +1876,7 @@ function requestProfilePasswordCode() {
             .fail(xhr => showError(apiErr(xhr)))
             .always(() => {
                 $buttons.prop('disabled', false);
-                $('#btnStartProfilePasswordChange').text(uiText('message071'));
+                $('#btnStartProfilePasswordChange').empty().append(tablerIcon('key'), document.createTextNode(uiText('message071')));
             });
     };
 
@@ -1755,7 +1978,8 @@ function confirmProfilePasswordChange() {
         .always(() => $button.prop('disabled', false).text(uiText('message094')));
 }
 
-$('#profileClose, #btnCancelProfile').on('click', hideProfileModal);
+$('#profileClose').on('click', hideProfileModal);
+$('#btnCancelProfile').on('click', () => { $('#profileNameFields').addClass('hidden'); $('#profileNameEdit').attr('aria-expanded', 'false').trigger('focus'); });
 $('#profileModal').on('click', event => {
     if (event.target && event.target.id === 'profileModal') hideProfileModal();
 });
@@ -2245,6 +2469,10 @@ function getToken() {
 }
 function clearToken() {
     authStateVersion += 1;
+    currentProfilePhoto = '';
+    autoOpenSingleGroup = true;
+    renderProfilePhoto();
+    hideProfileModal();
     hasAuthenticatedSession = false;
     resetJoinExpiryNotices();
     currentUserId = null;
@@ -2282,7 +2510,7 @@ function setHeader(title, showBack, canRename = false) {
     $('#hdrTitle').text(title);
     $('#btnBack').toggleClass('hidden', !showBack);
     $('#btnGroupMenu').toggleClass('hidden', !showBack);
-    $('#btnProfile').toggleClass('hidden', !showBack);
+    $('#btnProfile').removeClass('hidden');
     $('#btnAndroidApp').toggleClass('hidden', showBack || isStandaloneApp());
     $('#btnRenameGroup').toggleClass('hidden', !showBack || !canRename);
     $('#mobileMenuRename').toggleClass('hidden', !showBack || !canRename);
@@ -2744,6 +2972,10 @@ $('#btnLogout').on('click', async () => {
     currentGroupCanRename = false;
     currentUserRole = 'user';
     currentUserEmail = '';
+    currentProfilePhoto = '';
+    renderProfilePhoto();
+    autoOpenSingleGroup = true;
+    hideProfileModal();
     updateHomeProfileName();
     currentAdminPath = '';
     updateAdminDashboardButton();
@@ -2799,6 +3031,14 @@ function loadGroups() {
                 $('#groupList').empty();
                 alert(uiText('message148'));
                 return;
+            }
+            if (autoOpenSingleGroup) {
+                autoOpenSingleGroup = false;
+                if (groups.length === 1) {
+                    const group = groups[0];
+                    showItems(group.id, group.name, group.can_rename, group.can_delete);
+                    return;
+                }
             }
             renderGroups(groups);
         })
@@ -3578,6 +3818,7 @@ function showItems(groupId, groupName, canRename = false, canDelete = false) {
 }
 
 $('#btnBack').on('click', () => {
+    autoOpenSingleGroup = false;
     stopPoll();
     currentGroupId = null;
     currentGroupCanRename = false;
@@ -3688,9 +3929,17 @@ function renderSuggestions(suggestions) {
         });
 }
 
+function setNewItemQty(nextQty) {
+    const qty = Math.min(10, Math.max(1, parseInt(nextQty, 10) || 1));
+    $('#newItemQty').val(qty);
+    $('#newItemQtyValue').text(qty);
+    $('#btnQtyDown').prop('disabled', qty <= 1);
+    $('#btnQtyUp').prop('disabled', qty >= 10);
+}
+
 function resetNewItemComposer() {
     $('#newItemName').val('');
-    $('#newItemQty').val(1);
+    setNewItemQty(1);
     $('#newItemImage').val('');
     $('#newItemStaple').prop('checked', false);
     pendingNewItemImage = null;
@@ -3884,26 +4133,29 @@ function buildRow(item) {
     }
 
     const itemQuantity = Math.max(0, Number(item.quantity) || 0);
+    const hideQtyAdjust = isDone || isNotNeeded;
     const canDecreaseQuantity = isCreator ? itemQuantity > 1 : myContributionQty > 0;
     const $minus = $('<button type="button" class="qty-btn minus">')
         .attr('aria-label', uiText('message184'))
         .append(tablerIcon('minus'))
-        .toggleClass('hidden', isDone || !canDecreaseQuantity)
-        .prop('disabled', isDone || !canDecreaseQuantity)
+        .toggleClass('hidden', hideQtyAdjust || !canDecreaseQuantity)
+        .prop('disabled', hideQtyAdjust || !canDecreaseQuantity)
         .on('click', () => adjustContribution(item.id, -1));
 
     const $plus = $('<button type="button" class="qty-btn plus">')
         .attr('aria-label', uiText('message185'))
         .append(tablerIcon('plus'))
-        .prop('disabled', isDone || totalRemaining <= 0)
-        .toggleClass('hidden', isDone)
+        .prop('disabled', hideQtyAdjust || totalRemaining <= 0)
+        .toggleClass('hidden', hideQtyAdjust)
         .on('click', () => adjustContribution(item.id, 1));
 
-    const $qtyControl = $('<div class="qty-control">').append(
-        $minus,
-        $('<span class="item-qty" aria-live="polite">').text('×' + item.quantity),
-        $plus
-    );
+    const $qtyControl = $('<div class="qty-control">')
+        .toggleClass('hidden', hideQtyAdjust && itemQuantity <= 1)
+        .append(
+            $minus,
+            $('<span class="item-qty" aria-live="polite">').text('×' + item.quantity),
+            $plus
+        );
 
     const $nameAndActions = $('<div class="item-name-and-actions">')
         .toggleClass('image-only', isImageOnly);
@@ -3920,12 +4172,10 @@ function buildRow(item) {
     const $body = $('<div class="item-body">').append($head);
     if (rawItemName) $body.append($sub);
     const $moveButton = $('<button type="button" class="item-move-btn">')
-        .append(tablerIcon('refresh'), $('<span>').text(isNotNeeded ? uiText('message120') : uiText('message168')))
+        .append(tablerIcon('refresh'), $('<span>').text(isNotNeeded ? uiText('message167') : uiText('message168')))
         .attr('aria-label', isNotNeeded ? uiText('message189') : uiText('message190'))
         .on('click', () => moveItemBetweenLists(item.id, !isNotNeeded));
-    // Put the transfer action immediately after the title and author details.
-    $body.append($moveButton);
-    if (commentCount > 0 && latestComment && !isNotNeeded) {
+    if (commentCount > 0 && latestComment) {
         const $chip = $('<button type="button" class="item-note-chip">')
             .attr('aria-label', uiText('message187', [actionName], [actionName]))
             .append(tablerIcon('message-circle'),
@@ -3934,6 +4184,8 @@ function buildRow(item) {
         $body.append($chip);
     }
     if (item._pending) $body.append($('<span class="item-pending-label">').text(item._pending));
+    const $leadTop = $('<div class="item-lead-top">').append($check, $itemActions);
+    const $leadControls = $('<div class="item-lead-controls">').append($leadTop, $moveButton);
     // Keep quantity controls as a direct row child. In the RTL row this places
     // them at the far left, away from the item name on the right.
     const $row = $('<li class="item-row">')
@@ -3942,7 +4194,7 @@ function buildRow(item) {
         .toggleClass('staple-item', isStaple)
         .toggleClass('not-needed-item', isNotNeeded)
         .toggleClass('pending-sync', !!item._pending)
-        .append($check, $itemActions, $body, $qtyControl);
+        .append($leadControls, $body, $qtyControl);
     if (item._temporary || !navigator.onLine) {
         // Quantity, comment editing and image upload are online-only.
         $qtyControl.find('button').prop('disabled', true);
@@ -3981,6 +4233,10 @@ function handleExistingItemConflict(xhr, name, quantity, isNotNeeded) {
     }
     return true;
 }
+
+$('#btnQtyDown').on('click', () => setNewItemQty((parseInt($('#newItemQty').val(), 10) || 1) - 1));
+$('#btnQtyUp').on('click', () => setNewItemQty((parseInt($('#newItemQty').val(), 10) || 1) + 1));
+setNewItemQty(1);
 
 $('#addItemForm').on('submit', event => {
     event.preventDefault();
@@ -4452,7 +4708,11 @@ function renderMembers(members) {
             $('<div class="member-role">').text(labels.join(' - ') || uiText('message226'))
         );
 
-        const $row = $('<li class="member-row">').append($details);
+        const photo = safeProfilePhoto(member.profile_image_path);
+        const $avatar = $('<button type="button" class="profile-avatar member-avatar">').attr('aria-label', mainText('profilePhotoView') + ' · ' + member.username).prop('disabled', !photo);
+        fillProfileAvatar($avatar, photo);
+        $avatar.on('click', function () { showImagePreview(photo, member.username, this); $('#imagePreviewImage').attr('alt', mainText('profilePhoto')); });
+        const $row = $('<li class="member-row">').append($avatar, $details);
         const $actions = $('<div class="member-actions">');
 
         if (Number(member.id) !== Number(currentUserId)) {
@@ -5415,3 +5675,18 @@ $('#btnDownloadAndroidAppAnnouncement').on('click', () => {
 $('#androidAppAnnouncementModal').on('click', event => {
     if (event.target && event.target.id === 'androidAppAnnouncementModal') hideAndroidAppAnnouncement();
 });
+
+ document.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const overlays = ['imagePreviewModal', 'languageModal', 'profilePasswordModal', 'profileModal'];
+    const modal = overlays.map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
+    if (!modal) return;
+    const nodes = [...modal.querySelectorAll('button:not(:disabled), input:not(:disabled), a[href], select')].filter(el => el.getClientRects().length && el.type !== 'hidden');
+    if (!nodes.length) return;
+    const first = nodes[0], last = nodes[nodes.length - 1];
+    if (!modal.contains(document.activeElement) || event.shiftKey && document.activeElement === first || !event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        (event.shiftKey ? last : first).focus();
+    }
+ }, true);

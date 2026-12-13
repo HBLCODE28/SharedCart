@@ -152,6 +152,18 @@
             "default": "אירעה שגיאה. נסו שוב."
         },
         "main": {
+            "profilePhoto": "תמונת פרופיל",
+            "profilePhotoView": "צפייה בתמונה",
+            "profilePhotoChoose": "בחירה מהגלריה",
+            "profilePhotoCamera": "צילום תמונה",
+            "profilePhotoRemove": "הסרת תמונה",
+            "profilePhotoRemoveConfirm": "פעולה זו תמחק את תמונת הפרופיל שלך לצמיתות מהשרת. לא ניתן לבטל פעולה זו.",
+            "profilePhotoReplaceConfirm": "בחירת תמונה חדשה תמחק לצמיתות את תמונת הפרופיל, לא ניתן לבטל פעולה זו.",
+            "profilePhotoFailed": "לא ניתן לעדכן תמונה. נסו תמונת JPEG, PNG או WebP.",
+            "profilePhotoSaved": "התמונה עודכנה",
+            "profilePhotoCropTitle": "התאמת תמונת פרופיל",
+            "profilePhotoZoom": "זום",
+
             "siteTitle": "סל שיתופי",
             "language": "שפה",
             "chooseLanguage": "בחירת שפה",

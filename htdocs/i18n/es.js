@@ -152,6 +152,18 @@
             "default": "Se produjo un error. Intentar otra vez."
         },
         "main": {
+            "profilePhoto": "Foto de perfil",
+            "profilePhotoView": "Ver foto",
+            "profilePhotoChoose": "Elegir del teléfono",
+            "profilePhotoCamera": "Tomar foto",
+            "profilePhotoRemove": "Eliminar foto",
+            "profilePhotoRemoveConfirm": "Esto eliminará permanentemente tu foto de perfil del servidor. Esta acción no se puede deshacer.",
+            "profilePhotoReplaceConfirm": "Elegir una nueva foto eliminará permanentemente la foto de perfil, esta acción no se puede deshacer.",
+            "profilePhotoFailed": "No se pudo actualizar la foto. Prueba JPEG, PNG o WebP.",
+            "profilePhotoSaved": "Foto actualizada",
+            "profilePhotoCropTitle": "Ajustar foto de perfil",
+            "profilePhotoZoom": "Zoom",
+
             "siteTitle": "Carrito compartido",
             "language": "Idioma",
             "chooseLanguage": "Elegir idioma",

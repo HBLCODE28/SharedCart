@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
+require_once __DIR__ . '/../profile_photo_helper.php';
 require_once __DIR__ . '/../join_request_helper.php';
 
 $auth = requireAuth();
@@ -35,7 +36,7 @@ if ('management' === $sub && null !== $id && 'GET' === $method) {
     if (!groupCanManage($dbh, $id, $uid)) jsonError('Only group managers can manage it', 403);
 
     $membersStmt = $dbh->prepare(
-        'SELECT u.id, u.username, gm.joined_at, (u.id = g.created_by) AS is_creator,
+        'SELECT u.id, u.username, u.profile_image_path, gm.joined_at, (u.id = g.created_by) AS is_creator,
                 EXISTS(SELECT 1 FROM group_managers m WHERE m.group_id = gm.group_id AND m.user_id = gm.user_id) AS is_manager
            FROM group_members gm
            JOIN users u ON u.id = gm.user_id AND u.deleted_at IS NULL
@@ -47,6 +48,7 @@ if ('management' === $sub && null !== $id && 'GET' === $method) {
     $members = array_map(static fn(array $member): array => [
         'id' => (int)$member['id'],
         'username' => (string)$member['username'],
+        'profile_image_path' => profilePhotoUrl((int)$member['id'], $member['profile_image_path']),
         'joined_at' => $member['joined_at'],
         'is_creator' => (bool)$member['is_creator'],
         'is_manager' => (bool)$member['is_manager'],
@@ -224,7 +226,7 @@ if ('members' === $sub && null !== $id && 'GET' === $method) {
 
     $creatorId = (int)$group['created_by'];
     $stmt = $dbh->prepare(
-        'SELECT u.id, u.username, gm.joined_at, (u.id = g.created_by) AS is_creator
+        'SELECT u.id, u.username, u.profile_image_path, gm.joined_at, (u.id = g.created_by) AS is_creator
            FROM group_members gm
            JOIN users u ON u.id = gm.user_id AND u.deleted_at IS NULL
            JOIN `groups` g ON g.id = gm.group_id AND g.deleted_at IS NULL
@@ -235,6 +237,7 @@ if ('members' === $sub && null !== $id && 'GET' === $method) {
     $members = array_map(static fn(array $member): array => [
         'id' => (int)$member['id'],
         'username' => (string)$member['username'],
+        'profile_image_path' => profilePhotoUrl((int)$member['id'], $member['profile_image_path']),
         'joined_at' => $member['joined_at'],
         'is_creator' => (bool)$member['is_creator'],
     ], $stmt->fetchAll());

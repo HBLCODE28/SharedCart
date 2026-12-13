@@ -152,6 +152,18 @@
             "default": "ایک خرابی پیش آگئی۔ دوبارہ کوشش کریں۔"
         },
         "main": {
+            "profilePhoto": "پروفائل تصویر",
+            "profilePhotoView": "تصویر دیکھیں",
+            "profilePhotoChoose": "فون سے منتخب کریں",
+            "profilePhotoCamera": "تصویر لیں",
+            "profilePhotoRemove": "تصویر ہٹائیں",
+            "profilePhotoRemoveConfirm": "اس سے آپ کی پروفائل تصویر سرور سے مستقل طور پر حذف ہو جائے گی۔ اس عمل کو واپس نہیں لیا جا سکتا۔",
+            "profilePhotoReplaceConfirm": "نئی تصویر منتخب کرنے سے پروفائل تصویر مستقل طور پر حذف ہو جائے گی، اس عمل کو واپس نہیں لیا جا سکتا۔",
+            "profilePhotoFailed": "تصویر اپ ڈیٹ نہیں ہوئی۔ JPEG، PNG یا WebP منتخب کریں۔",
+            "profilePhotoSaved": "تصویر اپ ڈیٹ ہو گئی",
+            "profilePhotoCropTitle": "پروفائل تصویر ایڈجسٹ کریں",
+            "profilePhotoZoom": "زوم",
+
             "siteTitle": "مشترکہ کارٹ",
             "language": "زبان",
             "chooseLanguage": "زبان منتخب کریں",

@@ -152,6 +152,18 @@
             "default": "发生错误。再试一次。"
         },
         "main": {
+            "profilePhoto": "个人头像",
+            "profilePhotoView": "查看照片",
+            "profilePhotoChoose": "从手机选择",
+            "profilePhotoCamera": "拍照",
+            "profilePhotoRemove": "移除照片",
+            "profilePhotoRemoveConfirm": "这会将您的个人资料照片从服务器中永久删除。此操作无法撤销。",
+            "profilePhotoReplaceConfirm": "选择新照片将永久删除个人资料照片，此操作无法撤销。",
+            "profilePhotoFailed": "无法更新照片。请尝试 JPEG、PNG 或 WebP 图片。",
+            "profilePhotoSaved": "照片已更新",
+            "profilePhotoCropTitle": "调整个人资料照片",
+            "profilePhotoZoom": "缩放",
+
             "siteTitle": "共享购物车",
             "language": "语言",
             "chooseLanguage": "选择语言",

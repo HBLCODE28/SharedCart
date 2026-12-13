@@ -171,3 +171,11 @@ The application includes authentication, content moderation, audit records, requ
 No license has been selected. All rights reserved; do not redistribute without the owner’s permission.
 
 Native Android clients support renewable 90-day sessions; see [Android sessions and deployment](_CODEX/ANDROID_SESSIONS.md).
+
+## Profile photos and Android update release (2026-12-13)
+
+The header profile avatar replaces the authenticated language button on both home and group screens. Profile offers a large photo preview, camera/gallery/removal, name editing, language and the existing account actions. Member photos are shown beside names. A fresh page with exactly one group opens its list; returning home remains on home until the next startup.
+
+Apply `migrations/20261213_profile_photo.sql` once before deploying the new profile/groups routes. PHP GD is required. Private photo files live in `profile-photos/` beside `htdocs/`, created by the PHP worker; deploy only `htdocs/` as the web document root. Reads go through the authenticated API and require ownership or membership in a current shared group. JPEG/PNG/WebP uploads are re-encoded to a maximum 640px JPEG without EXIF data. Replacing or deleting a photo removes its previous file.
+
+See [_CODEX/PROFILE_RELEASE.md](_CODEX/PROFILE_RELEASE.md) for activation, exact files, and QA commands. All tests, screenshots, fixture state, reports and release staging under `_CODEX/` are local tooling and must not be uploaded as a directory. The generated release folder contains only the files explicitly intended for the server.
