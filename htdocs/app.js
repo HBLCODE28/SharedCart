@@ -4121,7 +4121,10 @@ function updateItemListTabs() {
     const addLabel = isNotNeeded ? uiText('message171') : uiText('message172');
     $('#addItemForm').attr('aria-label', addLabel);
     $('#addItemForm .add-btn').attr({'aria-label': addLabel, title: addLabel});
-    $('#newItemName').attr('placeholder', isNotNeeded ? uiText('message173') : mainText('itemPlaceholder'));
+    const addPlaceholder = isNotNeeded
+        ? uiText('message173')
+        : (normalizeLanguage(currentLanguage) === 'he' ? 'הוספת פריט חדש...' : mainText('itemPlaceholder'));
+    $('#newItemName').attr('placeholder', addPlaceholder);
 }
 
 function selectItemListTab(tab, focusTab = false) {
@@ -4398,7 +4401,7 @@ function buildRow(item) {
     const $minus = $('<button type="button" class="qty-btn minus">')
         .attr('aria-label', uiText('message184'))
         .append(tablerIcon('minus'))
-        .toggleClass('hidden', hideQtyAdjust || !canDecreaseQuantity)
+        .toggleClass('hidden', hideQtyAdjust)
         .prop('disabled', hideQtyAdjust || !canDecreaseQuantity)
         .on('click', () => adjustContribution(item.id, -1));
 
