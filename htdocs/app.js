@@ -2539,15 +2539,11 @@ $('#mobileMenuLogout').on('click', () => {
     $('#btnLogout').trigger('click');
 });
 
-// Keep the fixed composer directly above the real rendered navigation height.
+// Keep the fixed composer directly above the bottom edge.
 function syncFixedUiOffsets() {
-    const nav = document.getElementById('bottomNav');
     const addBar = document.getElementById('addItemForm');
     const header = document.getElementById('appHeader');
-    const compactMobileMenu = window.matchMedia('(max-width: 600px)').matches;
-    const navHeight = !compactMobileMenu && nav && !nav.classList.contains('hidden')
-        ? Math.ceil(nav.getBoundingClientRect().height)
-        : 0;
+    const navHeight = 0;
     const addBarHeight = addBar && !addBar.closest('.screen')?.classList.contains('hidden')
         ? Math.ceil(addBar.getBoundingClientRect().height)
         : 0;
@@ -2623,8 +2619,13 @@ function showScreen(id) {
 }
 
 function setHeader(title, showBack, canRename = false) {
-    $('#appHeader').removeClass('hidden');
-    $('#hdrTitle').text(title);
+    $('#appHeader').removeClass('hidden').toggleClass('in-group', !!showBack);
+    const $hdrTitle = $('#hdrTitle').text(title).toggleClass('is-clickable', !!showBack);
+    if (showBack) {
+        $hdrTitle.attr({ role: 'button', tabindex: '0', 'aria-label': uiText('back') });
+    } else {
+        $hdrTitle.removeAttr('role tabindex aria-label');
+    }
     $('#btnBack').toggleClass('hidden', !showBack);
     $('#btnGroupMenu').toggleClass('hidden', !showBack);
     $('#btnProfile').removeClass('hidden');
@@ -2634,6 +2635,15 @@ function setHeader(title, showBack, canRename = false) {
     if (!showBack) closeMobileGroupMenu();
     requestAnimationFrame(syncFixedUiOffsets);
 }
+
+$('#hdrTitle').on('click', () => {
+    if (currentGroupId) $('#btnBack').trigger('click');
+}).on('keydown', event => {
+    if (currentGroupId && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        $('#btnBack').trigger('click');
+    }
+});
 
 // Auth
 const authFieldConfig = {
@@ -4196,7 +4206,7 @@ function buildRow(item) {
         .attr('aria-label', isNotNeeded ? uiText('message120') : (isDone ? uiText('message175') : uiText('message176')));
     if (!isNotNeeded) $check.attr('aria-pressed', isDone);
     if (isNotNeeded) {
-        $check.addClass('item-return-check').append(tablerIcon('refresh'))
+        $check.addClass('item-return-check').append(tablerIcon('plus'))
             .on('click', () => moveItemBetweenLists(item.id, false));
     } else {
         if (isDone) $check.append(tablerIcon('check'));
@@ -4327,7 +4337,7 @@ function buildRow(item) {
     }
     if (item._pending) $body.append($('<span class="item-pending-label">').text(item._pending));
     const $leadTop = $('<div class="item-lead-top">').append($check, $itemActions);
-    const $leadControls = $('<div class="item-lead-controls">').append($leadTop, $moveButton);
+    const $leadControls = $('<div class="item-lead-controls">').append($leadTop, isNotNeeded ? null : $moveButton);
     // Keep quantity controls as a direct row child. In the RTL row this places
     // them at the far left, away from the item name on the right.
     const $row = $('<li class="item-row">')
