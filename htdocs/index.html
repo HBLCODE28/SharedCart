@@ -295,23 +295,45 @@
         <p id="emptyState" class="empty-state hidden"><span>ריק לי מידי...</span></p>
       </div>
 
+      <div id="undoToast" class="undo-toast hidden" role="status" aria-live="polite">
+        <span id="undoToastText" class="undo-toast-text"></span>
+        <button id="btnUndoTransfer" type="button" class="undo-toast-btn">ביטול</button>
+      </div>
+
       <form id="addItemForm" class="add-bar" aria-label="הוסף פריט">
-    <button type="submit" class="btn-primary add-btn" aria-label="הוסף פריט">הוסף פריט</button>
-        <input type="text" id="newItemName" list="itemSuggestions" placeholder="שם פריט (לא חובה עם תמונה)" maxlength="200" autocomplete="off" aria-label="שם פריט (לא חובה עם תמונה)">
-        <div class="qty-stepper" id="newItemQtyStepper" role="group" aria-label="כמות">
-          <button type="button" id="btnQtyDown" class="qty-stepper-btn" aria-label="-" disabled>
-            <svg class="icon icon-tabler icon-tabler-chevron-down tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6l6 -6"/></svg>
-          </button>
-          <span id="newItemQtyValue" class="qty-stepper-value" aria-live="polite">1</span>
-          <button type="button" id="btnQtyUp" class="qty-stepper-btn" aria-label="+">
-            <svg class="icon icon-tabler icon-tabler-chevron-up tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 15l6 -6l6 6"/></svg>
-          </button>
-          <input type="hidden" id="newItemQty" value="1">
+        <div id="addBarExpanded" class="add-bar-expanded hidden">
+          <div class="add-bar-expanded-group">
+            <span class="add-bar-expanded-label">כמות:</span>
+            <div class="qty-stepper" id="newItemQtyStepper" role="group" aria-label="כמות">
+              <button type="button" id="btnQtyUp" class="qty-stepper-btn plus" aria-label="+">
+                <svg class="icon icon-tabler icon-tabler-plus tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <span id="newItemQtyValue" class="qty-stepper-value" aria-live="polite">1</span>
+              <button type="button" id="btnQtyDown" class="qty-stepper-btn minus" aria-label="-" disabled>
+                <svg class="icon icon-tabler icon-tabler-minus tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>
+              </button>
+              <input type="hidden" id="newItemQty" value="1">
+            </div>
+          </div>
+          <label class="staple-toggle" for="newItemStaple"><input type="checkbox" id="newItemStaple" aria-label="מוצר ברזל; הסימון מתאפס אחרי יום"><span>מוצר ברזל</span></label>
         </div>
-        <input type="file" id="newItemImage" accept="image/*" class="hidden">
-        <label class="staple-toggle" for="newItemStaple"><input type="checkbox" id="newItemStaple" aria-label="מוצר ברזל; הסימון מתאפס אחרי יום"><span>מוצר ברזל</span></label>
-        <button type="button" id="btnPickItemImage" class="btn-outline add-img-btn" aria-label="הוסף תמונה"><svg class="icon icon-tabler icon-tabler-photo tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-photo"></use></svg></button>
-        
+        <div class="add-bar-main">
+          <button type="submit" id="btnAddItemSubmit" class="btn-primary add-btn" aria-label="הוסף פריט">
+            <svg class="icon icon-tabler icon-tabler-plus tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="add-input-wrap">
+            <input type="text" id="newItemName" list="itemSuggestions" placeholder="הוספת פריט חדש..." maxlength="200" autocomplete="off" aria-label="הוספת פריט חדש...">
+            <div id="newItemThumbWrap" class="add-thumb-preview hidden">
+              <img id="newItemThumbImg" src="" alt="תצוגה מקדימה">
+              <button type="button" id="btnRemoveNewItemImage" class="add-thumb-remove" aria-label="הסר תמונה">×</button>
+            </div>
+          </div>
+          <input type="file" id="newItemImage" accept="image/*" class="hidden">
+          <button type="button" id="btnPickItemImage" class="btn-outline add-img-btn" aria-label="הוסף תמונה"><svg class="icon icon-tabler icon-tabler-photo tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-photo"></use></svg></button>
+          <button type="button" id="btnToggleAddOptions" class="btn-outline add-expand-btn" aria-label="הגדרות נוספות" aria-expanded="false" aria-controls="addBarExpanded">
+            <svg class="icon icon-tabler icon-tabler-chevron-up tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 15l-6 -6l-6 6"/></svg>
+          </button>
+        </div>
       </form>
       <datalist id="itemSuggestions"></datalist>
 
@@ -597,6 +619,7 @@
         <h2 id="itemActionsTitle" class="item-actions-title">פעולות לפריט</h2>
         <button id="itemActionsClose" type="button" class="item-actions-close" aria-label="סגור פעולות"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
       </div>
+      <p id="itemActionsMeta" class="item-actions-meta hidden"></p>
       <div class="item-actions-options">
         <button id="btnItemActionMove" type="button" class="item-action-option">
           <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-refresh tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-refresh"></use></svg></span>

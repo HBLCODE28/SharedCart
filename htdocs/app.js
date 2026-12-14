@@ -39,6 +39,23 @@ function renderNewItemImageButton(hasImage) {
     }
     $button.toggleClass('has-image', !!hasImage)
         .attr('aria-label', hasImage ? uiText('message001') : uiText('message002'));
+    const $thumbWrap = $('#newItemThumbWrap');
+    const $thumbImg = $('#newItemThumbImg');
+    if ($thumbWrap.length && $thumbImg.length) {
+        const prevUrl = $thumbImg.data('objectUrl');
+        if (prevUrl) {
+            URL.revokeObjectURL(prevUrl);
+            $thumbImg.removeData('objectUrl');
+        }
+        if (hasImage && pendingNewItemImage) {
+            const url = URL.createObjectURL(pendingNewItemImage);
+            $thumbImg.attr('src', url).data('objectUrl', url);
+            $thumbWrap.removeClass('hidden');
+        } else {
+            $thumbImg.attr('src', '');
+            $thumbWrap.addClass('hidden');
+        }
+    }
 }
 
 const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'];
@@ -500,9 +517,10 @@ function applyMainLanguage() {
     $('#joinQrStatus').text(uiText('message015'));
     $('#joinPendingTitle').text(uiText('message016'));
     $('#btnPendingBack').text(uiText('message017'));
-    $('#newItemName').attr({placeholder: text.itemPlaceholder, 'aria-label': text.itemPlaceholder});
+    const hePlaceholder = normalizeLanguage(currentLanguage) === 'he' ? 'הוספת פריט חדש...' : text.itemPlaceholder;
+    $('#newItemName').attr({placeholder: hePlaceholder, 'aria-label': hePlaceholder});
     $('#newItemQtyStepper').attr('aria-label', text.quantity);
-    $('#addItemForm .add-btn').text(text.addItem).attr('aria-label', text.addItem);
+    $('#addItemForm .add-btn').attr({'aria-label': text.addItem, title: text.addItem});
     $('.nav-btn[data-tab="items"] span:last-child').text(text.list);
     $('.nav-btn[data-tab="activity"] span:last-child').text(text.history);
     $('.nav-btn[data-tab="kitchen"] span:last-child').text(uiText('message018'));
@@ -2366,6 +2384,8 @@ function openItemActionsModal(context, trigger) {
     const name = String(itemActionsContext.name || '').trim();
     const commentCount = Math.max(0, Number(itemActionsContext.commentCount) || 0);
     $('#itemActionsTitle').text(name ? uiText('message115', [name], [name]) : uiText('message116'));
+    const metaText = String(itemActionsContext.metaText || '').trim();
+    $('#itemActionsMeta').text(metaText).toggleClass('hidden', !metaText);
     $('#itemActionCommentsText').text(commentCount > 0 ? uiText('message117') : uiText('message118'));
     $('#itemActionCommentsCount').text(commentCount).toggleClass('hidden', !itemActionsContext.showCommentCount);
     $('#itemActionImageText').text(itemActionsContext.hasImage ? uiText('message119') : uiText('message002'));
@@ -3976,6 +3996,20 @@ $('#btnRenameGroup').on('click', () => {
 
 $('#btnPickItemImage').on('click', () => $('#newItemImage').trigger('click'));
 
+$('#btnRemoveNewItemImage').on('click', () => {
+    $('#newItemImage').val('');
+    pendingNewItemImage = null;
+    renderNewItemImageButton(false);
+});
+
+$('#btnToggleAddOptions').on('click', function () {
+    const $panel = $('#addBarExpanded');
+    const willOpen = $panel.hasClass('hidden');
+    $panel.toggleClass('hidden', !willOpen);
+    $(this).attr('aria-expanded', willOpen ? 'true' : 'false').toggleClass('active', willOpen);
+    updateAddBarClearance();
+});
+
 $('#newItemImage').on('change', function () {
     pendingNewItemImage = this.files && this.files[0] ? this.files[0] : null;
     renderNewItemImageButton(!!pendingNewItemImage);
@@ -4086,7 +4120,7 @@ function updateItemListTabs() {
     $('#itemList').attr('aria-label', isNotNeeded ? uiText('message169') : uiText('message170'));
     const addLabel = isNotNeeded ? uiText('message171') : uiText('message172');
     $('#addItemForm').attr('aria-label', addLabel);
-    $('#addItemForm .add-btn').text(addLabel).attr('aria-label', addLabel);
+    $('#addItemForm .add-btn').attr({'aria-label': addLabel, title: addLabel});
     $('#newItemName').attr('placeholder', isNotNeeded ? uiText('message173') : mainText('itemPlaceholder'));
 }
 
@@ -4143,15 +4177,103 @@ function renderItems(items) {
     refreshRelativeTimes();
 }
 
-async function moveItemBetweenLists(itemId, toNotNeeded, { skipConfirm = false } = {}) {
+let undoTransferState = null;
+let undoTransferTimer = null;
+
+function showUndoTransferToast(itemId, itemName, toNotNeeded) {
+    const $toast = $('#undoToast');
+    if (!$toast.length) return;
+    undoTransferState = { itemId: Number(itemId), revertToNotNeeded: !toNotNeeded };
+    const destLabel = toNotNeeded ? uiText('message168') : uiText('message167');
+    const msg = normalizeLanguage(currentLanguage) === 'he'
+        ? `"${itemName}" הועבר ל"${destLabel}"`
+        : `"${itemName}" moved to ${destLabel}`;
+    $('#undoToastText').text(msg);
+    $toast.removeClass('hidden');
+    clearTimeout(undoTransferTimer);
+    undoTransferTimer = setTimeout(() => {
+        $toast.addClass('hidden');
+        undoTransferState = null;
+    }, 4500);
+}
+
+$('#btnUndoTransfer').on('click', () => {
+    const state = undoTransferState;
+    $('#undoToast').addClass('hidden');
+    clearTimeout(undoTransferTimer);
+    undoTransferState = null;
+    if (state && state.itemId > 0) {
+        moveItemBetweenLists(state.itemId, state.revertToNotNeeded, { skipConfirm: true, showUndo: false });
+    }
+});
+
+async function moveItemBetweenLists(itemId, toNotNeeded, { skipConfirm = false, showUndo = false } = {}) {
     if (Number(itemId) < 1) return;
+    const item = visibleItemsWithPending().find(candidate => Number(candidate.id) === Number(itemId));
+    const itemName = String(item?.name || uiText('message114'));
     if (toNotNeeded && !skipConfirm) {
-        const item = visibleItemsWithPending().find(candidate => Number(candidate.id) === Number(itemId));
-        const itemName = String(item?.name || uiText('message114'));
         if (!(await showStyledConfirm(mainText('moveToNotNeededConfirm', { item: itemName })))) return false;
     }
     queueOfflineAction({ type: 'move', itemId: Number(itemId), payload: { is_not_needed: !!toNotNeeded } });
+    if (showUndo) showUndoTransferToast(itemId, itemName, !!toNotNeeded);
     return true;
+}
+
+function attachItemSwipe(wrapEl, rowEl, item, isNotNeeded) {
+    if (!wrapEl || !rowEl || item._temporary) return;
+    let startX = 0, startY = 0, dx = 0, tracking = false, horizontal = null;
+    const interactiveSelector = '.item-check, .qty-control, .item-actions-trigger, .item-thumb-button, .item-note-chip';
+
+    rowEl.addEventListener('pointerdown', e => {
+        if (e.button && e.button !== 0) return;
+        if (e.target && e.target.closest(interactiveSelector)) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        dx = 0;
+        tracking = true;
+        horizontal = null;
+    });
+
+    rowEl.addEventListener('pointermove', e => {
+        if (!tracking) return;
+        const diffX = e.clientX - startX;
+        const diffY = e.clientY - startY;
+        if (horizontal === null) {
+            if (Math.abs(diffX) < 10 && Math.abs(diffY) < 10) return;
+            if (Math.abs(diffX) <= Math.abs(diffY) * 1.15) {
+                tracking = false;
+                return;
+            }
+            horizontal = true;
+            wrapEl.classList.add('dragging', 'swiping');
+            try { rowEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        const maxDrag = Math.max(160, rowEl.offsetWidth * 0.55);
+        if (!isNotNeeded && diffX < 0) dx = Math.max(diffX, -maxDrag);
+        else if (isNotNeeded && diffX > 0) dx = Math.min(diffX, maxDrag);
+        else dx = 0;
+        rowEl.style.transform = `translateX(${dx}px)`;
+    });
+
+    const finishSwipe = () => {
+        if (!tracking) return;
+        tracking = false;
+        wrapEl.classList.remove('dragging');
+        if (!horizontal) return;
+        const threshold = Math.max(72, rowEl.offsetWidth * 0.35);
+        if (Math.abs(dx) >= threshold) {
+            rowEl.style.transform = `translateX(${dx < 0 ? '-100%' : '100%'})`;
+            setTimeout(() => {
+                moveItemBetweenLists(item.id, !isNotNeeded, { skipConfirm: true, showUndo: true });
+            }, 210);
+        } else {
+            rowEl.style.transform = 'translateX(0)';
+            setTimeout(() => wrapEl.classList.remove('swiping'), 220);
+        }
+    };
+
+    rowEl.addEventListener('pointerup', finishSwipe);
+    rowEl.addEventListener('pointercancel', finishSwipe);
 }
 
 function normalizeItemImagePath(imagePath) {
@@ -4210,19 +4332,10 @@ function buildRow(item) {
         else $check.on('click', function () { requestCompleteItem(item, this); });
     }
 
-    const $time = $('<span class="relative-time">')
-        .attr('data-time', timeValue || '')
-        .text(relTime(timeValue));
-
-    const $sub = $('<div class="item-sub">');
-    if (rawItemName) {
-        if (isDone) {
-            $sub.append(document.createTextNode(uiText('message177')), $time);
-        } else {
-            $sub.append(document.createTextNode(`${person || ''} - `), $time);
-        }
-    }
-
+    const metaRel = relTime(timeValue);
+    const metaText = isDone
+        ? `${uiText('message177')} ${metaRel}`.trim()
+        : (person ? `${person} · ${metaRel}` : metaRel);
 
     const $actionsButton = $('<button type="button" class="item-actions-trigger">')
         .attr('aria-label', showCommentCount
@@ -4234,6 +4347,7 @@ function buildRow(item) {
                 id: Number(item.id),
                 name: rawItemName,
                 actionName,
+                metaText,
                 commentCount,
                 showCommentCount,
                 hasImage: !!imagePath,
@@ -4249,9 +4363,8 @@ function buildRow(item) {
         $actionsButton.append($('<span class="item-comment-badge" aria-hidden="true">').text(commentCount));
     }
 
-    const $itemActions = $('<div class="item-actions-compact">').append($actionsButton);
-
     const $titleWrap = $('<div class="item-title-wrap">');
+    let $thumbButton = null;
     if (imagePath) {
         const primarySrc = resolveItemImageUrl(item);
         const fallbackSrc = normalizeItemImagePath(imagePath);
@@ -4271,13 +4384,12 @@ function buildRow(item) {
                 $img.closest('.item-thumb-button').remove();
             });
 
-        $('<button type="button" class="item-thumb-button">')
+        $thumbButton = $('<button type="button" class="item-thumb-button">')
             .attr('aria-label', imageAria)
             .append($thumbImage)
             .on('click', function () {
                 showImagePreview($thumbImage.attr('src') || primarySrc, rawItemName, this);
-            })
-            .appendTo($titleWrap);
+            });
     }
 
     const itemQuantity = Math.max(0, Number(item.quantity) || 0);
@@ -4300,29 +4412,27 @@ function buildRow(item) {
     const $qtyControl = $('<div class="qty-control">')
         .toggleClass('hidden', hideQtyAdjust && itemQuantity <= 1)
         .append(
-            $minus,
-            $('<span class="item-qty" aria-live="polite">').text('×' + item.quantity),
-            $plus
+            $plus,
+            $('<span class="item-qty" aria-live="polite">').text(String(item.quantity)),
+            $minus
         );
 
     const $nameAndActions = $('<div class="item-name-and-actions">')
         .toggleClass('image-only', isImageOnly);
     if (rawItemName) {
         $nameAndActions.append(
-            $('<div class="item-name">').text(rawItemName).toggleClass('done', isDone),
-            isStaple ? $('<span class="staple-badge">').text(uiText('message186')) : null
+            $('<div class="item-name">').text(rawItemName).toggleClass('done', isDone)
         );
     }
-    if (rawItemName) $titleWrap.append($nameAndActions);
+    if (isStaple) {
+        $nameAndActions.append(
+            $('<div class="item-badges">').append($('<span class="staple-badge">').text(uiText('message186')))
+        );
+    }
+    if (rawItemName || isStaple) $titleWrap.append($nameAndActions);
 
     const $head = $('<div class="item-head">').append($titleWrap);
-
     const $body = $('<div class="item-body">').append($head);
-    if (rawItemName) $body.append($sub);
-    const $moveButton = $('<button type="button" class="item-move-btn">')
-        .append(tablerIcon('refresh'), $('<span>').text(isNotNeeded ? uiText('message167') : uiText('message168')))
-        .attr('aria-label', isNotNeeded ? uiText('message189') : uiText('message190'))
-        .on('click', () => moveItemBetweenLists(item.id, !isNotNeeded));
     if (commentCount > 0 && latestComment) {
         const $chip = $('<button type="button" class="item-note-chip">')
             .attr('aria-label', uiText('message187', [actionName], [actionName]))
@@ -4332,27 +4442,37 @@ function buildRow(item) {
         $body.append($chip);
     }
     if (item._pending) $body.append($('<span class="item-pending-label">').text(item._pending));
-    const $leadTop = $('<div class="item-lead-top">').append($check, $itemActions);
-    const $leadControls = $('<div class="item-lead-controls">').append($leadTop, isNotNeeded ? null : $moveButton);
-    // Keep quantity controls as a direct row child. In the RTL row this places
-    // them at the far left, away from the item name on the right.
-    const $row = $('<li class="item-row">')
+
+    const $row = $('<div class="item-row">')
         .attr('data-item-id', item.id)
         .toggleClass('image-only', isImageOnly)
         .toggleClass('staple-item', isStaple)
         .toggleClass('not-needed-item', isNotNeeded)
         .toggleClass('pending-sync', !!item._pending)
-        .append($leadControls, $body, $qtyControl);
+        .append($check, $thumbButton, $body, $qtyControl, $actionsButton);
+
+    const $swipeBg = $('<div class="item-swipe-bg" aria-hidden="true">')
+        .addClass(isNotNeeded ? 'to-buy' : 'to-not-needed')
+        .append(
+            tablerIcon('refresh'),
+            $('<span>').text(isNotNeeded ? uiText('message167') : uiText('message168'))
+        );
+
+    const $swipeWrap = $('<li class="item-swipe-wrap">')
+        .attr('data-item-id', item.id)
+        .append($swipeBg, $row);
+
+    attachItemSwipe($swipeWrap[0], $row[0], item, isNotNeeded);
+
     if (item._temporary || !navigator.onLine) {
         // Quantity, comment editing and image upload are online-only.
         $qtyControl.find('button').prop('disabled', true);
         $actionsButton.prop('disabled', true);
         if (item._temporary) {
             $check.prop('disabled', true);
-            $moveButton.prop('disabled', true);
         }
     }
-    return $row;
+    return $swipeWrap;
 }
 
 function handleExistingItemConflict(xhr, name, quantity, isNotNeeded) {
