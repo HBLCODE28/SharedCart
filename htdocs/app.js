@@ -905,9 +905,39 @@ function apiCall(method, endpoint, data) {
     };
     if (data !== undefined) opts.data = JSON.stringify(data);
     return $.ajax(opts).fail(xhr => {
+        if (xhr.status === 503 && xhr.responseJSON && xhr.responseJSON.maintenance) {
+            showMaintenanceOverlay(xhr.responseJSON.message);
+            return;
+        }
         if (xhr.status === 401 && hasAuthenticatedSession && !String(endpoint || '').startsWith('/auth/')) handleUnauthorized();
     });
 }
+
+function showMaintenanceOverlay(message) {
+    const $overlay = $('#maintenanceOverlay');
+    if (!$overlay.length) return;
+    const isHe = normalizeLanguage(currentLanguage) === 'he';
+    $('#maintenanceTitle').text(isHe ? 'האתר בשיפוצים' : 'Site Under Maintenance');
+    $('#maintenanceMessage').text(String(message || '').trim() || (isHe ? 'האתר נמצא כרגע בשיפוצים ותחזוקה. לא ניתן להשתמש באתר כרגע, נחזור לפעילות בהקדם.' : 'The site is currently under maintenance and temporarily unavailable. Please try again soon.'));
+    $('#btnMaintenanceRetry').text(isHe ? 'נסה שוב' : 'Try again');
+    $overlay.removeClass('hidden');
+}
+
+function checkMaintenanceMode() {
+    return $.ajax({ url: API + '/maintenance', method: 'GET', cache: false })
+        .done(res => {
+            if (res && res.enabled) showMaintenanceOverlay(res.message);
+            else $('#maintenanceOverlay').addClass('hidden');
+        });
+}
+
+$('#btnMaintenanceRetry').on('click', () => {
+    checkMaintenanceMode().done(res => {
+        if (res && !res.enabled) location.reload();
+    });
+});
+
+$(() => { checkMaintenanceMode(); });
 
 function reportClientDiagnostic(type, payload = {}) {
     if (!hasAuthenticatedSession || type === 'frontend_exception' && payload.__reporting) return;
@@ -929,9 +959,39 @@ function apiUpload(method, endpoint, formData) {
         contentType: false
     };
     return $.ajax(opts).fail(xhr => {
+        if (xhr.status === 503 && xhr.responseJSON && xhr.responseJSON.maintenance) {
+            showMaintenanceOverlay(xhr.responseJSON.message);
+            return;
+        }
         if (xhr.status === 401 && hasAuthenticatedSession && !String(endpoint || '').startsWith('/auth/')) handleUnauthorized();
     });
 }
+
+function showMaintenanceOverlay(message) {
+    const $overlay = $('#maintenanceOverlay');
+    if (!$overlay.length) return;
+    const isHe = normalizeLanguage(currentLanguage) === 'he';
+    $('#maintenanceTitle').text(isHe ? 'האתר בשיפוצים' : 'Site Under Maintenance');
+    $('#maintenanceMessage').text(String(message || '').trim() || (isHe ? 'האתר נמצא כרגע בשיפוצים ותחזוקה. לא ניתן להשתמש באתר כרגע, נחזור לפעילות בהקדם.' : 'The site is currently under maintenance and temporarily unavailable. Please try again soon.'));
+    $('#btnMaintenanceRetry').text(isHe ? 'נסה שוב' : 'Try again');
+    $overlay.removeClass('hidden');
+}
+
+function checkMaintenanceMode() {
+    return $.ajax({ url: API + '/maintenance', method: 'GET', cache: false })
+        .done(res => {
+            if (res && res.enabled) showMaintenanceOverlay(res.message);
+            else $('#maintenanceOverlay').addClass('hidden');
+        });
+}
+
+$('#btnMaintenanceRetry').on('click', () => {
+    checkMaintenanceMode().done(res => {
+        if (res && !res.enabled) location.reload();
+    });
+});
+
+$(() => { checkMaintenanceMode(); });
 
 function pushKeyBytes(value) {
     const padding = '='.repeat((4 - value.length % 4) % 4);
