@@ -913,13 +913,74 @@ function apiCall(method, endpoint, data) {
     });
 }
 
+const MAINTENANCE_I18N = {
+    he: {
+        title: 'האתר בשיפוצים',
+        message: 'האתר נמצא כרגע בשיפוצים ותחזוקה. לא ניתן להשתמש באתר כרגע, נחזור לפעילות בהקדם.',
+        retry: 'נסה שוב'
+    },
+    en: {
+        title: 'Site Under Maintenance',
+        message: 'The site is currently under maintenance and temporarily unavailable. Please try again soon.',
+        retry: 'Try again'
+    },
+    ar: {
+        title: 'الموقع قيد الصيانة',
+        message: 'الموقع قيد الصيانة والتحديث حالياً ولا يمكن استخدامه الآن. سنعود للعمل قريباً.',
+        retry: 'حاول مرة أخرى'
+    },
+    ru: {
+        title: 'Технические работы',
+        message: 'Сайт сейчас находится на техническом обслуживании и временно недоступен. Попробуйте позже.',
+        retry: 'Повторить'
+    },
+    es: {
+        title: 'Sitio en mantenimiento',
+        message: 'El sitio está en mantenimiento y no está disponible temporalmente. Vuelve a intentarlo pronto.',
+        retry: 'Reintentar'
+    },
+    fr: {
+        title: 'Site en maintenance',
+        message: 'Le site est actuellement en maintenance et temporairement indisponible. Veuillez réessayer bientôt.',
+        retry: 'Réessayer'
+    },
+    pt: {
+        title: 'Site em manutenção',
+        message: 'O site está em manutenção no momento e temporariamente indisponível. Tente novamente em breve.',
+        retry: 'Tentar novamente'
+    },
+    zh: {
+        title: '网站维护中',
+        message: '网站正在维护升级，暂时无法使用，请稍后再试。',
+        retry: '重试'
+    },
+    hi: {
+        title: 'साइट रखरखाव में है',
+        message: 'साइट अभी रखरखाव के कारण अस्थायी रूप से अनुपलब्ध है। कृपया कुछ समय बाद पुनः प्रयास करें।',
+        retry: 'पुनः प्रयास करें'
+    },
+    bn: {
+        title: 'সাইট রক্ষণাবেক্ষণ চলছে',
+        message: 'সাইটটি বর্তমানে রক্ষণাবেক্ষণের কারণে সাময়িকভাবে বন্ধ আছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।',
+        retry: 'আবার চেষ্টা করুন'
+    },
+    ur: {
+        title: 'سائٹ زیرِ مرمت ہے',
+        message: 'سائٹ اس وقت مرمت اور دیکھ بھال کے باعث عارضی طور پر دستیاب نہیں ہے۔ براہِ کرم جلد دوبارہ کوشش کریں۔',
+        retry: 'دوبارہ کوشش کریں'
+    }
+};
+
 function showMaintenanceOverlay(message) {
     const $overlay = $('#maintenanceOverlay');
     if (!$overlay.length) return;
-    const isHe = normalizeLanguage(currentLanguage) === 'he';
-    $('#maintenanceTitle').text(isHe ? 'האתר בשיפוצים' : 'Site Under Maintenance');
-    $('#maintenanceMessage').text(String(message || '').trim() || (isHe ? 'האתר נמצא כרגע בשיפוצים ותחזוקה. לא ניתן להשתמש באתר כרגע, נחזור לפעילות בהקדם.' : 'The site is currently under maintenance and temporarily unavailable. Please try again soon.'));
-    $('#btnMaintenanceRetry').text(isHe ? 'נסה שוב' : 'Try again');
+    const lang = normalizeLanguage(currentLanguage);
+    const copy = MAINTENANCE_I18N[lang] || MAINTENANCE_I18N.en;
+    const rawMsg = String(message || '').trim();
+    const isDefaultServerMsg = !rawMsg || rawMsg === MAINTENANCE_I18N.he.message;
+    $('#maintenanceTitle').text(copy.title);
+    $('#maintenanceMessage').text(isDefaultServerMsg ? copy.message : rawMsg);
+    $('#btnMaintenanceRetry').text(copy.retry);
     $overlay.removeClass('hidden');
 }
 
@@ -966,32 +1027,6 @@ function apiUpload(method, endpoint, formData) {
         if (xhr.status === 401 && hasAuthenticatedSession && !String(endpoint || '').startsWith('/auth/')) handleUnauthorized();
     });
 }
-
-function showMaintenanceOverlay(message) {
-    const $overlay = $('#maintenanceOverlay');
-    if (!$overlay.length) return;
-    const isHe = normalizeLanguage(currentLanguage) === 'he';
-    $('#maintenanceTitle').text(isHe ? 'האתר בשיפוצים' : 'Site Under Maintenance');
-    $('#maintenanceMessage').text(String(message || '').trim() || (isHe ? 'האתר נמצא כרגע בשיפוצים ותחזוקה. לא ניתן להשתמש באתר כרגע, נחזור לפעילות בהקדם.' : 'The site is currently under maintenance and temporarily unavailable. Please try again soon.'));
-    $('#btnMaintenanceRetry').text(isHe ? 'נסה שוב' : 'Try again');
-    $overlay.removeClass('hidden');
-}
-
-function checkMaintenanceMode() {
-    return $.ajax({ url: API + '/maintenance', method: 'GET', cache: false })
-        .done(res => {
-            if (res && res.enabled) showMaintenanceOverlay(res.message);
-            else $('#maintenanceOverlay').addClass('hidden');
-        });
-}
-
-$('#btnMaintenanceRetry').on('click', () => {
-    checkMaintenanceMode().done(res => {
-        if (res && !res.enabled) location.reload();
-    });
-});
-
-$(() => { checkMaintenanceMode(); });
 
 function pushKeyBytes(value) {
     const padding = '='.repeat((4 - value.length % 4) % 4);
