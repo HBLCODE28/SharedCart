@@ -4102,7 +4102,7 @@ $('#btnToggleAddOptions').on('click', function () {
     const willOpen = $panel.hasClass('hidden');
     $panel.toggleClass('hidden', !willOpen);
     $(this).attr('aria-expanded', willOpen ? 'true' : 'false').toggleClass('active', willOpen);
-    updateAddBarClearance();
+    syncFixedUiOffsets();
 });
 
 $('#newItemImage').on('change', function () {
