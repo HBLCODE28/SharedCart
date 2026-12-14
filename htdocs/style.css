@@ -3764,3 +3764,61 @@ body.report-modal-open{overflow:hidden}
     transition:none;
   }
 }
+
+.maintenance-overlay{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(190,233,232,0.92);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.maintenance-overlay.hidden{
+  display:none;
+}
+.maintenance-card{
+  width:100%;
+  max-width:400px;
+  background:#ffffff;
+  border-radius:20px;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-md);
+  padding:28px 24px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+.maintenance-icon{
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  background:var(--cyan-light);
+  color:var(--cyan-dark);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.maintenance-icon .tabler-icon{
+  width:28px;
+  height:28px;
+}
+.maintenance-title{
+  font-size:22px;
+  font-weight:800;
+  color:var(--text);
+}
+.maintenance-message{
+  font-size:15px;
+  line-height:1.55;
+  color:var(--text-2);
+}
+.maintenance-retry{
+  margin-top:6px;
+  min-width:140px;
+}

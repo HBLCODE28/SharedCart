@@ -254,12 +254,33 @@ function updateToolbar(){
 async function loadView(){document.getElementById('pageTitle').textContent=t(state.view);updateToolbar();loading();try{if(state.view==='overview')await renderOverview();else if(state.view==='users')await renderUsers();else if(state.view==='groups')await renderGroups();else if(state.view==='content')await renderContent();else if(state.view==='moderation')await renderModeration();else if(state.view==='audit')await renderAudit();else if(state.view==='health')await renderHealth();else if(state.view==='ai')await renderAi();else if(state.view==='diagnostics')await renderDiagnostics();else if(state.view==='incidents')await renderIncidents();else if(state.view==='sync')await renderSync();else if(state.view==='jobs')await renderJobs();else if(state.view==='versions')await renderVersions()}catch(err){if(err.status===401||err.status===403){location.replace('index.html?admin_access=denied');return}renderError(err)}}
 
 async function renderOverview(){
-  const d=await api(`/admin/overview?period=${state.period}`);
+  const [d, maint] = await Promise.all([
+    api(`/admin/overview?period=${state.period}`),
+    api('/admin/maintenance').catch(() => ({ enabled: false, message: '' }))
+  ]);
   state.lastRows=d.popular_items||[];
   const daily=d.daily_activity||[];
   const pendingJoinRequests=d.pending_join_requests||[];
   const max=Math.max(1,...daily.map(x=>Number(x.count)||0));
+  const maintEnabled=!!maint?.enabled;
+  const maintMsg=String(maint?.message||'האתר נמצא כרגע בשיפוצים ותחזוקה. לא ניתן להשתמש באתר כרגע, נחזור לפעילות בהקדם.');
+  const isHe=state.language==='he';
   document.getElementById('adminContent').innerHTML=`
+    <section class="panel" style="margin-bottom:16px;border:1px solid ${maintEnabled?'#ef4444':'rgba(27,73,101,0.14)'};">
+      <div class="panel-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 class="panel-title">${isHe?'מצב תחזוקה (אתר בשיפוצים)':'Maintenance Mode'}</h2>
+          <p class="panel-subtitle">${maintEnabled?(isHe?'פעיל — משתמשים רואים הודעת שיפוצים ואינם יכולים להשתמש באתר':'Active — users see maintenance notice and cannot use the site'):(isHe?'כבוי — האתר פתוח ופעיל כרגיל':'Off — site is live')}</p>
+        </div>
+        <button id="btnToggleMaintenance" type="button" class="md-button ${maintEnabled?'secondary':'danger'}" style="${maintEnabled?'background:#16a34a;color:#fff;border:none;':'background:#dc2626;color:#fff;border:none;'}">
+          ${maintEnabled?(isHe?'כבה מצב שיפוצים ופתח את האתר':'Disable Maintenance Mode'):(isHe?'הפעל מצב שיפוצים (נעל את האתר)':'Enable Maintenance Mode')}
+        </button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+        <input id="maintenanceMessageInput" type="text" value="${escapeHtml(maintMsg)}" maxlength="500" style="flex:1;min-width:240px;padding:9px 12px;border-radius:10px;border:1px solid rgba(27,73,101,0.2);font-family:inherit;font-size:14px;" aria-label="${isHe?'הודעה למשתמשים':'Maintenance message'}">
+        <button id="btnSaveMaintenanceMsg" type="button" class="md-button secondary">${isHe?'שמור הודעה':'Save message'}</button>
+      </div>
+    </section>
     <section class="metrics-grid">
       ${metric(t('totalUsers'),d.stats.users,'users')}
       ${metric(t('activeUsers'),d.stats.active_users,'user-check','success')}
@@ -285,6 +306,29 @@ async function renderOverview(){
       <article class="panel"><div class="panel-header"><h2 class="panel-title">${t('anomalies')}</h2></div>${rankList((d.anomalies||[]).map(x=>({...x,name:x.username,count:x.actions})),'count',x=>x.day)}</article>
     </section>
     ${pendingJoinRequests.length?`<section class="panel"><div class="panel-header"><h2 class="panel-title">${t('pendingJoinRequests')}</h2><span>${formatNumber(pendingJoinRequests.length)}</span></div><div class="rank-list">${pendingJoinRequests.map(request=>`<div class="rank-row"><div><div class="rank-name">${escapeHtml(request.username)}</div><div class="rank-meta">${escapeHtml(request.group_name)}</div></div><span class="rank-value">${formatDate(request.requested_at)}</span></div>`).join('')}</div></section>`:''}`;
+  const msgInput=document.getElementById('maintenanceMessageInput');
+  const toggleBtn=document.getElementById('btnToggleMaintenance');
+  const saveMsgBtn=document.getElementById('btnSaveMaintenanceMsg');
+  if(toggleBtn){
+    toggleBtn.addEventListener('click',async()=>{
+      toggleBtn.disabled=true;
+      try{
+        await api('/admin/maintenance',{method:'POST',body:{enabled:!maintEnabled,message:msgInput?msgInput.value:maintMsg}});
+        showToast(t('success'));
+        await renderOverview();
+      }catch(err){renderError(err)}
+    });
+  }
+  if(saveMsgBtn){
+    saveMsgBtn.addEventListener('click',async()=>{
+      saveMsgBtn.disabled=true;
+      try{
+        await api('/admin/maintenance',{method:'POST',body:{enabled:maintEnabled,message:msgInput?msgInput.value:maintMsg}});
+        showToast(t('success'));
+        await renderOverview();
+      }catch(err){renderError(err)}
+    });
+  }
 }
 function userStatus(row){if(row.deleted_at)return ['deleted','deleted'];if(row.blocked_until&&new Date(row.blocked_until.replace(' ','T')+'Z')>new Date())return ['blocked','blocked'];if(row.role==='admin')return ['admin','admins'];return ['','active']}
 async function renderUsers(){

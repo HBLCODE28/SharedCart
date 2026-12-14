@@ -6,6 +6,7 @@ date_default_timezone_set('UTC');
 require_once __DIR__ . '/../app_bootstrap.php';
 require_once __DIR__ . '/admin_helper.php';
 require_once __DIR__ . '/diagnostics_helper.php';
+require_once __DIR__ . '/maintenance_helper.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private');
@@ -95,6 +96,21 @@ register_shutdown_function(static function () use (&$serverResponseLogged, $rela
 });
 
 try {
+    if ('maintenance' === $resource && 'GET' === $method) {
+        jsonOut(getMaintenanceState());
+    }
+
+    $maintenanceState = getMaintenanceState();
+    if (!empty($maintenanceState['enabled']) && !in_array($resource, ['admin', 'maintenance', 'auth'], true)) {
+        http_response_code(503);
+        echo json_encode([
+            'error' => $maintenanceState['message'],
+            'maintenance' => true,
+            'message' => $maintenanceState['message'],
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     $schemaDb = getDb();
     $schemaDb->exec("SET time_zone = '+00:00'");
     ensureItemSharingSchema($schemaDb);
