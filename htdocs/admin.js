@@ -314,7 +314,7 @@ async function renderOverview(){
       toggleBtn.disabled=true;
       try{
         await api('/admin/maintenance',{method:'POST',body:{enabled:!maintEnabled,message:msgInput?msgInput.value:maintMsg}});
-        showToast(t('success'));
+        toast(t('success'));
         await renderOverview();
       }catch(err){renderError(err)}
     });
@@ -324,7 +324,7 @@ async function renderOverview(){
       saveMsgBtn.disabled=true;
       try{
         await api('/admin/maintenance',{method:'POST',body:{enabled:maintEnabled,message:msgInput?msgInput.value:maintMsg}});
-        showToast(t('success'));
+        toast(t('success'));
         await renderOverview();
       }catch(err){renderError(err)}
     });
