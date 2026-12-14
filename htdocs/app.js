@@ -470,7 +470,7 @@ function applyMainLanguage() {
     $('#btnRegister').text(text.register);
     $('#btnShowLogin').text(text.loginLink);
     $('#mobileMenuProfile span:last-child').text(text.profile);
-    $('#btnLogout, #mobileMenuLogout span:last-child').text(text.logout);
+    $('#btnLogout').text(text.logout);
     $('#btnGroupsLogout span').text(uiText('message003'));
     $('#mobileMenuLeave span:last-child').text(text.leaveGroup);
     $('#mobileMenuBack span:last-child').text(text.backToGroups);
@@ -2533,10 +2533,6 @@ $('#mobileMenuLeave').on('click', () => {
 $('#mobileMenuBack').on('click', () => {
     closeMobileGroupMenu();
     $('#btnBack').trigger('click');
-});
-$('#mobileMenuLogout').on('click', () => {
-    closeMobileGroupMenu();
-    $('#btnLogout').trigger('click');
 });
 
 // Keep the fixed composer directly above the bottom edge.
