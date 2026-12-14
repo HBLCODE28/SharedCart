@@ -5,9 +5,16 @@ const DEFAULT_MAINTENANCE_MESSAGE = 'האתר נמצא כרגע בשיפוצים
 
 function maintenanceStatePath(): string
 {
-    $secretDir = dirname(__DIR__, 2) . '/secret';
-    if (is_dir($secretDir) && is_writable($secretDir)) {
-        return $secretDir . '/maintenance.json';
+    $candidates = [
+        dirname(__DIR__, 2) . '/secret',
+        dirname(__DIR__) . '/uploads',
+        rtrim(sys_get_temp_dir(), '/\\'),
+    ];
+    foreach ($candidates as $dir) {
+        if ($dir !== '' && @is_dir($dir) && @is_writable($dir)) {
+            $name = str_ends_with($dir, 'secret') ? 'maintenance.json' : '.sharedcart_maintenance.json';
+            return $dir . '/' . $name;
+        }
     }
     return rtrim(sys_get_temp_dir(), '/\\') . '/sharedcart_maintenance.json';
 }
