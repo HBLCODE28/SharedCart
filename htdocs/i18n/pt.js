@@ -152,6 +152,9 @@
             "default": "Ocorreu um erro. Tente novamente."
         },
         "main": {
+            "item_make_staple": "Tornar produto básico",
+            "item_make_regular": "Tornar produto comum",
+            "item_type_confirm": "Alterar o tipo do produto? A marca de concluído será removida.",
             "profilePhoto": "Foto de perfil",
             "profilePhotoView": "Ver foto",
             "profilePhotoChoose": "Escolher do telefone",

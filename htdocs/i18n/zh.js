@@ -152,6 +152,9 @@
             "default": "发生错误。再试一次。"
         },
         "main": {
+            "item_make_staple": "设为常备商品",
+            "item_make_regular": "设为普通商品",
+            "item_type_confirm": "更改商品类型？已完成标记将被清除。",
             "profilePhoto": "个人头像",
             "profilePhotoView": "查看照片",
             "profilePhotoChoose": "从手机选择",

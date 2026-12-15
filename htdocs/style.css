@@ -3533,7 +3533,7 @@ body.report-modal-open{overflow:hidden}
   color:var(--cyan-dark);
   font-size:14px;
   font-weight:800;
-  border-inline:1px solid rgba(27,73,101,0.12);
+  border-inline:none;
   line-height:20px;
 }
 
@@ -3750,7 +3750,7 @@ body.report-modal-open{overflow:hidden}
   color:var(--cyan-dark);
 }
 .add-bar-expanded .qty-stepper-value{
-  border-inline:1px solid rgba(27,73,101,0.12);
+  border-inline:none;
   padding:0 4px;
   font-size:14px;
   font-weight:800;

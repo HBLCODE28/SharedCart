@@ -152,6 +152,9 @@
             "default": "Une erreur s'est produite. Essayer à nouveau."
         },
         "main": {
+            "item_make_staple": "Transformer en produit de base",
+            "item_make_regular": "Transformer en produit ordinaire",
+            "item_type_confirm": "Changer le type de produit ? La coche sera effacée.",
             "profilePhoto": "Photo de profil",
             "profilePhotoView": "Voir la photo",
             "profilePhotoChoose": "Choisir sur le téléphone",

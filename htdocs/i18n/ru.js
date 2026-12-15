@@ -152,6 +152,9 @@
             "default": "Произошла ошибка. Попробуйте снова."
         },
         "main": {
+            "item_make_staple": "Сделать постоянным товаром",
+            "item_make_regular": "Сделать обычным товаром",
+            "item_type_confirm": "Изменить тип товара? Отметка о покупке будет снята.",
             "profilePhoto": "Фото профиля",
             "profilePhotoView": "Посмотреть фото",
             "profilePhotoChoose": "Выбрать с телефона",
