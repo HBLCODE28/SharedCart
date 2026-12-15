@@ -20,3 +20,8 @@ Never ask the user to paste secrets, `secret/config.php` contents, passwords, or
 
 - Deleted items and deleted comments older than 2 days (`DATE_SUB(UTC_TIMESTAMP(), INTERVAL 2 DAY)`) are hidden from the Admin Console Content view.
 - Content moderation (`blocked_terms`, `moderation_events`) supports all 11 app languages: `he`, `en`, `zh`, `hi`, `es`, `fr`, `ar`, `bn`, `pt`, `ru`, `ur`.
+
+## File Handoff Preference
+
+- Always list file names and paths directly in the chat as plain text or inline code, never as clickable links.
+- For deployment and update handoffs, enumerate the exact files to upload and their destination paths; do not substitute a link to a directory or deployment document.
