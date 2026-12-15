@@ -7,7 +7,7 @@ const ANDROID_APP_NOTICE_KEY = 'sharedcart_android_app_launch_v1_seen';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=20261212-pw-modal-1').catch(() => {});
+        navigator.serviceWorker.register('/sw.js?v=20261215-conversion-i18n-2').catch(() => {});
     });
 }
 const POLL_MS   = 5000;
@@ -15,7 +15,7 @@ const KITCHEN_CAPTURE_MAX_DIMENSION = 1280;
 const KITCHEN_CAPTURE_QUALITY = .76;
 
 
-const TABLER_SPRITE_URL = '/img/tabler-icons.svg';
+const TABLER_SPRITE_URL = '/img/tabler-icons.svg?v=20261215-conversion-i18n-2';
 const KITCHEN_AREAS = [
     { code: 'fridge_inside' },
     { code: 'fridge_door' },
@@ -59,6 +59,70 @@ function renderNewItemImageButton(hasImage) {
 }
 
 const SUPPORTED_LANGUAGE_CODES = ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'];
+// Keep conversion copy with its menu code so older language bundles cannot fall back to English.
+const ITEM_TYPE_COPY = {
+    "he": {
+        "item_make_staple": "הפוך למוצר ברזל",
+        "item_make_regular": "הפוך למוצר רגיל",
+        "item_type_confirm": "לשנות את סוג המוצר? הסימון כנלקח יתאפס."
+    },
+    "en": {
+        "item_make_staple": "Make staple item",
+        "item_make_regular": "Make regular item",
+        "item_type_confirm": "Change this item’s type? Its completed mark will be cleared."
+    },
+    "zh": {
+        "item_make_staple": "设为常备商品",
+        "item_make_regular": "设为普通商品",
+        "item_type_confirm": "更改商品类型？已完成标记将被清除。"
+    },
+    "hi": {
+        "item_make_staple": "नियमित ज़रूरत का उत्पाद बनाएं",
+        "item_make_regular": "सामान्य उत्पाद बनाएं",
+        "item_type_confirm": "उत्पाद का प्रकार बदलें? पूरा होने का निशान हट जाएगा।"
+    },
+    "es": {
+        "item_make_staple": "Convertir en producto básico",
+        "item_make_regular": "Convertir en producto normal",
+        "item_type_confirm": "¿Cambiar el tipo de producto? Se quitará la marca de completado."
+    },
+    "fr": {
+        "item_make_staple": "Transformer en produit de base",
+        "item_make_regular": "Transformer en produit ordinaire",
+        "item_type_confirm": "Changer le type de produit ? La coche sera effacée."
+    },
+    "ar": {
+        "item_make_staple": "تحويل إلى منتج أساسي",
+        "item_make_regular": "تحويل إلى منتج عادي",
+        "item_type_confirm": "هل تريد تغيير نوع المنتج؟ سيتم مسح علامة الاكتمال."
+    },
+    "bn": {
+        "item_make_staple": "নিত্যপ্রয়োজনীয় পণ্য করুন",
+        "item_make_regular": "সাধারণ পণ্য করুন",
+        "item_type_confirm": "পণ্যের ধরন পরিবর্তন করবেন? সম্পন্ন চিহ্ন মুছে যাবে।"
+    },
+    "pt": {
+        "item_make_staple": "Tornar produto básico",
+        "item_make_regular": "Tornar produto comum",
+        "item_type_confirm": "Alterar o tipo do produto? A marca de concluído será removida."
+    },
+    "ru": {
+        "item_make_staple": "Сделать постоянным товаром",
+        "item_make_regular": "Сделать обычным товаром",
+        "item_type_confirm": "Изменить тип товара? Отметка о покупке будет снята."
+    },
+    "ur": {
+        "item_make_staple": "بنیادی ضرورت کی چیز بنائیں",
+        "item_make_regular": "عام چیز بنائیں",
+        "item_type_confirm": "چیز کی قسم تبدیل کریں؟ مکمل ہونے کا نشان ہٹا دیا جائے گا۔"
+    }
+};
+
+function itemTypeText(key) {
+    const copy = ITEM_TYPE_COPY[normalizeLanguage(currentLanguage)] || ITEM_TYPE_COPY.en;
+    return copy[key] || ITEM_TYPE_COPY.en[key] || key;
+}
+
 const LANGUAGE_BUNDLE_VERSION = '20261126-4';
 const LANGUAGE_STORAGE_KEY = 'sharedcart_language';
 const LANGUAGE_PENDING_KEY = 'sharedcart_language_pending';
@@ -624,6 +688,7 @@ function applyMainLanguage() {
     $('#itemActionCommentsText, #btnAddCommentFromModal').text(text.addComment);
     $('#btnItemActionReport .item-action-text').text(text.reportItem);
     $('#btnItemActionDelete .item-action-text').text(text.deleteItem);
+    $('#itemActionTypeText').text(itemTypeText(itemActionsContext?.isStaple ? 'item_make_regular' : 'item_make_staple'));
     $('#commentsTitle').text(text.commentsTitle);
     $('#commentsEmpty').text(text.noComments);
     $('#commentComposerTitle').text(text.commentTitle);
@@ -2486,7 +2551,7 @@ function openItemActionsModal(context, trigger) {
     $('#itemActionImageText').text(itemActionsContext.hasImage ? uiText('message119') : uiText('message002'));
     $('#itemActionMoveText').text(itemActionsContext.isNotNeeded ? uiText('message120') : uiText('message121'));
     const isStaple = !!itemActionsContext.isStaple;
-    $('#itemActionTypeText').text(mainText(isStaple ? 'item_make_regular' : 'item_make_staple'));
+    $('#itemActionTypeText').text(itemTypeText(isStaple ? 'item_make_regular' : 'item_make_staple'));
     $('#btnItemActionDelete').toggleClass('hidden', !itemActionsContext.canDelete || (isStaple && !currentGroupCanRename));
     $('#btnItemActionStapleMenu').toggleClass('hidden', !isStaple);
     $('#stapleActionsModal, #stapleRepeatSettings').addClass('hidden');
@@ -2512,9 +2577,9 @@ function hideItemActionsModal(restoreFocus = true) {
 $('#btnItemActionType').on('click', async function () {
     const context = itemActionsContext;
     if (!context) return;
-    const label = mainText(context.isStaple ? 'item_make_regular' : 'item_make_staple');
+    const label = itemTypeText(context.isStaple ? 'item_make_regular' : 'item_make_staple');
     hideItemActionsModal(false);
-    if (!(await showStyledConfirm(mainText('item_type_confirm'), label, label))) {
+    if (!(await showStyledConfirm(itemTypeText('item_type_confirm'), label, label))) {
         openItemActionsModal(context, itemActionsReturnFocus);
         return;
     }
