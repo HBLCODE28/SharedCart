@@ -152,6 +152,9 @@
             "default": "एक त्रुटि पाई गई। पुनः प्रयास करें।"
         },
         "main": {
+            "item_make_staple": "नियमित ज़रूरत का उत्पाद बनाएं",
+            "item_make_regular": "सामान्य उत्पाद बनाएं",
+            "item_type_confirm": "उत्पाद का प्रकार बदलें? पूरा होने का निशान हट जाएगा।",
             "profilePhoto": "प्रोफ़ाइल फ़ोटो",
             "profilePhotoView": "फ़ोटो देखें",
             "profilePhotoChoose": "फ़ोन से चुनें",

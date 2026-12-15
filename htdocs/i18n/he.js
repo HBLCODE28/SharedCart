@@ -152,6 +152,9 @@
             "default": "אירעה שגיאה. נסו שוב."
         },
         "main": {
+            "item_make_staple": "הפוך למוצר ברזל",
+            "item_make_regular": "הפוך למוצר רגיל",
+            "item_type_confirm": "לשנות את סוג המוצר? הסימון כנלקח יתאפס.",
             "profilePhoto": "תמונת פרופיל",
             "profilePhotoView": "צפייה בתמונה",
             "profilePhotoChoose": "בחירה מהגלריה",

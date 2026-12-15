@@ -152,6 +152,9 @@
             "default": "حدث خطأ. حاول ثانية."
         },
         "main": {
+            "item_make_staple": "تحويل إلى منتج أساسي",
+            "item_make_regular": "تحويل إلى منتج عادي",
+            "item_type_confirm": "هل تريد تغيير نوع المنتج؟ سيتم مسح علامة الاكتمال.",
             "profilePhoto": "صورة الملف الشخصي",
             "profilePhotoView": "عرض الصورة",
             "profilePhotoChoose": "اختيار من الهاتف",

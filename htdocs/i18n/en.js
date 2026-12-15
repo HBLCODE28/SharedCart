@@ -152,6 +152,9 @@
             "default": "An error occurred. Try again."
         },
         "main": {
+            "item_make_staple": "Make staple item",
+            "item_make_regular": "Make regular item",
+            "item_type_confirm": "Change this item’s type? Its completed mark will be cleared.",
             "profilePhoto": "Profile photo",
             "profilePhotoView": "View photo",
             "profilePhotoChoose": "Choose from phone",

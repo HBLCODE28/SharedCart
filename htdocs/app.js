@@ -2486,6 +2486,7 @@ function openItemActionsModal(context, trigger) {
     $('#itemActionImageText').text(itemActionsContext.hasImage ? uiText('message119') : uiText('message002'));
     $('#itemActionMoveText').text(itemActionsContext.isNotNeeded ? uiText('message120') : uiText('message121'));
     const isStaple = !!itemActionsContext.isStaple;
+    $('#itemActionTypeText').text(mainText(isStaple ? 'item_make_regular' : 'item_make_staple'));
     $('#btnItemActionDelete').toggleClass('hidden', !itemActionsContext.canDelete || (isStaple && !currentGroupCanRename));
     $('#btnItemActionStapleMenu').toggleClass('hidden', !isStaple);
     $('#stapleActionsModal, #stapleRepeatSettings').addClass('hidden');
@@ -2507,6 +2508,20 @@ function hideItemActionsModal(restoreFocus = true) {
     if (restoreFocus) itemActionsReturnFocus = null;
     itemActionsContext = null;
 }
+
+$('#btnItemActionType').on('click', async function () {
+    const context = itemActionsContext;
+    if (!context) return;
+    const label = mainText(context.isStaple ? 'item_make_regular' : 'item_make_staple');
+    hideItemActionsModal(false);
+    if (!(await showStyledConfirm(mainText('item_type_confirm'), label, label))) {
+        openItemActionsModal(context, itemActionsReturnFocus);
+        return;
+    }
+    apiCall('PATCH', `/items/${encodeURIComponent(context.id)}/type`, { is_staple: !context.isStaple })
+        .done(() => loadItems())
+        .fail(xhr => alert(apiErr(xhr)));
+});
 
 $('#itemActionsClose').on('click', () => hideItemActionsModal());
 $('#itemActionsModal').on('click', event => {

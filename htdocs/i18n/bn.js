@@ -152,6 +152,9 @@
             "default": "একটি ত্রুটি ঘটেছে. আবার চেষ্টা করুন"
         },
         "main": {
+            "item_make_staple": "নিত্যপ্রয়োজনীয় পণ্য করুন",
+            "item_make_regular": "সাধারণ পণ্য করুন",
+            "item_type_confirm": "পণ্যের ধরন পরিবর্তন করবেন? সম্পন্ন চিহ্ন মুছে যাবে।",
             "profilePhoto": "প্রোফাইল ছবি",
             "profilePhotoView": "ছবি দেখুন",
             "profilePhotoChoose": "ফোন থেকে বাছুন",

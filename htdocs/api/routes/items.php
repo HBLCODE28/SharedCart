@@ -425,6 +425,25 @@ if ('uncomplete' === $sub && null !== $id && 'PATCH' === $method) {
     jsonOut(['message' => 'Uncompleted']);
 }
 
+// PATCH /api/items/{id}/type
+if ('type' === $sub && null !== $id && 'PATCH' === $method) {
+    $body = json_decode(file_get_contents('php://input'), true);
+    if (!is_array($body) || !array_key_exists('is_staple', $body) || !is_bool($body['is_staple'])) {
+        jsonError('Invalid item type', 422);
+    }
+    $item = fetchItemContext($dbh, $id);
+    if (!$item) jsonError('Item not found', 404);
+    if (!isMember($dbh, (int)$item['group_id'], $uid)) jsonError('Forbidden', 403);
+    // Restart completion retention when converting, so an old staple cannot
+    // immediately disappear under regular-item cleanup.
+    $stmt = $dbh->prepare('UPDATE grocery_items SET is_staple = :staple,
+        staple_repeat_every = NULL, staple_repeat_unit = NULL,
+        is_completed = 0, completed_by = NULL, completed_at = NULL
+        WHERE id = :id AND deleted_at IS NULL');
+    $stmt->execute([':staple' => $body['is_staple'] ? 1 : 0, ':id' => $id]);
+    jsonOut(['message' => 'Item type updated', 'is_staple' => $body['is_staple']]);
+}
+
 // PATCH /api/items/{id}/staple-repeat
 if ('staple-repeat' === $sub && null !== $id && 'PATCH' === $method) {
     $body = json_decode(file_get_contents('php://input'), true) ?? [];

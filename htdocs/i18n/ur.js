@@ -152,6 +152,9 @@
             "default": "ایک خرابی پیش آگئی۔ دوبارہ کوشش کریں۔"
         },
         "main": {
+            "item_make_staple": "بنیادی ضرورت کی چیز بنائیں",
+            "item_make_regular": "عام چیز بنائیں",
+            "item_type_confirm": "چیز کی قسم تبدیل کریں؟ مکمل ہونے کا نشان ہٹا دیا جائے گا۔",
             "profilePhoto": "پروفائل تصویر",
             "profilePhotoView": "تصویر دیکھیں",
             "profilePhotoChoose": "فون سے منتخب کریں",
