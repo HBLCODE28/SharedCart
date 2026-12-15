@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v73-item-type';
+const CACHE_NAME = 'sharedcart-shell-v74-conversion-i18n';
 const APP_SHELL = [
   '/',
   '/about.html',
@@ -8,7 +8,7 @@ const APP_SHELL = [
   '/about-i18n.js?v=20261210-seo-1',
   '/about.js?v=20261210-seo-1',
   '/style.css?v=20261215-item-type-1',
-  '/app.js?v=20261215-item-type-1',
+  '/app.js?v=20261215-conversion-i18n-2',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261215-item-type-1',
   '/i18n/en.js?v=20261215-item-type-1',
@@ -22,7 +22,7 @@ const APP_SHELL = [
   '/i18n/ru.js?v=20261215-item-type-1',
   '/i18n/ur.js?v=20261215-item-type-1',
   '/favicon.svg',
-  '/img/tabler-icons.svg',
+  '/img/tabler-icons.svg?v=20261215-conversion-i18n-2',
   '/vendor/jquery-3.7.1.min.js?v=3.7.1-full-1',
   '/vendor/qrcode.min.js?v=1.0.0',
   '/vendor/jsQR.js?v=1.4.0'
