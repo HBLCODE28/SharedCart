@@ -13,6 +13,7 @@ SharedCart is a mobile-friendly PHP web application for keeping a group shopping
 - Create shopping groups from an empty list or a quick-start template.
 - Invite people with a link or QR code; group managers can approve join requests.
 - Add items with quantities, optional images, suggestions, and staple-item support, including a configurable days-or-weeks return schedule for completed staple items.
+- Convert regular items to staples or back through the item menu after confirmation, preserving the item and comments while clearing completion and repeat settings. Conversion text ships with the menu in all 11 languages to tolerate older language bundles.
 - Mark items as bought, track group activity, and keep members notified.
 - Capture or choose a kitchen image to help build a list.
 - Use the Progressive Web App shell with offline action syncing and retry controls.
