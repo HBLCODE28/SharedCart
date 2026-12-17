@@ -134,3 +134,7 @@ temp/
 
 # This local QA configuration contains no application credentials.
 !/_CODEX/playwright/profile.config.cjs
+
+# Internal agent directory
+_CODEX/
+**/_CODEX/
