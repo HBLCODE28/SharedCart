@@ -11,7 +11,7 @@ SharedCart is a mobile-friendly Progressive Web App (PHP + vanilla JavaScript + 
 - **Smart items & staples:** Add items with quantities, optional photos, autocomplete suggestions, and staple items with configurable day/week repeat schedules. Convert items between regular and staple states while preserving notes and comments.
 - **Kitchen photo & AI recipe import:** Capture or upload a kitchen photo, or import ingredients from a recipe link/text with per-request cost caps, daily quotas, and a shared monthly budget guard.
 - **Profile & member avatars:** Upload or capture profile photos (re-encoded server-side without EXIF metadata) shown in the header and beside group members.
-- **Notifications:** Optional Web Push browser notifications and Firebase Cloud Messaging (FCM) support for native mobile clients.
+- **Notifications:** Optional Web Push browser notifications and Firebase Cloud Messaging (FCM) support for native mobile clients. Item-taken, recipe-ready and join-expiry messages use the recipient’s preferred language across all 11 supported languages. Deploy `htdocs/api/push_messages.php` together with `htdocs/api/push_helper.php`; message copy is tested with `php bin/test-push-messages.php`.
 - **PWA & offline resilience:** Installable Progressive Web App with service worker caching, offline action queuing, and retry controls.
 - **Multilingual LTR/RTL UI:** Supports 11 languages with automatic layout direction switching.
 - **Admin & diagnostics dashboard:** Manage users, groups, moderation reports, audit logs, and system health from `admin.html`.

@@ -10,7 +10,7 @@ $profile = (string)file_get_contents($root . '/routes/profile.php');
 $admin = (string)file_get_contents($root . '/routes/admin.php');
 $diag = (string)file_get_contents($root . '/routes/admin_diagnostics.php');
 $email = (string)file_get_contents($root . '/email_helper.php');
-$push = (string)file_get_contents($root . '/push_helper.php');
+$push = (string)file_get_contents($root . '/push_helper.php') . (string)file_get_contents($root . '/push_messages.php');
 
 $checks = [
     '7-day expiry constant' => str_contains($helper, 'const JOIN_REQUEST_EXPIRY_DAYS = 7;'),
