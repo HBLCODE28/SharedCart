@@ -109,7 +109,7 @@
           <span id="loginEmailError" class="field-error hidden" role="alert"></span>
           <label for="loginPassword">סיסמה</label>
           <div class="password-field">
-            <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="לפחות 8 תווים" required aria-describedby="loginPasswordError">
+            <input type="password" id="loginPassword" name="password" autocomplete="current-password" maxlength="256" placeholder="לפחות 8 תווים" required aria-describedby="loginPasswordError">
             <button type="button" class="password-visibility-toggle" data-password-toggle="loginPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
           </div>
           <span id="loginPasswordError" class="field-error hidden" role="alert"></span>
@@ -193,7 +193,7 @@
       <p id="joinGroupTitle" class="section-label">הצטרף לקבוצה קיימת</p>
       <div class="form-card">
         <div class="input-row">
-          <input type="text" id="joinInviteLink" placeholder="הדבק קישור הצטרפות..." autocomplete="off">
+          <input type="text" id="joinInviteLink" maxlength="512" placeholder="הדבק קישור הצטרפות..." autocomplete="off">
           <button id="btnScanJoinQr" type="button" class="btn-outline join-qr-btn" aria-label="סרוק QR קוד להצטרפות"><svg class="icon icon-tabler icon-tabler-photo tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-photo"></use></svg><span>סרוק QR</span></button>
           <button id="btnJoinGroup" class="btn-outline">הצטרף</button>
         </div>
@@ -893,6 +893,6 @@
   <script src="i18n/ur.js?v=20261215-item-type-1"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-  <script src="app.js?v=20261215-conversion-i18n-2"></script>
+  <script src="app.js?v=20261223-upload-limits-1"></script>
   </body>
   </html>

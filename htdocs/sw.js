@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'sharedcart-shell-v74-conversion-i18n';
+const CACHE_NAME = 'sharedcart-shell-v75-upload-limits';
 const APP_SHELL = [
   '/',
   '/about.html',
@@ -8,7 +8,7 @@ const APP_SHELL = [
   '/about-i18n.js?v=20261210-seo-1',
   '/about.js?v=20261210-seo-1',
   '/style.css?v=20261215-item-type-1',
-  '/app.js?v=20261215-conversion-i18n-2',
+  '/app.js?v=20261223-upload-limits-1',
   '/recipe-ingredient-translations.js?v=20261203-1',
   '/i18n/he.js?v=20261215-item-type-1',
   '/i18n/en.js?v=20261215-item-type-1',

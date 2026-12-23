@@ -1910,6 +1910,15 @@ async function cropProfilePhoto(file) {
     });
 }
 
+const MAX_IMAGE_UPLOAD_BYTES = 20 * 1024 * 1024;
+function imageTooLargeMessage() {
+    const translations = getLanguagePack().apiErrors || {};
+    return translations['Image is too large'] || 'Image is too large';
+}
+function isOversizedImageFile(file) {
+    return !!(file && typeof file.size === 'number' && file.size > MAX_IMAGE_UPLOAD_BYTES);
+}
+
 async function changeProfilePhoto(file, remove = false) {
     if (profilePhotoBusy || (!file && !remove)) return;
     profilePhotoBusy = true;
@@ -1920,7 +1929,7 @@ async function changeProfilePhoto(file, remove = false) {
         let response;
         if (remove) response = await apiCall('DELETE', '/profile/photo');
         else {
-            if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 20 * 1024 * 1024) throw new Error('Invalid photo');
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type) || isOversizedImageFile(file)) throw new Error(isOversizedImageFile(file) ? imageTooLargeMessage() : 'Invalid photo');
             if (currentProfilePhoto && !(await showStyledConfirm(mainText('profilePhotoReplaceConfirm'), mainText('profilePhoto'), mainText('confirm')))) return;
             const blob = await cropProfilePhoto(file);
             if (!blob) return;
@@ -4186,7 +4195,15 @@ $('#btnToggleAddOptions').on('click', function () {
 });
 
 $('#newItemImage').on('change', function () {
-    pendingNewItemImage = this.files && this.files[0] ? this.files[0] : null;
+    const file = this.files && this.files[0] ? this.files[0] : null;
+    if (isOversizedImageFile(file)) {
+        $(this).val('');
+        pendingNewItemImage = null;
+        renderNewItemImageButton(false);
+        alert(imageTooLargeMessage());
+        return;
+    }
+    pendingNewItemImage = file;
     renderNewItemImageButton(!!pendingNewItemImage);
 });
 
@@ -4698,6 +4715,10 @@ $('#addItemForm').on('submit', event => {
     }
 
     if (imageFile) {
+        if (isOversizedImageFile(imageFile)) {
+            alert(imageTooLargeMessage());
+            return;
+        }
         if (!navigator.onLine) {
             alert(uiText('message195'));
             return;
@@ -4886,6 +4907,11 @@ function pickItemImage(itemId, itemName) {
     $input.on('change', function () {
         const file = this.files && this.files[0] ? this.files[0] : null;
         if (!file) {
+            $input.remove();
+            return;
+        }
+        if (isOversizedImageFile(file)) {
+            alert(imageTooLargeMessage());
             $input.remove();
             return;
         }
@@ -5723,6 +5749,10 @@ function hideKitchenCamera() {
 function uploadKitchenImage(file, areaCode, fallbackName = '') {
     if (!file) {
         $('#kitchenStatus').text(uiText('message278'));
+        return;
+    }
+    if (isOversizedImageFile(file)) {
+        $('#kitchenStatus').text(imageTooLargeMessage());
         return;
     }
     if (!areaCode || !currentGroupId) {
