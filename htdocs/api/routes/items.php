@@ -115,10 +115,9 @@ function fetchContributionSummary(PDO $dbh, int $itemId, int $uid): array {
     $totalExtra = (int)($stmt->fetchColumn() ?: 0);
 
     $stmt = $dbh->prepare(
-        'SELECT quantity
+        'SELECT COALESCE(SUM(quantity), 0)
            FROM item_contributions
-          WHERE item_id = :id AND user_id = :uid
-          LIMIT 1'
+          WHERE item_id = :id AND user_id = :uid'
     );
     $stmt->execute([':id' => $itemId, ':uid' => $uid]);
     $myContribution = (int)($stmt->fetchColumn() ?: 0);
@@ -654,7 +653,12 @@ if ('GET' === $method && null === $id && '' === $sub) {
                       FROM item_contributions
                      GROUP BY item_id
                ) extra ON extra.item_id = i.id
-               LEFT JOIN item_contributions my ON my.item_id = i.id AND my.user_id = :uid
+               LEFT JOIN (
+                    SELECT item_id, SUM(quantity) AS quantity
+                      FROM item_contributions
+                     WHERE user_id = :uid
+                     GROUP BY item_id
+               ) my ON my.item_id = i.id
                LEFT JOIN (
                     SELECT c1.item_id, COUNT(*) AS comment_count
                       FROM item_comments c1
@@ -679,6 +683,17 @@ if ('GET' === $method && null === $id && '' === $sub) {
         error_log('Item list fallback used: ' . $e->getMessage());
         $items = fetchItemsFallback($dbh, $groupId, (int)$uid);
     }
+
+    // Defensive deduplication so duplicate contribution rows can never emit the same item ID twice.
+    $uniqueItems = [];
+    $seenItemIds = [];
+    foreach ($items as $itemRow) {
+        $rowId = (int)($itemRow['id'] ?? 0);
+        if ($rowId > 0 && isset($seenItemIds[$rowId])) continue;
+        if ($rowId > 0) $seenItemIds[$rowId] = true;
+        $uniqueItems[] = $itemRow;
+    }
+    $items = $uniqueItems;
 
     $receipts = $dbh->prepare('SELECT id, client_request_id FROM grocery_items WHERE group_id = :g AND created_by = :u AND client_request_id IS NOT NULL AND deleted_at IS NULL');
     $receipts->execute([':g'=>$groupId, ':u'=>$uid]);
