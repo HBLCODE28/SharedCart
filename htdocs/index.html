@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261215-item-type-1">
+  <link rel="stylesheet" href="style.css?v=20261224-kitchen-multi-1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -747,8 +747,13 @@
   <div id="imagePreviewModal" class="image-preview-modal hidden" role="dialog" aria-modal="true" aria-labelledby="imagePreviewTitle">
     <div class="image-preview-card">
       <button id="imagePreviewClose" type="button" class="image-preview-close" aria-label="סגור תמונה"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <button id="imagePreviewPrev" type="button" class="image-preview-nav image-preview-prev hidden" aria-label="Previous photo">&#8249;</button>
+      <button id="imagePreviewNext" type="button" class="image-preview-nav image-preview-next hidden" aria-label="Next photo">&#8250;</button>
       <img id="imagePreviewImage" class="image-preview-image" src="" alt="">
-      <p id="imagePreviewTitle" class="image-preview-title"></p>
+      <div class="image-preview-footer">
+        <p id="imagePreviewTitle" class="image-preview-title"></p>
+        <span id="imagePreviewCounter" class="image-preview-counter hidden"></span>
+      </div>
     </div>
   </div>
 
@@ -893,6 +898,6 @@
   <script src="i18n/ur.js?v=20261215-item-type-1"></script>
   <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-  <script src="app.js?v=20261223-upload-limits-1"></script>
+  <script src="app.js?v=20261224-kitchen-multi-1"></script>
   </body>
   </html>

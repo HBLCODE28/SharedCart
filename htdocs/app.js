@@ -23,7 +23,11 @@ const KITCHEN_AREAS = [
     { code: 'freezer' },
     { code: 'pantry' }
 ];
+const KITCHEN_MAX_PHOTOS = 3;
 let pendingKitchenArea = null;
+let pendingKitchenSlot = null;
+let imagePreviewGallery = [];
+let imagePreviewIndex = 0;
 
 function tablerIcon(name, className = 'tabler-icon') {
     const safeName = String(name || '').replace(/[^a-z0-9-]/gi, '');
@@ -1599,8 +1603,15 @@ function hideStyledAlert(confirmed = false) {
 }
 
 $(document).on('keydown', event => {
+    if (!$('#imagePreviewModal').hasClass('hidden')) {
+        if (event.key === 'Escape') { hideImagePreview(); return; }
+        if (imagePreviewGallery.length > 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            event.preventDefault();
+            stepImagePreview(event.key === 'ArrowRight' ? 1 : -1);
+            return;
+        }
+    }
     if (event.key === 'Escape') {
-        if (!$('#imagePreviewModal').hasClass('hidden')) { hideImagePreview(); return; }
         if (!$('#appUpdateModal').hasClass('hidden')) {
             hideAppUpdateNotice();
             return;
@@ -1717,19 +1728,46 @@ $('#uiAlertModal').on('click', event => {
     if (event.target && event.target.id === 'uiAlertModal') hideStyledAlert(false);
 });
 
-function showImagePreview(src, itemName, trigger) {
-    const cleanSrc = String(src || '').trim();
-    const cleanName = String(itemName || '').trim();
-    if (!cleanSrc) return;
-
-    imagePreviewReturnFocus = trigger || document.activeElement;
+function renderImagePreviewSlide() {
+    const current = imagePreviewGallery[imagePreviewIndex];
+    if (!current) return;
     resetImagePreviewZoom();
     $('#imagePreviewImage')
-        .attr('src', cleanSrc)
-        .attr('alt', cleanName ? uiText('message067', [cleanName], [cleanName]) : uiText('message068'));
+        .attr('src', current.src)
+        .attr('alt', current.title ? uiText('message067', [current.title], [current.title]) : uiText('message068'));
     $('#imagePreviewTitle')
-        .text(cleanName)
-        .toggleClass('hidden', !cleanName);
+        .text(current.title)
+        .toggleClass('hidden', !current.title);
+    const hasMulti = imagePreviewGallery.length > 1;
+    $('#imagePreviewPrev, #imagePreviewNext').toggleClass('hidden', !hasMulti);
+    $('#imagePreviewCounter')
+        .text(hasMulti ? `${imagePreviewIndex + 1} / ${imagePreviewGallery.length}` : '')
+        .toggleClass('hidden', !hasMulti);
+}
+
+function stepImagePreview(delta) {
+    if (imagePreviewGallery.length <= 1) return;
+    imagePreviewIndex = (imagePreviewIndex + delta + imagePreviewGallery.length) % imagePreviewGallery.length;
+    renderImagePreviewSlide();
+}
+
+function showImagePreview(src, itemName, trigger) {
+    showImagePreviewGallery([{ src, title: itemName }], 0, trigger);
+}
+
+function showImagePreviewGallery(items, startIndex, trigger) {
+    const cleanItems = (Array.isArray(items) ? items : [])
+        .map(item => ({
+            src: String(item && item.src || '').trim(),
+            title: String(item && item.title || '').trim()
+        }))
+        .filter(item => item.src);
+    if (!cleanItems.length) return;
+
+    imagePreviewReturnFocus = trigger || document.activeElement;
+    imagePreviewGallery = cleanItems;
+    imagePreviewIndex = Math.max(0, Math.min(Number(startIndex) || 0, cleanItems.length - 1));
+    renderImagePreviewSlide();
     $('#imagePreviewModal').removeClass('hidden');
     $('body').addClass('image-preview-open');
     $('#imagePreviewClose').trigger('focus');
@@ -1741,6 +1779,9 @@ function hideImagePreview() {
 
     $modal.addClass('hidden');
     $modal.removeClass('kitchen-image-preview');
+    imagePreviewGallery = [];
+    imagePreviewIndex = 0;
+    $('#imagePreviewPrev, #imagePreviewNext, #imagePreviewCounter').addClass('hidden');
     resetImagePreviewZoom();
     $('#imagePreviewImage').attr('src', '').attr('alt', '');
     $('body').removeClass('image-preview-open');
@@ -2268,6 +2309,8 @@ $('#profileUsername').on('input', clearProfileFeedback).on('keydown', event => {
 });
 
 $('#imagePreviewClose').on('click', hideImagePreview);
+$('#imagePreviewPrev').on('click', () => stepImagePreview(-1));
+$('#imagePreviewNext').on('click', () => stepImagePreview(1));
 $('#imagePreviewModal').on('click', event => {
     if (event.target && event.target.id === 'imagePreviewModal') hideImagePreview();
 });
@@ -5615,68 +5658,139 @@ $('#btnCopyInviteMessage').on('click', () => {
         .catch(() => alert(uiText('message258')));
 });
 
+const KITCHEN_MULTI_LABELS = {
+    he: { addPhoto: 'הוסף תמונה', replacePhoto: 'החלף', deletePhoto: 'מחק', maxReached: 'מקסימום 3 תמונות לאזור' },
+    en: { addPhoto: 'Add photo', replacePhoto: 'Replace', deletePhoto: 'Delete', maxReached: 'Maximum 3 photos per area' },
+    ar: { addPhoto: 'إضافة صورة', replacePhoto: 'استبدال', deletePhoto: 'حذف', maxReached: 'بحد أقصى 3 صور لكل قسم' },
+    bn: { addPhoto: 'ছবি যোগ করুন', replacePhoto: 'বদলান', deletePhoto: 'মুছুন', maxReached: 'প্রতি এলাকায় সর্বোচ্চ ৩টি ছবি' },
+    es: { addPhoto: 'Añadir foto', replacePhoto: 'Reemplazar', deletePhoto: 'Eliminar', maxReached: 'Máximo 3 fotos por zona' },
+    fr: { addPhoto: 'Ajouter une photo', replacePhoto: 'Remplacer', deletePhoto: 'Supprimer', maxReached: 'Maximum 3 photos par zone' },
+    hi: { addPhoto: 'फ़ोटो जोड़ें', replacePhoto: 'बदलें', deletePhoto: 'हटाएं', maxReached: 'प्रति क्षेत्र अधिकतम 3 फ़ोटो' },
+    pt: { addPhoto: 'Adicionar foto', replacePhoto: 'Substituir', deletePhoto: 'Excluir', maxReached: 'Máximo de 3 fotos por área' },
+    ru: { addPhoto: 'Добавить фото', replacePhoto: 'Заменить', deletePhoto: 'Удалить', maxReached: 'Максимум 3 фото на зону' },
+    ur: { addPhoto: 'تصویر شامل کریں', replacePhoto: 'تبدیل کریں', deletePhoto: 'حذف کریں', maxReached: 'فی حصہ زیادہ سے زیادہ 3 تصاویر' },
+    zh: { addPhoto: '添加照片', replacePhoto: '替换', deletePhoto: '删除', maxReached: '每个区域最多3张照片' }
+};
+
+function kitchenMultiText(key) {
+    const lang = (typeof currentLanguage === 'string' && KITCHEN_MULTI_LABELS[currentLanguage]) ? currentLanguage : 'en';
+    return (KITCHEN_MULTI_LABELS[lang] && KITCHEN_MULTI_LABELS[lang][key]) || KITCHEN_MULTI_LABELS.en[key] || '';
+}
+
 function kitchenAreaName(area) {
     return getLanguagePack().kitchenAreas?.[area?.code] || area?.code || '';
 }
 
-function kitchenPhotoState(photo) {
-    if (!photo || !photo.image_path) {
+function kitchenAreaPhotosList(entry) {
+    if (!entry) return [];
+    if (Array.isArray(entry.photos) && entry.photos.length) {
+        return entry.photos.filter(item => item && item.image_path).slice(0, KITCHEN_MAX_PHOTOS);
+    }
+    if (entry.image_path) {
+        return [{
+            slot: 1,
+            image_path: entry.image_path,
+            previous_image_path: entry.previous_image_path,
+            previous_image_expires_at: entry.previous_image_expires_at,
+            updated_at: entry.updated_at,
+            updated_ts: entry.updated_ts,
+            updated_by: entry.updated_by
+        }];
+    }
+    return [];
+}
+
+function kitchenPhotoState(entry) {
+    const photos = kitchenAreaPhotosList(entry);
+    if (!photos.length) {
         return { key: 'missing', text: uiText('message259') };
     }
-    const ageSeconds = Math.max(0, Math.floor(Date.now() / 1000) - Number(photo.updated_ts || 0));
+    const latestTs = photos.reduce((max, item) => Math.max(max, Number(item.updated_ts || 0)), Number(entry && entry.updated_ts || 0));
+    const ageSeconds = Math.max(0, Math.floor(Date.now() / 1000) - latestTs);
     if (ageSeconds <= 86400) return { key: 'fresh', text: uiText('message260') };
     if (ageSeconds <= 259200) return { key: 'check', text: uiText('message261') };
     return { key: 'stale', text: uiText('message262') };
 }
 
-function showKitchenImage(photo, area, trigger) {
-    showImagePreview(photo.image_path, kitchenAreaName(area), trigger);
+function showKitchenImageGallery(photos, startIndex, area, trigger) {
+    const areaName = kitchenAreaName(area);
+    const slides = photos.map(photo => ({ src: photo.image_path, title: areaName }));
+    showImagePreviewGallery(slides, startIndex, trigger);
     $('#imagePreviewModal').addClass('kitchen-image-preview');
 }
 
 function renderKitchenAreas(rows) {
-    const photos = new Map((Array.isArray(rows) ? rows : []).map(photo => [photo.area_code, photo]));
+    const byArea = new Map((Array.isArray(rows) ? rows : []).map(row => [row.area_code, row]));
     const $list = $('#kitchenAreaList').empty();
     let needsUpdate = 0;
 
     KITCHEN_AREAS.forEach(area => {
-        const photo = photos.get(area.code);
-        const state = kitchenPhotoState(photo);
+        const entry = byArea.get(area.code);
+        const photos = kitchenAreaPhotosList(entry);
+        const state = kitchenPhotoState(entry);
         if (state.key !== 'fresh') needsUpdate += 1;
         const areaName = kitchenAreaName(area);
         const $card = $('<article class="kitchen-area-card">').addClass(`kitchen-state-${state.key}`);
+        const $badges = $('<div class="kitchen-area-badges">').append(
+            $('<span class="kitchen-area-count">').text(`${photos.length}/${KITCHEN_MAX_PHOTOS}`),
+            $('<span class="kitchen-area-state">').text(state.text)
+        );
         const $head = $('<div class="kitchen-area-head">').append(
             $('<h3>').text(areaName),
-            $('<span class="kitchen-area-state">').text(state.text)
+            $badges
         );
         const $body = $('<div class="kitchen-area-body">');
 
-        if (photo && photo.image_path) {
-            const $image = $('<img class="kitchen-area-image">').attr({
-                src: photo.image_path,
-                alt: uiText('message263', [areaName], [areaName])
+        if (photos.length) {
+            const $grid = $('<div class="kitchen-photo-grid">').toggleClass('has-multiple', photos.length > 1);
+            photos.forEach((photo, idx) => {
+                const slot = Number(photo.slot || (idx + 1));
+                const $tile = $('<div class="kitchen-photo-tile">');
+                const $image = $('<img class="kitchen-area-image">').attr({
+                    src: photo.image_path,
+                    alt: uiText('message263', [areaName], [areaName])
+                });
+                $('<button type="button" class="kitchen-image-button">')
+                    .attr('aria-label', uiText('message264', [areaName], [areaName]))
+                    .append($image)
+                    .on('click', function () { showKitchenImageGallery(photos, idx, area, this); })
+                    .appendTo($tile);
+                $tile.append($('<p class="kitchen-area-meta">').text(uiText('message265', [photo.updated_by || mainText('groupMember')], [photo.updated_by || mainText('groupMember')])));
+
+                const $actions = $('<div class="kitchen-photo-tile-actions">');
+                $('<button type="button" class="btn-ghost">')
+                    .text(kitchenMultiText('replacePhoto'))
+                    .on('click', () => chooseKitchenImage(area.code, slot))
+                    .appendTo($actions);
+                $('<button type="button" class="btn-ghost kitchen-delete-btn">')
+                    .text(kitchenMultiText('deletePhoto'))
+                    .on('click', () => deleteKitchenImage(area.code, slot))
+                    .appendTo($actions);
+                $tile.append($actions);
+
+                if (photo.previous_image_path && photo.previous_image_expires_at) {
+                    $('<button type="button" class="btn-ghost kitchen-restore-btn">')
+                        .text(uiText('message266'))
+                        .on('click', () => restoreKitchenImage(area.code, slot))
+                        .appendTo($tile);
+                    $tile.append($('<p class="kitchen-previous-note">').text(uiText('message267')));
+                }
+                $grid.append($tile);
             });
-            $('<button type="button" class="kitchen-image-button">')
-                .attr('aria-label', uiText('message264', [areaName], [areaName]))
-                .append($image)
-                .on('click', function () { showKitchenImage(photo, area, this); })
-                .appendTo($body);
-            $body.append($('<p class="kitchen-area-meta">').text(uiText('message265', [photo.updated_by || mainText('groupMember')], [photo.updated_by || mainText('groupMember')])));
-            if (photo.previous_image_path && photo.previous_image_expires_at) {
-                $('<button type="button" class="btn-ghost kitchen-restore-btn">')
-                    .text(uiText('message266'))
-                    .on('click', () => restoreKitchenImage(area.code))
-                    .appendTo($body);
-                $body.append($('<p class="kitchen-previous-note">').text(uiText('message267')));
-            }
+            $body.append($grid);
         } else {
             $body.append($('<p class="kitchen-empty-area">').text(uiText('message268')));
         }
 
-        $('<button type="button" class="btn-primary kitchen-update-btn">')
-            .text(uiText('message269', [areaName], [areaName]))
-            .on('click', () => chooseKitchenImage(area.code))
-            .appendTo($body);
+        if (photos.length < KITCHEN_MAX_PHOTOS) {
+            const addLabel = photos.length === 0
+                ? uiText('message269', [areaName], [areaName])
+                : `${kitchenMultiText('addPhoto')} (${photos.length}/${KITCHEN_MAX_PHOTOS})`;
+            $('<button type="button" class="btn-primary kitchen-update-btn">')
+                .text(addLabel)
+                .on('click', () => chooseKitchenImage(area.code, null))
+                .appendTo($body);
+        }
         $card.append($head, $body).appendTo($list);
     });
 
@@ -5696,8 +5810,9 @@ function loadKitchen() {
         .fail(xhr => $('#kitchenStatus').text(apiErr(xhr)));
 }
 
-function chooseKitchenImage(areaCode) {
+function chooseKitchenImage(areaCode, slot = null) {
     pendingKitchenArea = areaCode;
+    pendingKitchenSlot = Number.isInteger(slot) && slot >= 1 && slot <= KITCHEN_MAX_PHOTOS ? slot : null;
     const area = KITCHEN_AREAS.find(entry => entry.code === areaCode);
     $('#kitchenCameraTitle').text(uiText('message269', [kitchenAreaName(area)], [kitchenAreaName(area)]));
     $('#kitchenCameraStatus').text(uiText('message273'));
@@ -5746,7 +5861,7 @@ function hideKitchenCamera() {
     if ($('#shareChoiceModal').hasClass('hidden')) $('body').removeClass('report-modal-open');
 }
 
-function uploadKitchenImage(file, areaCode, fallbackName = '') {
+function uploadKitchenImage(file, areaCode, fallbackName = '', slot = null) {
     if (!file) {
         $('#kitchenStatus').text(uiText('message278'));
         return;
@@ -5768,7 +5883,10 @@ function uploadKitchenImage(file, areaCode, fallbackName = '') {
     formData.append('image', file, fallbackName || file.name || 'kitchen-photo.jpg');
     hideKitchenCamera();
     $('#kitchenStatus').text(uiText('message281'));
-    apiUpload('POST', `/kitchen?group_id=${encodeURIComponent(groupId)}&area=${encodeURIComponent(areaCode)}`, formData)
+    const slotQuery = Number.isInteger(slot) && slot >= 1 && slot <= KITCHEN_MAX_PHOTOS
+        ? `&slot=${encodeURIComponent(slot)}`
+        : '&mode=add';
+    apiUpload('POST', `/kitchen?group_id=${encodeURIComponent(groupId)}&area=${encodeURIComponent(areaCode)}${slotQuery}`, formData)
         .done(() => loadKitchen())
         .fail(xhr => $('#kitchenStatus').text(apiErr(xhr)));
 }
@@ -5787,6 +5905,7 @@ function captureKitchenPhoto() {
         return;
     }
     const areaCode = pendingKitchenArea;
+    const targetSlot = pendingKitchenSlot;
     const $captureButton = $('#btnKitchenCameraCapture').prop('disabled', true);
     try {
         const scale = Math.min(1, KITCHEN_CAPTURE_MAX_DIMENSION / Math.max(video.videoWidth, video.videoHeight));
@@ -5799,15 +5918,18 @@ function captureKitchenPhoto() {
             $captureButton.prop('disabled', false);
             if (!blob) {
                 pendingKitchenArea = areaCode;
+                pendingKitchenSlot = targetSlot;
                 $('#kitchenCameraStatus').text(uiText('message283'));
                 return;
             }
             pendingKitchenArea = null;
-            uploadKitchenImage(blob, areaCode, 'kitchen-photo.jpg');
+            pendingKitchenSlot = null;
+            uploadKitchenImage(blob, areaCode, 'kitchen-photo.jpg', targetSlot);
         }, 'image/jpeg', KITCHEN_CAPTURE_QUALITY);
     } catch (error) {
         $captureButton.prop('disabled', false);
         pendingKitchenArea = areaCode;
+        pendingKitchenSlot = targetSlot;
         $('#kitchenCameraStatus').text(uiText('message284'));
     }
 }
@@ -5817,13 +5939,22 @@ $('#btnKitchenCameraCapture').on('click', captureKitchenPhoto);
 $('#kitchenImageInput').on('change', function () {
     const file = this.files && this.files[0];
     const areaCode = pendingKitchenArea;
+    const targetSlot = pendingKitchenSlot;
     pendingKitchenArea = null;
-    uploadKitchenImage(file, areaCode);
+    pendingKitchenSlot = null;
+    uploadKitchenImage(file, areaCode, '', targetSlot);
 });
 
-function restoreKitchenImage(areaCode) {
+function restoreKitchenImage(areaCode, slot = 1) {
     if (!currentGroupId) return;
-    apiCall('PATCH', `/kitchen?group_id=${currentGroupId}&area=${encodeURIComponent(areaCode)}&action=restore`)
+    apiCall('PATCH', `/kitchen?group_id=${currentGroupId}&area=${encodeURIComponent(areaCode)}&action=restore&slot=${encodeURIComponent(slot)}`)
+        .done(() => loadKitchen())
+        .fail(xhr => alert(apiErr(xhr)));
+}
+
+function deleteKitchenImage(areaCode, slot) {
+    if (!currentGroupId) return;
+    apiCall('DELETE', `/kitchen?group_id=${currentGroupId}&area=${encodeURIComponent(areaCode)}&slot=${encodeURIComponent(slot)}`)
         .done(() => loadKitchen())
         .fail(xhr => alert(apiErr(xhr)));
 }
