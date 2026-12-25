@@ -2749,6 +2749,8 @@ $('#stapleRepeatSettings').on('submit', function (event) {
 
 function closeMobileGroupMenu() {
     $('#bottomNav').removeClass('mobile-open');
+    $('#groupMenuBackdrop').removeClass('open');
+    $('body').removeClass('group-menu-open');
     $('#btnGroupMenu').attr('aria-expanded', 'false');
 }
 
@@ -2756,10 +2758,19 @@ $('#btnGroupMenu').on('click', event => {
     event.stopPropagation();
     const willOpen = !$('#bottomNav').hasClass('mobile-open');
     $('#bottomNav').toggleClass('mobile-open', willOpen);
+    $('#groupMenuBackdrop').toggleClass('open', willOpen);
+    $('body').toggleClass('group-menu-open', willOpen);
     $('#btnGroupMenu').attr('aria-expanded', willOpen ? 'true' : 'false');
 });
+$('#groupMenuBackdrop').on('click', closeMobileGroupMenu);
 $(document).on('click', event => {
     if (!$(event.target).closest('#bottomNav, #btnGroupMenu').length) closeMobileGroupMenu();
+});
+$(document).on('keydown', event => {
+    if (event.key === 'Escape' && $('#bottomNav').hasClass('mobile-open')) {
+        closeMobileGroupMenu();
+        $('#btnGroupMenu').trigger('focus');
+    }
 });
 $('#mobileMenuProfile').on('click', () => {
     closeMobileGroupMenu();
@@ -5969,6 +5980,9 @@ $('.nav-btn').on('click', function () {
     }
 
     $('.nav-btn').removeClass('active').removeAttr('aria-current');
+    if (tab === 'kitchen' && !window.matchMedia('(max-width: 600px), (max-width: 900px) and (hover: none) and (pointer: coarse)').matches) {
+        return;
+    }
     $(this).addClass('active').attr('aria-current', 'page');
     $('#screenItems').toggleClass('hidden', tab !== 'items');
     $('#screenKitchen').toggleClass('hidden', tab !== 'kitchen');
