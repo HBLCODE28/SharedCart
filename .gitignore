@@ -138,3 +138,12 @@ temp/
 # Internal agent directory
 _CODEX/
 **/_CODEX/
+
+# Private migration scripts and local credentials
+/migrations/
+github_token*
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.jks
+*.keystore
