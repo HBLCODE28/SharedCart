@@ -3,15 +3,21 @@ declare(strict_types=1);
 
 date_default_timezone_set('UTC');
 
-require_once __DIR__ . '/../../../secret/config.php';
+require_once __DIR__ . '/../app_bootstrap.php';
 require_once __DIR__ . '/admin_helper.php';
+require_once __DIR__ . '/diagnostics_helper.php';
+require_once __DIR__ . '/maintenance_helper.php';
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private');
+header('Pragma: no-cache');
+header('Expires: 0');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+diagnosticsRequestId();
 
 if ('OPTIONS' === $method) {
     http_response_code(204);
@@ -41,6 +47,14 @@ $serverResponseLogged = false;
 
 if ('auth' === $resource || 'invite' === $resource || 'profile' === $resource) {
     $sub = $parts[1] ?? '';
+} elseif ('push' === $resource) {
+    $sub = $parts[1] ?? '';
+    $id = $parts[2] ?? null;
+} elseif ('recipe-imports' === $resource) {
+    $id = isset($parts[1]) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i', (string)$parts[1])
+        ? strtolower((string)$parts[1])
+        : null;
+    $sub = $parts[2] ?? '';
 } elseif ('admin' === $resource) {
     $adminSection = $parts[1] ?? 'overview';
     if (isset($parts[2]) && ctype_digit((string)$parts[2])) {
@@ -67,13 +81,36 @@ register_shutdown_function(static function () use (&$serverResponseLogged, $rela
     }
 
     try {
-        $message = 'HTTP ' . $statusCode . ' server response' . ($isFatal ? ' (fatal PHP error)' : '');
+        $message = 'HTTP ' . $statusCode . ' server response';
+        if ($isFatal) {
+            $fatalMessage = (string)($lastError['message'] ?? 'Unknown fatal PHP error');
+            $fatalMessage = preg_replace('/Bearer\s+[^\s]+/i', 'Bearer [redacted]', $fatalMessage) ?: '';
+            $fatalMessage = preg_replace('/sk-[A-Za-z0-9_-]+/', '[redacted]', $fatalMessage) ?: '';
+            $fatalFile = basename((string)($lastError['file'] ?? 'unknown'));
+            $fatalLine = max(0, (int)($lastError['line'] ?? 0));
+            $message .= ': ' . substr($fatalMessage, 0, 350) . ' (' . $fatalFile . ':' . $fatalLine . ')';
+        }
         logSystemEvent(getDb(), 'server_response_error', $message, $relativePath);
     } catch (Throwable $ignored) {
     }
 });
 
 try {
+    if ('maintenance' === $resource && 'GET' === $method) {
+        jsonOut(getMaintenanceState());
+    }
+
+    $maintenanceState = getMaintenanceState();
+    if (!empty($maintenanceState['enabled']) && !in_array($resource, ['admin', 'maintenance', 'auth'], true)) {
+        http_response_code(503);
+        echo json_encode([
+            'error' => $maintenanceState['message'],
+            'maintenance' => true,
+            'message' => $maintenanceState['message'],
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     $schemaDb = getDb();
     $schemaDb->exec("SET time_zone = '+00:00'");
     ensureItemSharingSchema($schemaDb);
@@ -87,8 +124,11 @@ try {
         'items'         => require __DIR__ . '/routes/items.php',
         'kitchen'       => require __DIR__ . '/routes/kitchen.php',
         'notifications' => require __DIR__ . '/routes/notifications.php',
+        'push'          => require __DIR__ . '/routes/push.php',
         'activity'      => require __DIR__ . '/routes/activity.php',
         'reports'       => require __DIR__ . '/routes/reports.php',
+        'recipe-imports' => require __DIR__ . '/routes/recipe-imports.php',
+        'diagnostics'   => require __DIR__ . '/routes/diagnostics.php',
         'admin'         => require __DIR__ . '/routes/admin.php',
         default         => jsonError('Not found', 404),
     };
@@ -96,10 +136,12 @@ try {
     $serverResponseLogged = true;
     error_log('Database operation failed: ' . $e->getMessage());
     try { logSystemEvent(getDb(), 'database_error', $e->getMessage(), $relativePath); } catch (Throwable $ignored) {}
+    try { diagnosticsLog(getDb(), ['severity'=>'error','category'=>'database','component'=>'api','event_code'=>'database_exception','http_status'=>500,'endpoint'=>$relativePath,'http_method'=>$method,'message'=>$e->getMessage(),'source_file'=>basename($e->getFile()),'source_line'=>$e->getLine()]); } catch (Throwable $ignored) {}
     jsonError('Database operation failed', 500);
 } catch (Throwable $e) {
     $serverResponseLogged = true;
     error_log('API failure: ' . $e->getMessage());
     try { logSystemEvent(getDb(), 'api_error', $e->getMessage(), $relativePath); } catch (Throwable $ignored) {}
+    try { diagnosticsLog(getDb(), ['severity'=>'error','category'=>'php','component'=>'api','event_code'=>'unhandled_exception','http_status'=>500,'endpoint'=>$relativePath,'http_method'=>$method,'message'=>$e->getMessage(),'source_file'=>basename($e->getFile()),'source_line'=>$e->getLine()]); } catch (Throwable $ignored) {}
     jsonError('Server operation failed', 500);
 }

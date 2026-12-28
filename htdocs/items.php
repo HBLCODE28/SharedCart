@@ -1,6 +1,6 @@
 <?php
 // Items routes: GET/POST /api/items?group_id=X, PATCH /api/items/{id}/complete, DELETE /api/items/{id}
-require_once __DIR__ . '/../../secret/config.php';
+require_once __DIR__ . '/app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../email_helper.php';
 
@@ -95,10 +95,9 @@ function fetchContributionSummary(PDO $dbh, int $itemId, int $uid): array {
     $totalExtra = (int)($stmt->fetchColumn() ?: 0);
 
     $stmt = $dbh->prepare(
-        'SELECT quantity
+        'SELECT COALESCE(SUM(quantity), 0)
            FROM item_contributions
-          WHERE item_id = :id AND user_id = :uid
-          LIMIT 1'
+          WHERE item_id = :id AND user_id = :uid'
     );
     $stmt->execute([':id' => $itemId, ':uid' => $uid]);
     $myContribution = (int)($stmt->fetchColumn() ?: 0);
@@ -485,18 +484,6 @@ if ('complete' === $sub && null !== $id && 'PATCH' === $method) {
     logActivity($dbh, (int)$item['group_id'], $uid, $id, 'completed', $item['name'], 1);
     $dbh->commit();
 
-    if ($emailPayload && $emailPayload['to']) {
-        if (!sendNotificationEmail(
-            (string)$emailPayload['to'],
-            (string)$emailPayload['recipient_name'],
-            (string)$emailPayload['actor_name'],
-            (string)$emailPayload['item_name'],
-            (string)$emailPayload['group_name']
-        )) {
-            error_log('Notification email failed for item ' . $id);
-        }
-    }
-
     jsonOut(['message' => 'Completed']);
 }
 
@@ -574,7 +561,12 @@ if ('GET' === $method && null === $id && '' === $sub) {
                       FROM item_contributions
                      GROUP BY item_id
                ) extra ON extra.item_id = i.id
-               LEFT JOIN item_contributions my ON my.item_id = i.id AND my.user_id = :uid
+               LEFT JOIN (
+                    SELECT item_id, SUM(quantity) AS quantity
+                      FROM item_contributions
+                     WHERE user_id = :uid
+                     GROUP BY item_id
+               ) my ON my.item_id = i.id
                LEFT JOIN (
                     SELECT c1.item_id,
                            COUNT(*) AS comment_count,
@@ -597,6 +589,16 @@ if ('GET' === $method && null === $id && '' === $sub) {
         error_log('Item list fallback used: ' . $e->getMessage());
         $items = fetchItemsFallback($dbh, $groupId, (int)$uid);
     }
+
+    $uniqueItems = [];
+    $seenItemIds = [];
+    foreach ($items as $itemRow) {
+        $rowId = (int)($itemRow['id'] ?? 0);
+        if ($rowId > 0 && isset($seenItemIds[$rowId])) continue;
+        if ($rowId > 0) $seenItemIds[$rowId] = true;
+        $uniqueItems[] = $itemRow;
+    }
+    $items = $uniqueItems;
 
     jsonOut([
         'items' => $items,

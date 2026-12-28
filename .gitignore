@@ -1,19 +1,146 @@
-# Exclude project-level Codex artefacts
-_CODEX/
+﻿
 node_modules/
-dist/
-build/
-*.log
-*.tmp
-*.cache
-__pycache__/
-.idea/
+docs/
+playwright-report/
+qa/
+test-results/
+/migration-share.sql
+/package.json
+/package-lock.json
+/playwright.config.js
+/schema.sql
+# Configuration and secrets
+*[cC][oO][nN][fF][iI][gG]*
+*[sS][eE][tT][tT][iI][nN][gG]*
+*[sS][eE][cC][rR][eE][tT]*
+*[cC][rR][eE][dD][eE][nN][tT][iI][aA][lL]*
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.dist
+.htpasswd
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+/secret/
+/htdocs/secret/
+**/database.local.php
+**/db.local.php
+**/config.local.php
+
+# Local network-access configuration
+*.ip
+**/allowed-ips.*
+**/ip-allowlist.*
+**/ip-whitelist.*
+**/trusted-proxies.*
+
+# Local backups and non-production administrator artifacts
+backup/
+backups/
+*.backup
+*.old
+*.orig
+/htdocs/admin*
+/htdocs/api/*admin*
+/htdocs/api/routes/*admin*
+/htdocs/admin-backup*.php
+/htdocs/admin-copy*.php
+/htdocs/admin-????????????????????????????????.php
+/docs/admin-screenshots/
+/screenshots/admin/
+
+# Visual Studio / VS Code
+.vs/
 .vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.sln.ide
+*.VC.db
+*.VC.opendb
+*.rsuser
+*.vspscc
+*.vssscc
+ipch/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.venv/
+venv/
+ENV/
+.pipenv/
+pip-wheel-metadata/
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# PHP
+vendor/
+.phpunit.cache/
+.phpunit.result.cache
+.phpunit-watcher.yml
+.phpactor.yml
+.phpactor.json
+.php-cs-fixer.cache
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+*.nbconvert.html
+*.nbconvert.pdf
+sample_data/
+
+# Data directories
+[dD][aA][tT][aA]*/
+
+# Temporary and generated files
+*.log
+*.cache
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.cache/
+tmp/
+temp/
+
+# Local QA outputs and generated release bundles
+/_CODEX/artifacts/
+/_CODEX/project_temp/
+/_CODEX/backups/
+/profile-photos/
+
+# This local QA configuration contains no application credentials.
+!/_CODEX/playwright/profile.config.cjs
+
+# Internal agent directory
+_CODEX/
+**/_CODEX/
 
 # Private migration scripts and local credentials
 /migrations/
-/migration-share.sql
-/_CODEX/
 github_token*
 id_rsa*
 id_ed25519*

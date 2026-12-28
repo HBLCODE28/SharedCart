@@ -1,0 +1,1389 @@
+/* ── Inline SVG Icon Baseline ────────────────────────────── */
+.about-svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── About Page Layout ───────────────────────────────────── */
+.about-body {
+  min-height: 100vh;
+}
+
+.about-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.about-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--cyan-dark);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 6px 10px;
+  border-radius: 999px;
+  transition: background .15s ease;
+}
+
+.about-back-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.about-back-link:hover {
+  background: var(--cyan-light);
+}
+
+.about-back-link:focus-visible,
+.about-lang-trigger:focus-visible,
+.about-app-trigger:focus-visible,
+.about-android-cta:focus-visible,
+.about-acc-trigger:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.about-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.about-back-link .about-svg,
+.about-lang-trigger .about-svg,
+.about-app-trigger .about-svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.about-lang-trigger,
+.about-app-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.about-app-trigger {
+  text-decoration: none;
+  color: #1b4965;
+  border-color: var(--cyan);
+  background: rgba(190, 233, 232, .32);
+  font-weight: 700;
+}
+
+.about-app-trigger:hover {
+  background: var(--cyan-light);
+  border-color: #1b4965;
+}
+
+@media (max-width: 600px) {
+  .about-topbar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .about-back-link {
+    font-size: 13px;
+    padding: 6px 6px;
+    gap: 4px;
+  }
+  .about-topbar-actions {
+    gap: 6px;
+  }
+  .about-lang-trigger,
+  .about-app-trigger {
+    font-size: 13px;
+    padding: 6px 8px;
+    gap: 4px;
+  }
+}
+
+.about-page {
+  width: min(100%, 820px);
+  margin: 0 auto;
+  padding: 28px 18px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+/* ── Hero ────────────────────────────────────────────────── */
+.about-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 20px 24px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  box-shadow: var(--shadow-md);
+}
+
+.about-hero-badge {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--cyan) 0%, var(--teal) 100%);
+  color: #fff;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 24px rgba(40, 120, 168, 0.28);
+  animation: about-float 4.6s ease-in-out infinite;
+}
+
+.about-hero-badge .about-svg {
+  width: 38px;
+  height: 38px;
+}
+
+.about-kicker {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--cyan-light);
+  color: var(--cyan-dark);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  margin-bottom: 10px;
+}
+
+.about-hero-title {
+  font-size: clamp(25px, 5vw, 36px);
+  font-weight: 800;
+  line-height: 1.22;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  max-width: 20ch;
+  margin-bottom: 12px;
+  text-wrap: balance;
+}
+
+.about-hero-sub {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-2);
+  max-width: 56ch;
+  margin-bottom: 22px;
+}
+
+.about-hero-pills {
+  margin: 0 0 18px;
+}
+
+.about-hero-demo {
+  width: min(100%, 310px);
+  margin: 0;
+}
+
+.about-hero-demo .auth-demo-list-icon .about-svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* ── Story & Section Headers ─────────────────────────────── */
+.about-story-card,
+.about-steps-card,
+.about-cta-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 22px;
+  box-shadow: var(--shadow);
+}
+
+.about-section-head {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.about-section-title {
+  font-size: clamp(21px, 3.8vw, 26px);
+  font-weight: 800;
+  color: var(--cyan-dark);
+  letter-spacing: -0.3px;
+  margin-bottom: 8px;
+}
+
+.about-section-sub {
+  font-size: 15px;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.about-story-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+/* ── Features Accordion ──────────────────────────────────── */
+.about-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.about-acc-item {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.about-acc-item.is-open {
+  border-color: var(--cyan);
+  box-shadow: var(--shadow-md);
+}
+
+.about-acc-heading {
+  margin: 0;
+}
+
+.about-acc-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 18px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+
+.about-acc-trigger:hover {
+  background: rgba(202, 233, 255, 0.28);
+}
+
+.about-feature-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--cyan-light);
+  color: var(--cyan-dark);
+  flex: none;
+}
+
+.about-feature-icon .about-svg {
+  width: 21px;
+  height: 21px;
+}
+
+.about-acc-title {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.about-acc-chevron {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--cyan-dark);
+  flex: none;
+  transition: transform .25s ease, background .15s ease;
+}
+
+.about-acc-item.is-open .about-acc-chevron {
+  transform: rotate(180deg);
+  background: var(--cyan-light);
+}
+
+.about-acc-panel {
+  border-top: 1px solid var(--border);
+  animation: about-panel-in .26s ease-out;
+}
+
+.about-acc-panel[hidden] {
+  display: none;
+}
+
+.about-acc-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.about-acc-desc {
+  padding: 16px 20px 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+/* ── Shared Simulation Stage ─────────────────────────────── */
+.about-sim {
+  position: relative;
+  min-height: 185px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255, 255, 255, 0.88), transparent 48%),
+    linear-gradient(135deg, var(--pastel-bg) 0%, var(--cyan-light) 100%);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.sim-phone-frame {
+  width: min(100%, 340px);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 8px 22px rgba(27, 73, 101, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sim-app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sim-app-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cyan-dark);
+}
+
+.sim-live-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.sim-live-dot i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+  animation: sim-blink 1.6s ease-in-out infinite;
+}
+
+/* ── Sim 1: Realistic Live Shopping List ─────────────────── */
+.sim-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sim-list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sim-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #fff;
+  color: transparent;
+}
+
+.sim-checkbox .about-svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+
+.sim-cb-checked {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+}
+
+.sim-cb-anim {
+  animation: sim-checkbox-cycle 5.5s ease-in-out infinite;
+}
+
+.sim-name-anim {
+  animation: sim-strike-cycle 5.5s ease-in-out infinite;
+}
+
+.sim-row-added {
+  animation: sim-new-row 5.5s ease-in-out infinite;
+}
+
+.sim-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sim-struck {
+  text-decoration: line-through;
+  color: var(--text-2);
+}
+
+.sim-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--cyan-light);
+  color: var(--cyan-dark);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sim-stepper i {
+  font-style: normal;
+  opacity: 0.65;
+}
+
+/* ── Sim 2: Templates & Real QR Code Scanner ─────────────── */
+.sim-templates-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sim-tpl-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  color: var(--cyan-dark);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sim-qr-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.sim-qr-card {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.sim-real-qr {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sim-qr-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--cyan);
+}
+
+.sim-qr-corner.tl { top: 5px; left: 5px; border-right: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
+.sim-qr-corner.tr { top: 5px; right: 5px; border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
+.sim-qr-corner.bl { bottom: 5px; left: 5px; border-right: 0; border-top: 0; border-radius: 0 0 0 4px; }
+.sim-qr-corner.br { bottom: 5px; right: 5px; border-left: 0; border-top: 0; border-radius: 0 0 4px 0; }
+
+.sim-qr-scanline {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #0ea5e9;
+  box-shadow: 0 0 10px rgba(14, 165, 233, 0.85);
+  animation: sim-scan 2.8s ease-in-out infinite;
+}
+
+.sim-invite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  min-width: 155px;
+}
+
+.sim-invite-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cyan-dark);
+}
+
+.sim-invite-url .about-svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sim-join-request {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.sim-approved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 800;
+  animation: sim-pulse-soft 2.8s ease-in-out infinite;
+}
+
+.sim-approved-badge .about-svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.6;
+}
+
+/* ── Sim 3: Staple Items & Auto-Repeat Progress ──────────── */
+.sim-staple-card {
+  width: min(100%, 320px);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.sim-staple-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sim-staple-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sim-staple-cycle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--cyan-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sim-staple-cycle .about-svg {
+  width: 15px;
+  height: 15px;
+  animation: sim-spin-pause 5.5s ease-in-out infinite;
+}
+
+.sim-staple-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+
+.sim-staple-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.sim-staple-state {
+  position: absolute;
+  inset-inline-end: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sim-state-bought {
+  background: #dcfce7;
+  color: #15803d;
+  animation: sim-swap-a 5.5s ease-in-out infinite;
+}
+
+.sim-state-return {
+  background: var(--cyan-light);
+  color: var(--cyan-dark);
+  animation: sim-swap-b 5.5s ease-in-out infinite;
+}
+
+.sim-staple-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(40, 120, 168, 0.14);
+  overflow: hidden;
+}
+
+.sim-staple-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cyan), var(--teal));
+  animation: sim-progress-fill 5.5s linear infinite;
+}
+
+/* ── Sim 4: Recipe Import ────────────────────────────────── */
+.sim-recipe-hero {
+  width: min(100%, 340px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.sim-recipe-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 10px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.sim-recipe-src { transform: rotate(2.5deg); }
+.sim-recipe-dst { transform: rotate(-2.5deg); }
+
+.sim-recipe-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--cyan-dark);
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+
+.sim-recipe-head .about-svg {
+  width: 15px;
+  height: 15px;
+  color: var(--teal);
+}
+
+.sim-recipe-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 17px;
+}
+
+.sim-recipe-line i:first-child {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  flex: none;
+}
+
+.sim-recipe-line i:last-child {
+  width: 78%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--cyan-light);
+}
+
+.sim-recipe-line:nth-of-type(3) i:last-child { width: 58%; }
+.sim-recipe-line:nth-of-type(4) i:last-child { width: 70%; }
+
+.sim-recipe-transfer {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cyan-dark);
+  color: #fff;
+  box-shadow: var(--shadow);
+  animation: sim-pulse-soft 2.4s ease-in-out infinite;
+}
+
+.sim-recipe-transfer .about-svg {
+  width: 19px;
+  height: 19px;
+}
+
+.sim-recipe-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 20px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.sim-ri-1 { animation: sim-item-fade 4.5s ease-in-out 0s infinite; }
+.sim-ri-2 { animation: sim-item-fade 4.5s ease-in-out 0.35s infinite; }
+.sim-ri-3 { animation: sim-item-fade 4.5s ease-in-out 0.7s infinite; }
+
+.sim-recipe-item b {
+  min-width: 18px;
+  text-align: center;
+  border-radius: 6px;
+  background: var(--cyan-light);
+  color: var(--cyan-dark);
+  font-size: 10px;
+}
+
+/* ── Sim 5: Kitchen Mode Viewfinder ──────────────────────── */
+.sim-kitchen-viewfinder {
+  width: min(100%, 310px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-fridge-scene {
+  position: relative;
+  height: 112px;
+  border: 2px solid rgba(27, 73, 101, 0.2);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.sim-scene-layer {
+  position: absolute;
+  inset: 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.sim-scene-fridge {
+  background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%);
+  animation: sim-scene-cycle 9s ease-in-out 0s infinite;
+}
+
+.sim-scene-pantry {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  animation: sim-scene-cycle 9s ease-in-out 3s infinite;
+}
+
+.sim-scene-freezer {
+  background: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%);
+  animation: sim-scene-cycle 9s ease-in-out 6s infinite;
+}
+
+.sim-fridge-shelf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding-bottom: 5px;
+  border-bottom: 3px solid rgba(148, 163, 184, 0.45);
+}
+
+.sim-shelf-wood { border-bottom-color: rgba(180, 120, 60, 0.45); }
+.sim-shelf-ice { border-bottom-color: rgba(56, 189, 248, 0.55); }
+
+/* Fridge items */
+.sim-bottle-milk { width: 22px; height: 34px; border-radius: 4px 4px 3px 3px; background: linear-gradient(180deg, #38bdf8 0 28%, #ffffff 28% 100%); border: 1px solid rgba(27,73,101,.2); }
+.sim-jar-red { width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(180deg, #64748b 0 22%, #ef4444 22% 100%); }
+.sim-carton-egg { width: 38px; height: 16px; border-radius: 5px; background: #fde68a; border: 1px solid #d97706; }
+.sim-veg-green { width: 26px; height: 22px; border-radius: 50%; background: #22c55e; }
+.sim-veg-orange { width: 22px; height: 22px; border-radius: 50%; background: #f97316; }
+.sim-bottle-juice { width: 18px; height: 30px; border-radius: 6px 6px 3px 3px; background: #facc15; border: 1px solid #ca8a04; }
+
+/* Pantry items */
+.sim-box-cereal { width: 28px; height: 34px; border-radius: 4px; background: linear-gradient(180deg, #f59e0b 0 32%, #fde68a 32% 100%); border: 1px solid #b45309; }
+.sim-bottle-oil { width: 16px; height: 34px; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, #4d7c0f 0 24%, #84cc16 24% 100%); border: 1px solid #3f6212; }
+.sim-box-pasta { width: 24px; height: 30px; border-radius: 4px; background: linear-gradient(180deg, #1d4ed8 0 42%, #fbbf24 42% 100%); border: 1px solid #1e3a8a; }
+.sim-can-tomato { width: 22px; height: 24px; border-radius: 4px; background: linear-gradient(180deg, #cbd5e1 0 18%, #dc2626 18% 82%, #cbd5e1 82% 100%); border: 1px solid #991b1b; }
+.sim-can-beans { width: 22px; height: 24px; border-radius: 4px; background: linear-gradient(180deg, #cbd5e1 0 18%, #16a34a 18% 82%, #cbd5e1 82% 100%); border: 1px solid #166534; }
+.sim-loaf-bread { width: 42px; height: 22px; border-radius: 14px 14px 5px 5px; background: linear-gradient(180deg, #b45309 0 38%, #fcd34d 38% 100%); border: 1px solid #92400e; }
+
+/* Freezer items */
+.sim-box-pizza { width: 52px; height: 18px; border-radius: 4px; background: linear-gradient(90deg, #ef4444 0 28%, #ffffff 28% 72%, #22c55e 72% 100%); border: 1px solid #64748b; }
+.sim-tub-icecream { width: 32px; height: 28px; border-radius: 5px 5px 10px 10px; background: linear-gradient(180deg, #ec4899 0 30%, #fbcfe8 30% 100%); border: 1px solid #be185d; }
+.sim-bag-peas { width: 32px; height: 24px; border-radius: 7px; background: linear-gradient(180deg, #0284c7 0 28%, #4ade80 28% 100%); border: 1px solid #0369a1; }
+.sim-pack-frozen { width: 36px; height: 18px; border-radius: 5px; background: #e2e8f0; border: 1.5px solid #38bdf8; }
+.sim-tray-ice { width: 30px; height: 14px; border-radius: 4px; background: repeating-linear-gradient(90deg, #bae6fd 0 6px, #38bdf8 6px 7px); border: 1px solid #0284c7; }
+
+.sim-camera-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: sim-shutter 3s ease-in-out infinite;
+}
+
+.sim-kitchen-zones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.sim-zone {
+  text-align: center;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan-dark);
+}
+
+.sim-zone-1 { animation: sim-zone-highlight 9s ease-in-out 0s infinite; }
+.sim-zone-2 { animation: sim-zone-highlight 9s ease-in-out 3s infinite; }
+.sim-zone-3 { animation: sim-zone-highlight 9s ease-in-out 6s infinite; }
+
+.sim-kitchen-cam {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.sim-cam-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+  animation: sim-blink 2s ease-in-out infinite;
+}
+
+/* ── Sim 6: Comments & History ───────────────────────────── */
+.sim-comment-bubble {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sim-bubble-1 { animation: sim-chat-pop 5.5s ease-in-out 0s infinite; }
+.sim-bubble-2 { animation: sim-chat-pop 5.5s ease-in-out 1.2s infinite; }
+
+.sim-mini-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--cyan);
+  margin-inline-start: auto;
+}
+
+.sim-history-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan-dark);
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.sim-history-bar .about-svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ── Sim 7: Browser Notifications ────────────────────────── */
+.sim-notif-toast {
+  width: min(100%, 330px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(27, 73, 101, 0.16);
+  animation: sim-toast-slide 5s cubic-bezier(.22, 1, .36, 1) infinite;
+}
+
+.sim-bell-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cyan-light);
+  color: var(--cyan-dark);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.sim-bell-wrap .about-svg {
+  width: 21px;
+  height: 21px;
+  animation: sim-bell-ring 5s ease-in-out infinite;
+}
+
+.sim-notif-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sim-notif-copy strong {
+  font-size: 13px;
+  color: var(--cyan-dark);
+}
+
+.sim-notif-copy span {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* ── Sim 8: PWA, Offline & Languages ─────────────────────── */
+.sim-sync-pill {
+  position: relative;
+  width: min(100%, 320px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cyan-dark);
+  overflow: hidden;
+}
+
+.sim-sync-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--teal);
+  flex: none;
+}
+
+.sim-sync-text-a,
+.sim-sync-text-b {
+  position: absolute;
+  inset-inline-start: 30px;
+  inset-inline-end: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sim-sync-text-a { animation: sim-swap-a 5.5s ease-in-out infinite; }
+.sim-sync-text-b { color: #15803d; animation: sim-swap-b 5.5s ease-in-out infinite; }
+
+.sim-lang-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 380px;
+}
+
+.sim-lang-strip span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+/* ── How It Works ────────────────────────────────────────── */
+.about-steps-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.about-steps-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(202, 233, 255, 0.34), rgba(190, 233, 232, 0.24));
+  border: 1px solid var(--border);
+}
+
+.about-step-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--teal));
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.about-steps-list strong {
+  display: block;
+  font-size: 15px;
+  color: var(--cyan-dark);
+  margin-bottom: 4px;
+}
+
+.about-steps-list p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+/* ── CTA Card ────────────────────────────────────────────── */
+.about-cta-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.about-cta-card h2 {
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 800;
+  color: var(--text);
+}
+
+.about-cta-card > p {
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.about-cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  width: auto;
+  min-width: 220px;
+  margin-top: 8px;
+}
+
+.about-footer-links {
+  margin: 12px 0 0;
+}
+
+/* ── Keyframes ───────────────────────────────────────────── */
+@keyframes about-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes about-panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sim-checkbox-cycle {
+  0%, 28% { background: #fff; border-color: var(--cyan); color: transparent; transform: scale(1); }
+  36% { transform: scale(1.18); }
+  42%, 82% { background: #16a34a; border-color: #16a34a; color: #fff; transform: scale(1); }
+  92%, 100% { background: #fff; border-color: var(--cyan); color: transparent; }
+}
+
+@keyframes sim-strike-cycle {
+  0%, 34% { text-decoration: none; color: var(--text); }
+  42%, 82% { text-decoration: line-through; color: var(--text-2); }
+  92%, 100% { text-decoration: none; color: var(--text); }
+}
+
+@keyframes sim-new-row {
+  0%, 12% { opacity: 0.45; transform: translateY(4px); }
+  22%, 90% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0.45; transform: translateY(4px); }
+}
+
+@keyframes sim-scan {
+  0%, 100% { top: 10px; }
+  50% { top: 90px; }
+}
+
+@keyframes sim-pulse-soft {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes sim-spin-pause {
+  0%, 58% { transform: rotate(0deg); }
+  85%, 100% { transform: rotate(360deg); }
+}
+
+@keyframes sim-swap-a {
+  0%, 44% { opacity: 1; transform: translateY(0); }
+  52%, 92% { opacity: 0; transform: translateY(-6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sim-swap-b {
+  0%, 44% { opacity: 0; transform: translateY(6px); }
+  52%, 92% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes sim-progress-fill {
+  0% { width: 8%; }
+  48% { width: 100%; }
+  92% { width: 100%; }
+  100% { width: 8%; }
+}
+
+@keyframes sim-item-fade {
+  0%, 15% { opacity: 0.35; transform: translateX(0); }
+  30%, 85% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0.35; }
+}
+
+@keyframes sim-scene-cycle {
+  0%, 3% { opacity: 0; transform: scale(0.97); }
+  7%, 30% { opacity: 1; transform: scale(1); }
+  34%, 100% { opacity: 0; transform: scale(0.97); }
+}
+
+@keyframes sim-shutter {
+  0%, 4%, 100% { opacity: 0; }
+  2% { opacity: 0.65; }
+}
+
+@keyframes sim-zone-highlight {
+  0%, 34%, 100% { border-color: var(--border); background: #fff; }
+  4%, 30% { border-color: var(--cyan); background: var(--cyan-light); }
+}
+
+@keyframes sim-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes sim-chat-pop {
+  0%, 14% { opacity: 0.5; transform: translateY(4px); }
+  25%, 88% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0.5; transform: translateY(4px); }
+}
+
+@keyframes sim-toast-slide {
+  0%, 8% { opacity: 0; transform: translateY(-12px) scale(0.97); }
+  18%, 78% { opacity: 1; transform: translateY(0) scale(1); }
+  90%, 100% { opacity: 0; transform: translateY(-8px) scale(0.97); }
+}
+
+@keyframes sim-bell-ring {
+  0%, 20%, 42%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(14deg); }
+  30% { transform: rotate(-14deg); }
+  35% { transform: rotate(10deg); }
+  39% { transform: rotate(-8deg); }
+}
+
+/* ── Reduced Motion ──────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .about-body *,
+  .about-body *::before,
+  .about-body *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sim-state-bought,
+  .sim-sync-text-b,
+  .sim-notif-toast,
+  .sim-scene-fridge {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .sim-state-return,
+  .sim-sync-text-a {
+    opacity: 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-page {
+    padding: 18px 12px 44px;
+    gap: 20px;
+  }
+  .about-hero {
+    padding: 22px 14px 20px;
+  }
+  .about-acc-trigger {
+    padding: 13px 14px;
+    font-size: 16px;
+  }
+}
+.about-cta-actions {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  align-items: stretch;
+  gap: 10px;
+  max-width: 100%;
+  margin-top: 14px;
+}
+.about-cta-actions .about-cta-button,
+.about-cta-actions .about-android-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 220px;
+  margin-top: 0;
+  padding: 13px 18px;
+  border-radius: var(--radius);
+  font-family: 'Heebo', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: all .2s;
+}
+.about-android-cta {
+  border: 1.5px solid #1b4965;
+  background: #ffffff;
+  color: #1b4965;
+  box-shadow: 0 4px 14px rgba(27, 73, 101, 0.16);
+}
+.about-android-cta:hover {
+  background: #e0f2fe;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(27, 73, 101, 0.24);
+}
+.about-android-cta:active {
+  transform: scale(.98);
+  box-shadow: none;
+}
+@media (max-width: 560px) {
+  .about-cta-actions {
+    grid-auto-flow: row;
+    width: min(100%, 280px);
+  }
+}
+.about-android-hint {
+  font-size: 12px;
+  color: #475569;
+  margin: 10px 0 0;
+}

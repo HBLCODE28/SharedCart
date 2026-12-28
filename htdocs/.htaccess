@@ -1,12 +1,29 @@
 Options -Indexes
 
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType application/vnd.android.package-archive .apk
+</IfModule>
+
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
   Header always set Strict-Transport-Security "max-age=15552000"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+  # The protected Admin template has one fixed bootstrap script. Permit only
+  # its browser-reported SHA-256 hash; do not weaken CSP with unsafe-inline.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-QxUM09kAzhiLFQ3wvftJ+ley0B7YPuGRxTmlksy0nxE=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+
+  # The protected Admin template references these static assets directly. Do
+  # not allow an older browser or CDN copy to hide new administration views.
+  <FilesMatch "^(?:sw\.js|manifest\.webmanifest|admin\.(?:js|css))$">
+    Header always set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "\.apk$">
+    Header set Content-Disposition "attachment"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_authz_core.c>
@@ -46,6 +63,10 @@ Options -Indexes
   # END private file guards
 
   RewriteRule (^|/)\.(?:git|svn|hg|bzr)(?:/|$) - [F,L,NC]
+
+  # Canonicalize explicit /index.html requests to https://.../ without looping DirectoryIndex.
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ https://sharedcart.h1la.com/ [R=301,L,QSA]
 
   # Common guessed administration paths are handled by a server-side monitor.
   # The monitor records the attempt and returns a generic 404 response.

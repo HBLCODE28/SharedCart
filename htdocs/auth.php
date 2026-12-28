@@ -5,7 +5,7 @@
 // POST /api/auth/forgot-password
 // POST /api/auth/verify-reset-code
 // POST /api/auth/reset-password
-require_once __DIR__ . '/../../secret/config.php';
+require_once __DIR__ . '/app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../email_helper.php';
 
@@ -243,7 +243,9 @@ if ('register' === $sub) {
     $email = strtolower(trim((string)($body['email'] ?? '')));
     $password = (string)($body['password'] ?? '');
     $passwordConfirmation = (string)($body['password_confirmation'] ?? $body['passwordConfirmation'] ?? '');
-    $preferredLanguage = in_array(($body['language'] ?? 'he'), ['he', 'en'], true) ? (string)$body['language'] : 'he';
+    $preferredLanguage = in_array(($body['language'] ?? 'he'), ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'], true)
+        ? (string)$body['language']
+        : 'he';
 
     $missing = [];
     if ('' === $username) $missing[] = 'שם משתמש';

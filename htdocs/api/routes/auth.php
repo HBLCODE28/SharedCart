@@ -5,15 +5,32 @@
 // POST /api/auth/forgot-password
 // POST /api/auth/verify-reset-code
 // POST /api/auth/reset-password
-require_once __DIR__ . '/../../../../secret/config.php';
+require_once __DIR__ . '/../../app_bootstrap.php';
 require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../email_helper.php';
+require_once __DIR__ . '/../mobile_verification_helper.php';
 
 const MAX_PASSWORD_LEN = 256;
 const MAX_EMAIL_LEN = 254;
 const PASSWORD_HASH_PREFIX = 'cg1:';
 const PASSWORD_RESET_ATTEMPTS_PER_CODE = 3;
 const PASSWORD_RESET_MAX_RESENDS = 2;
+
+function turnstileSiteKey(): string { return defined('TURNSTILE_SITE_KEY') ? trim((string) TURNSTILE_SITE_KEY) : ''; }
+function requireTurnstile(array $body, string $action): void {
+    $secret = defined('TURNSTILE_SECRET_KEY') ? trim((string) TURNSTILE_SECRET_KEY) : '';
+    $token = trim((string) ($body['turnstile_token'] ?? ''));
+    if ('' === $secret || '' === turnstileSiteKey()) jsonError('Security verification is unavailable', 503);
+    if ('' === $token || !function_exists('curl_init')) jsonError('Security verification failed', 403);
+    $curl = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token, 'remoteip' => clientIpAddress()]), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8]);
+    $raw = curl_exec($curl); $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE); curl_close($curl);
+    $result = is_string($raw) ? json_decode($raw, true) : null;
+    if (200 !== $status || !is_array($result) || empty($result['success']) || ($result['hostname'] ?? '') !== 'sharedcart.h1la.com' || ($result['action'] ?? '') !== $action) {
+        error_log('Turnstile verification failed for ' . $action);
+        jsonError('Security verification failed', 403);
+    }
+}
 
 function authUnicodeLength(string $value): int {
     $count = preg_match_all('/./us', $value, $matches);
@@ -324,6 +341,11 @@ function sendPasswordResetEmail(string $to, string $username, string $code): boo
     return sendAppEmail($to, 'קוד לאיפוס סיסמה', $text, $html);
 }
 
+if ('turnstile-config' === $sub && 'GET' === $method) {
+    $siteKey = turnstileSiteKey();
+    if ('' === $siteKey) jsonError('Security verification is unavailable', 503);
+    jsonOut(['site_key' => $siteKey]);
+}
 if ('POST' !== $method) jsonError('הפעולה אינה נתמכת', 405);
 
 $body = json_decode(file_get_contents('php://input'), true) ?? [];
@@ -338,7 +360,9 @@ if ('register' === $sub) {
     $email = strtolower(trim((string)($body['email'] ?? '')));
     $password = (string)($body['password'] ?? '');
     $passwordConfirmation = (string)($body['password_confirmation'] ?? $body['passwordConfirmation'] ?? '');
-    $preferredLanguage = 'he';
+    $preferredLanguage = in_array(($body['language'] ?? 'he'), ['he', 'en', 'zh', 'hi', 'es', 'fr', 'ar', 'bn', 'pt', 'ru', 'ur'], true)
+        ? (string)$body['language']
+        : 'he';
 
     $missing = [];
     if ('' === $username) $missing[] = 'שם משתמש';
@@ -364,6 +388,7 @@ if ('register' === $sub) {
     $dbh = getDb();
     ensureAdminSchema($dbh);
     enforceAuthActionLimit($dbh, 'register', clientIpAddress() ?: 'unknown', 10, 60);
+    requireAndroidOrTurnstileVerification($dbh, $body, 'register');
     assertContentAllowed($dbh, $username, null, 'username', 'user');
 
     $stmt = $dbh->prepare(
@@ -400,19 +425,16 @@ if ('register' === $sub) {
         jsonError('יצירת החשבון נכשלה', 500);
     }
 
-    $token = jwtEncode([
-        'sub' => $userId,
-        'ver' => 0,
-        'iat' => time(),
-        'exp' => time() + JWT_EXPIRY_SECONDS,
-    ]);
+    $token = jwtEncode(authSessionClaims($userId, 0, isAndroidClientRequest($body)));
     setAuthSessionCookie($token);
 
-    jsonOut([
+    $response = [
         'message' => 'ההרשמה הושלמה',
         'role' => 'user',
         'language' => $preferredLanguage,
-    ], 201);
+    ];
+    if (isAndroidClientRequest($body)) $response['token'] = $token;
+    jsonOut($response, 201);
 }
 
 if ('login' === $sub) {
@@ -432,6 +454,7 @@ if ('login' === $sub) {
     ensureAdminSchema($dbh);
     ensureLoginAttemptLockoutSchema($dbh);
     enforceLoginAttemptLimit($dbh, $identifier);
+    requireAndroidOrTurnstileVerification($dbh, $body, 'login');
     $stmt = $dbh->prepare(
         'SELECT id, username, email, password, role, blocked_until, blocked_reason, deleted_at, preferred_language, token_version,
                 (blocked_until IS NOT NULL AND blocked_until > UTC_TIMESTAMP()) AS is_blocked
@@ -519,12 +542,7 @@ if ('login' === $sub) {
 
     $dbh->prepare('UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = :id')->execute([':id' => (int)$user['id']]);
 
-    $token = jwtEncode([
-        'sub' => (int)$user['id'],
-        'ver' => (int)($user['token_version'] ?? 0),
-        'iat' => time(),
-        'exp' => time() + JWT_EXPIRY_SECONDS,
-    ]);
+    $token = jwtEncode(authSessionClaims((int)$user['id'], (int)($user['token_version'] ?? 0), isAndroidClientRequest($body)));
     setAuthSessionCookie($token);
 
     $role = (string)($user['role'] ?? 'user');
@@ -532,11 +550,30 @@ if ('login' === $sub) {
         'reason' => 'authenticated',
         'role' => $role,
     ]);
-    jsonOut([
+    $response = [
         'role' => $role,
         'language' => (string)($user['preferred_language'] ?? 'he'),
         'admin_path' => 'admin' === $role ? ADMIN_CONSOLE_PATH : null,
-    ]);
+    ];
+    if (isAndroidClientRequest($body)) $response['token'] = $token;
+    jsonOut($response);
+}
+
+function authenticatedUserMatchesEmail(PDO $dbh, string $email): bool {
+    foreach (requestAuthTokens() as $token) {
+        $payload = jwtDecode($token);
+        if (null === $payload || empty($payload['sub'])) continue;
+
+        $user = userAccessRow($dbh, (int)$payload['sub']);
+        if (!$user || !empty($user['deleted_at'])) continue;
+        if ((int)($payload['ver'] ?? 0) !== (int)($user['token_version'] ?? 0)) continue;
+        if ((int)($user['is_blocked'] ?? 0) === 1) continue;
+
+        if (hash_equals(strtolower(trim((string)($user['email'] ?? ''))), $email)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 if ('forgot-password' === $sub) {
@@ -549,6 +586,9 @@ if ('forgot-password' === $sub) {
     $dbh = getDb();
     ensurePasswordResetTable($dbh);
     enforceAuthActionLimit($dbh, 'forgot_password', strtolower($email) . '|' . (clientIpAddress() ?: 'unknown'), 5, 60);
+    if (!authenticatedUserMatchesEmail($dbh, $email)) {
+        requireAndroidOrTurnstileVerification($dbh, $body, 'forgot_password');
+    }
 
     $stmt = $dbh->prepare('SELECT id, username, email FROM users WHERE email = :email AND deleted_at IS NULL LIMIT 1');
     $stmt->execute([':email' => $email]);

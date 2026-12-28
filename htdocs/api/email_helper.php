@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../../secret/config.php';
+require_once __DIR__ . '/../app_bootstrap.php';
 
 function appBaseUrl(): string {
     if (defined('APP_BASE_URL') && '' !== trim((string)APP_BASE_URL)) {
@@ -213,16 +213,26 @@ function smtpWriteCommand($socket, string $command): void {
  * an email or changes mailbox data.
  */
 function smtpAuthenticateForDiagnostics(): array {
-    if (!smtpConfigured()) return ['status' => 'critical', 'stage' => 'configuration'];
+    if (!smtpConfigured()) {
+        return ['status' => 'critical', 'stage' => 'configuration', 'smtp_code' => null, 'port' => defined('SMTP_PORT') ? (int)SMTP_PORT : 0, 'encryption' => defined('SMTP_ENCRYPTION') ? strtolower(trim((string)SMTP_ENCRYPTION)) : '', 'password_has_whitespace' => false];
+    }
 
     $host = trim(SMTP_HOST);
     $port = (int)SMTP_PORT;
     $encryption = strtolower(trim(SMTP_ENCRYPTION));
-    if ('' === $host || $port < 1 || $port > 65535 || !in_array($encryption, ['ssl', 'tls'], true)) {
-        return ['status' => 'critical', 'stage' => 'configuration'];
+    $useSsl = in_array($encryption, ['ssl', 'smtps'], true);
+    $useStartTls = in_array($encryption, ['tls', 'starttls'], true);
+    $passHasWhitespace = (bool)preg_match('/\s/', (string)SMTP_PASS);
+    $base = [
+        'port' => $port,
+        'encryption' => $encryption,
+        'password_has_whitespace' => $passHasWhitespace,
+    ];
+    if ('' === $host || $port < 1 || $port > 65535 || (!$useSsl && !$useStartTls)) {
+        return $base + ['status' => 'critical', 'stage' => 'configuration', 'smtp_code' => null];
     }
 
-    $remote = ('ssl' === $encryption ? 'ssl://' : '') . $host . ':' . $port;
+    $remote = ($useSsl ? 'ssl://' : '') . $host . ':' . $port;
     $context = stream_context_create(['ssl' => [
         'verify_peer' => true,
         'verify_peer_name' => true,
@@ -233,46 +243,60 @@ function smtpAuthenticateForDiagnostics(): array {
     $socket = @stream_socket_client($remote, $errno, $errstr, 12, STREAM_CLIENT_CONNECT, $context);
     if (!$socket) {
         error_log('SMTP diagnostics connection failed');
-        return ['status' => 'critical', 'stage' => 'connection'];
+        return $base + ['status' => 'critical', 'stage' => 'connection', 'smtp_code' => null];
     }
 
     stream_set_timeout($socket, 12);
     $stage = 'greeting';
     try {
         [$code] = smtpReadResponse($socket);
-        if (220 !== $code) return ['status' => 'critical', 'stage' => $stage];
+        if (220 !== $code) return $base + ['status' => 'critical', 'stage' => $stage, 'smtp_code' => $code];
 
         $hostname = parse_url(appBaseUrl(), PHP_URL_HOST) ?: 'localhost';
         smtpWriteCommand($socket, 'EHLO ' . $hostname);
         [$code] = smtpReadResponse($socket);
-        if (250 !== $code) return ['status' => 'critical', 'stage' => 'ehlo'];
+        if (250 !== $code) return $base + ['status' => 'critical', 'stage' => 'ehlo', 'smtp_code' => $code];
 
-        if ('tls' === $encryption) {
+        if ($useStartTls) {
             smtpWriteCommand($socket, 'STARTTLS');
             [$code] = smtpReadResponse($socket);
             if (220 !== $code || !stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
-                return ['status' => 'critical', 'stage' => 'tls'];
+                return $base + ['status' => 'critical', 'stage' => 'tls', 'smtp_code' => $code];
             }
             smtpWriteCommand($socket, 'EHLO ' . $hostname);
             [$code] = smtpReadResponse($socket);
-            if (250 !== $code) return ['status' => 'critical', 'stage' => 'ehlo_after_tls'];
+            if (250 !== $code) return $base + ['status' => 'critical', 'stage' => 'ehlo_after_tls', 'smtp_code' => $code];
         }
 
         smtpWriteCommand($socket, 'AUTH LOGIN');
         [$code] = smtpReadResponse($socket);
-        if (334 !== $code) return ['status' => 'critical', 'stage' => 'auth_method'];
-        smtpWriteCommand($socket, base64_encode(SMTP_USER));
+        if (334 === $code) {
+            smtpWriteCommand($socket, base64_encode(SMTP_USER));
+            [$code] = smtpReadResponse($socket);
+            if (334 !== $code) return $base + ['status' => 'critical', 'stage' => 'username', 'smtp_code' => $code];
+            smtpWriteCommand($socket, base64_encode(SMTP_PASS));
+            [$code] = smtpReadResponse($socket);
+            return $base + ['status' => 235 === $code ? 'pass' : 'critical', 'stage' => 235 === $code ? 'authenticated' : 'password', 'smtp_code' => $code];
+        }
+        smtpWriteCommand($socket, 'AUTH PLAIN ' . base64_encode("\0" . SMTP_USER . "\0" . SMTP_PASS));
         [$code] = smtpReadResponse($socket);
-        if (334 !== $code) return ['status' => 'critical', 'stage' => 'username'];
-        smtpWriteCommand($socket, base64_encode(SMTP_PASS));
-        [$code] = smtpReadResponse($socket);
-        return ['status' => 235 === $code ? 'pass' : 'critical', 'stage' => 235 === $code ? 'authenticated' : 'password'];
+        return $base + ['status' => 235 === $code ? 'pass' : 'critical', 'stage' => 235 === $code ? 'authenticated' : 'password', 'smtp_code' => $code];
     } catch (Throwable $e) {
         error_log('SMTP diagnostics check failed');
-        return ['status' => 'critical', 'stage' => $stage];
+        return $base + ['status' => 'critical', 'stage' => $stage, 'smtp_code' => null];
     } finally {
         @smtpWriteCommand($socket, 'QUIT');
         @fclose($socket);
+    }
+}
+
+function logEmailFailure(string $reason): void {
+    error_log($reason);
+    if (function_exists('logSystemEvent')) {
+        try {
+            logSystemEvent(getDb(), 'email_error', $reason, '/api/email');
+        } catch (Throwable $ignored) {
+        }
     }
 }
 
@@ -283,13 +307,16 @@ function smtpSendMessage(
     string $htmlBody
 ): bool {
     if (!smtpConfigured()) {
+        logEmailFailure('SMTP is not configured');
         return false;
     }
 
     $host = trim(SMTP_HOST);
     $port = (int)SMTP_PORT;
     $encryption = strtolower(trim(SMTP_ENCRYPTION));
-    $remote = ('ssl' === $encryption ? 'ssl://' : '') . $host . ':' . $port;
+    $useSsl = in_array($encryption, ['ssl', 'smtps'], true);
+    $useStartTls = in_array($encryption, ['tls', 'starttls'], true);
+    $remote = ($useSsl ? 'ssl://' : '') . $host . ':' . $port;
 
     $context = stream_context_create(['ssl' => [
         'verify_peer' => true,
@@ -300,102 +327,106 @@ function smtpSendMessage(
     ]]);
     $socket = @stream_socket_client($remote, $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $context);
     if (!$socket) {
-        error_log('SMTP connect failed: ' . $errno . ' ' . $errstr);
+        logEmailFailure('SMTP connect failed (errno ' . (int)$errno . ')');
         return false;
     }
 
     stream_set_timeout($socket, 15);
+    $fail = static function ($sock, string $stage, ?int $code = null): bool {
+        logEmailFailure('SMTP failed at ' . $stage . (null !== $code ? ' (code ' . $code . ')' : ''));
+        @smtpWriteCommand($sock, 'QUIT');
+        @fclose($sock);
+        return false;
+    };
 
     [$code] = smtpReadResponse($socket);
     if (220 !== $code) {
-        fclose($socket);
-        return false;
+        return $fail($socket, 'greeting', $code);
     }
 
     $hostname = parse_url(appBaseUrl(), PHP_URL_HOST) ?: (string)($_SERVER['SERVER_NAME'] ?? 'localhost');
     smtpWriteCommand($socket, 'EHLO ' . $hostname);
-    [$code, $response] = smtpReadResponse($socket);
+    [$code] = smtpReadResponse($socket);
     if (250 !== $code) {
         smtpWriteCommand($socket, 'HELO ' . $hostname);
         [$code] = smtpReadResponse($socket);
         if (250 !== $code) {
-            fclose($socket);
-            return false;
+            return $fail($socket, 'ehlo_helo', $code);
         }
     }
 
-    if ('tls' === $encryption) {
+    if ($useStartTls) {
         smtpWriteCommand($socket, 'STARTTLS');
         [$code] = smtpReadResponse($socket);
         if (220 !== $code) {
-            fclose($socket);
-            return false;
+            return $fail($socket, 'starttls', $code);
         }
 
         if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
-            fclose($socket);
-            return false;
+            return $fail($socket, 'tls_handshake');
         }
 
         smtpWriteCommand($socket, 'EHLO ' . $hostname);
         [$code] = smtpReadResponse($socket);
         if (250 !== $code) {
-            fclose($socket);
-            return false;
+            return $fail($socket, 'ehlo_after_tls', $code);
         }
     }
 
     smtpWriteCommand($socket, 'AUTH LOGIN');
     [$code] = smtpReadResponse($socket);
-    if (334 !== $code) {
-        fclose($socket);
-        return false;
-    }
+    if (334 === $code) {
+        smtpWriteCommand($socket, base64_encode(SMTP_USER));
+        [$code] = smtpReadResponse($socket);
+        if (334 !== $code) {
+            return $fail($socket, 'auth_login_user', $code);
+        }
 
-    smtpWriteCommand($socket, base64_encode(SMTP_USER));
-    [$code] = smtpReadResponse($socket);
-    if (334 !== $code) {
-        fclose($socket);
-        return false;
-    }
-
-    smtpWriteCommand($socket, base64_encode(SMTP_PASS));
-    [$code] = smtpReadResponse($socket);
-    if (235 !== $code) {
-        fclose($socket);
-        return false;
+        smtpWriteCommand($socket, base64_encode(SMTP_PASS));
+        [$code] = smtpReadResponse($socket);
+        if (235 !== $code) {
+            return $fail($socket, 'auth_login_pass', $code);
+        }
+    } else {
+        smtpWriteCommand($socket, 'AUTH PLAIN ' . base64_encode("\0" . SMTP_USER . "\0" . SMTP_PASS));
+        [$code] = smtpReadResponse($socket);
+        if (235 !== $code) {
+            return $fail($socket, 'auth_plain', $code);
+        }
     }
 
     $from = mailFromAddress();
     smtpWriteCommand($socket, 'MAIL FROM:<' . $from . '>');
     [$code] = smtpReadResponse($socket);
     if (250 !== $code) {
-        fclose($socket);
-        return false;
+        return $fail($socket, 'mail_from', $code);
     }
 
     smtpWriteCommand($socket, 'RCPT TO:<' . $to . '>');
     [$code] = smtpReadResponse($socket);
     if (250 !== $code && 251 !== $code) {
-        fclose($socket);
-        return false;
+        return $fail($socket, 'rcpt_to', $code);
     }
 
     smtpWriteCommand($socket, 'DATA');
     [$code] = smtpReadResponse($socket);
     if (354 !== $code) {
-        fclose($socket);
-        return false;
+        return $fail($socket, 'data', $code);
     }
 
     $boundary = 'b_' . bin2hex(random_bytes(12));
     $messageIdHost = parse_url(appBaseUrl(), PHP_URL_HOST) ?: 'localhost';
     $fromName = defined('SMTP_FROM_NAME') && '' !== trim((string)SMTP_FROM_NAME) ? trim((string)SMTP_FROM_NAME) : APP_NAME;
     $fromName = str_replace(["\r", "\n"], '', $fromName);
+    $encodedFromName = preg_match('/[^\x20-\x7E]/', $fromName) ? encodeMailSubject($fromName) : $fromName;
+    $normalizedText = preg_replace("/\r\n|\r|\n/", "\r\n", $textBody) ?? $textBody;
+    $normalizedHtml = preg_replace("/\r\n|\r|\n/", "\r\n", $htmlBody) ?? $htmlBody;
+    $encodedText = rtrim(chunk_split(base64_encode($normalizedText), 76, "\r\n"), "\r\n");
+    $encodedHtml = rtrim(chunk_split(base64_encode($normalizedHtml), 76, "\r\n"), "\r\n");
     $message = implode("\r\n", [
         'Date: ' . gmdate('D, d M Y H:i:s') . ' +0000',
         'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . $messageIdHost . '>',
-        'From: ' . $fromName . ' <' . $from . '>',
+        'From: ' . $encodedFromName . ' <' . $from . '>',
         'To: <' . $to . '>',
         'Subject: ' . encodeMailSubject($subject),
         'MIME-Version: 1.0',
@@ -403,14 +434,14 @@ function smtpSendMessage(
         '',
         '--' . $boundary,
         'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
+        'Content-Transfer-Encoding: base64',
         '',
-        $textBody,
+        $encodedText,
         '--' . $boundary,
         'Content-Type: text/html; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
+        'Content-Transfer-Encoding: base64',
         '',
-        $htmlBody,
+        $encodedHtml,
         '--' . $boundary . '--',
         '',
     ]);
@@ -425,16 +456,54 @@ function smtpSendMessage(
     fwrite($socket, ".\r\n");
 
     [$code] = smtpReadResponse($socket);
+    if (250 !== $code) {
+        return $fail($socket, 'data_end', $code);
+    }
     smtpWriteCommand($socket, 'QUIT');
     fclose($socket);
 
-    return 250 === $code;
+    return true;
+}
+
+function emailDomainCanReceiveMail(string $email): bool {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return false;
+
+    $separator = strrpos($email, '@');
+    $domain = false === $separator ? '' : strtolower(rtrim(substr($email, $separator + 1), '.'));
+    if ('' === $domain || strlen($domain) > 253) return false;
+
+    if (function_exists('idn_to_ascii')) {
+        $asciiDomain = idn_to_ascii($domain, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
+        if (false === $asciiDomain || '' === $asciiDomain) return false;
+        $domain = strtolower($asciiDomain);
+    }
+
+    if (!preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i', $domain)) {
+        return false;
+    }
+
+    if (!function_exists('getmxrr') || !function_exists('checkdnsrr')) {
+        error_log('Email DNS validation is unavailable on this server; falling back to syntax validation');
+        return true;
+    }
+
+    $mxHosts = [];
+    if (@getmxrr($domain, $mxHosts)) {
+        foreach ($mxHosts as $mxHost) {
+            $mxHost = trim((string)$mxHost);
+            if ('' !== $mxHost && '.' !== $mxHost) return true;
+        }
+        return false;
+    }
+
+    // RFC 5321 permits delivery to the domain's address record when no MX exists.
+    return @checkdnsrr($domain, 'A') || @checkdnsrr($domain, 'AAAA');
 }
 
 function sendAppEmail(string $to, string $subject, string $textBody, string $htmlBody): bool {
     $to = trim($to);
-    if (!filter_var($to, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $to . $subject)) {
-        error_log('Invalid email recipient or subject');
+    if (preg_match('/[\r\n]/', $to . $subject) || !emailDomainCanReceiveMail($to)) {
+        logEmailFailure('Email recipient or domain validation failed');
         return false;
     }
 
@@ -444,7 +513,7 @@ function sendAppEmail(string $to, string $subject, string $textBody, string $htm
         return $sent;
     }
 
-    error_log('SMTP is not configured');
+    logEmailFailure('SMTP is not configured');
     recordEmailDelivery($to, false);
     return false;
 }
@@ -464,6 +533,144 @@ function sendNotificationEmail(string $to, string $recipientName, string $actorN
       . '<p>אפשר להיכנס לאתר ולראות את שאר העדכונים.</p>'
       . '</div>';
 
+
+    return sendAppEmail($to, $subject, $text, $html);
+}
+
+function sendCommentNotificationEmail(string $to, string $recipientName, string $actorName, string $itemName, string $groupName, string $comment): bool {
+    $subject = 'הערה חדשה על פריט בקבוצת הקניות';
+    $text = trim(
+      "שלום $recipientName,\n\n" .
+      $actorName . ' הוסיף/ה הערה לפריט "' . $itemName . '" בקבוצה "' . $groupName . '":' . "\n\n" .
+      $comment . "\n\n" .
+      "אפשר להיכנס לאתר ולראות את שאר העדכונים."
+    );
+
+    $html = '<div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.6;color:#0f172a">'
+      . '<p>שלום ' . htmlspecialchars($recipientName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ',</p>'
+      . '<p><strong>' . htmlspecialchars($actorName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong> הוסיף/ה הערה לפריט <strong>"' . htmlspecialchars($itemName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"</strong>'
+      . ' בקבוצה <strong>"' . htmlspecialchars($groupName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"</strong>:</p>'
+      . '<blockquote style="margin:16px 0;padding:12px 16px;border-right:4px solid #cbd5e1;background:#f8fafc;white-space:pre-wrap">'
+      . nl2br(htmlspecialchars($comment, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), false)
+      . '</blockquote>'
+      . '<p>אפשר להיכנס לאתר ולראות את שאר העדכונים.</p>'
+      . '</div>';
+
+    return sendAppEmail($to, $subject, $text, $html);
+}
+
+function sendJoinRequestExpiredEmail(string $to, string $recipientName, string $groupName, string $language = 'he'): bool {
+    $lang = strtolower(trim(explode('-', $language)[0] ?? 'he'));
+    $name = trim($recipientName) !== '' ? trim($recipientName) : 'SharedCart';
+    $group = trim($groupName);
+    $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $safeGroup = htmlspecialchars($group, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+    if ('he' === $lang) {
+        $subject = 'פג תוקף בקשת ההצטרפות לקבוצה';
+        $groupText = '' !== $group ? ' לקבוצה "' . $group . '"' : '';
+        $groupHtml = '' !== $group ? ' לקבוצה <strong>"' . $safeGroup . '"</strong>' : '';
+        $text = "שלום $name,\n\nבקשת ההצטרפות שלך{$groupText} פגה ונמחקה לאחר שבוע ללא אישור.\nכדי להצטרף, יש לבקש קישור הזמנה חדש ממנהל הקבוצה.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.6;color:#0f172a">'
+            . '<p>שלום ' . $safeName . ',</p>'
+            . '<p>בקשת ההצטרפות שלך' . $groupHtml . ' פגה ונמחקה לאחר שבוע ללא אישור.</p>'
+            . '<p>כדי להצטרף, יש לבקש קישור הזמנה חדש ממנהל הקבוצה.</p>'
+            . '</div>';
+    } else {
+        $subject = 'Your group join request has expired';
+        $groupText = '' !== $group ? ' "' . $group . '"' : ' the group';
+        $groupHtml = '' !== $group ? ' <strong>"' . $safeGroup . '"</strong>' : ' the group';
+        $text = "Hello $name,\n\nYour request to join{$groupText} expired and was removed after 7 days without approval.\nPlease ask a group manager for a new invitation link to join.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:ltr;text-align:left;line-height:1.6;color:#0f172a">'
+            . '<p>Hello ' . $safeName . ',</p>'
+            . '<p>Your request to join' . $groupHtml . ' expired and was removed after 7 days without approval.</p>'
+            . '<p>Please ask a group manager for a new invitation link to join.</p>'
+            . '</div>';
+    }
+
+    return sendAppEmail($to, $subject, $text, $html);
+}
+
+function sendEmailNotificationsMigratedEmail(string $to, string $recipientName, array $groupNames = [], string $language = 'he'): bool {
+    $lang = strtolower(trim(explode('-', $language)[0] ?? 'he'));
+    $name = trim($recipientName) !== '' ? trim($recipientName) : 'SharedCart';
+    $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $cleanGroups = array_values(array_filter(array_map(static fn($g): string => trim((string)$g), $groupNames)));
+
+    if ('he' === $lang) {
+        $subject = 'עדכון חשוב: התראות במייל הוחלפו בהתראות רגילות';
+        $groupText = $cleanGroups ? "\nקבוצות מושפעות: " . implode(', ', $cleanGroups) . "\n" : '';
+        $groupHtml = $cleanGroups
+            ? '<p><strong>קבוצות מושפעות:</strong> ' . htmlspecialchars(implode(', ', $cleanGroups), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>'
+            : '';
+        $text = "שלום $name,\n\n"
+            . "רצינו לעדכן אותך שהתראות במייל בסל שיתופי הוחלפו בהתראות רגילות (באפליקציה ובדפדפן).\n"
+            . "מעתה תקבל/י התראות רגילות במקום הודעות מייל כאשר משתתפים אחרים מסמנים פריטים כנלקחים."
+            . $groupText
+            . "\nאפשר לשנות את הגדרת ההתראות בכל עת תחת ניהול קבוצה.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.6;color:#0f172a">'
+            . '<p>שלום ' . $safeName . ',</p>'
+            . '<p>רצינו לעדכן אותך שהתראות במייל בסל שיתופי הוחלפו <strong>בהתראות רגילות</strong> (באפליקציה ובדפדפן).</p>'
+            . '<p>מעתה תקבל/י התראות רגילות במקום הודעות מייל כאשר משתתפים אחרים מסמנים פריטים כנלקחים.</p>'
+            . $groupHtml
+            . '<p>אפשר לשנות את הגדרת ההתראות בכל עת תחת ניהול קבוצה.</p>'
+            . '</div>';
+    } else {
+        $subject = 'Important update: Email notifications switched to regular notifications';
+        $groupText = $cleanGroups ? "\nAffected groups: " . implode(', ', $cleanGroups) . "\n" : '';
+        $groupHtml = $cleanGroups
+            ? '<p><strong>Affected groups:</strong> ' . htmlspecialchars(implode(', ', $cleanGroups), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>'
+            : '';
+        $text = "Hello $name,\n\n"
+            . "We wanted to let you know that email notifications in SharedCart have been changed to regular notifications (in-app and push notifications).\n"
+            . "From now on, you will receive regular notifications instead of emails when another member marks an item as taken."
+            . $groupText
+            . "\nYou can change this setting at any time under Group Management.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:ltr;text-align:left;line-height:1.6;color:#0f172a">'
+            . '<p>Hello ' . $safeName . ',</p>'
+            . '<p>We wanted to let you know that email notifications in SharedCart have been changed to <strong>regular notifications</strong> (in-app and push notifications).</p>'
+            . '<p>From now on, you will receive regular notifications instead of emails when another member marks an item as taken.</p>'
+            . $groupHtml
+            . '<p>You can change this setting at any time under Group Management.</p>'
+            . '</div>';
+    }
+
+    return sendAppEmail($to, $subject, $text, $html);
+}
+
+function sendAccountDeletionCodeEmail(string $to, string $recipientName, string $code, string $language = 'he'): bool {
+    $lang = strtolower(trim(explode('-', $language)[0] ?? 'he'));
+    $name = trim($recipientName) !== '' ? trim($recipientName) : 'SharedCart';
+    $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $safeCode = htmlspecialchars($code, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+    if ('he' === $lang) {
+        $subject = 'קוד אימות למחיקת חשבון - סל שיתופי';
+        $text = "שלום $name,\n\n"
+            . "התקבלה בקשה למחיקת החשבון שלך בסל שיתופי.\n"
+            . "קוד האימות החד-פעמי שלך הוא: $code\n"
+            . "הקוד תקף ל-10 דקות.\n\n"
+            . "אם לא ביקשת למחוק את החשבון, ניתן להתעלם מהודעה זו.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.6;color:#0f172a">'
+            . '<p>שלום ' . $safeName . ',</p>'
+            . '<p>התקבלה בקשה למחיקת החשבון שלך בסל שיתופי.</p>'
+            . '<p style="font-size:24px;font-weight:bold;letter-spacing:4px;color:#1b4965;margin:16px 0">' . $safeCode . '</p>'
+            . '<p>הקוד תקף ל-10 דקות. אם לא ביקשת למחוק את החשבון, ניתן להתעלם מהודעה זו.</p>'
+            . '</div>';
+    } else {
+        $subject = 'Account deletion verification code - SharedCart';
+        $text = "Hello $name,\n\n"
+            . "We received a request to permanently delete your SharedCart account.\n"
+            . "Your one-time verification code is: $code\n"
+            . "This code is valid for 10 minutes.\n\n"
+            . "If you did not request this, you can safely ignore this email.";
+        $html = '<div style="font-family:Arial,sans-serif;direction:ltr;text-align:left;line-height:1.6;color:#0f172a">'
+            . '<p>Hello ' . $safeName . ',</p>'
+            . '<p>We received a request to permanently delete your SharedCart account.</p>'
+            . '<p style="font-size:24px;font-weight:bold;letter-spacing:4px;color:#1b4965;margin:16px 0">' . $safeCode . '</p>'
+            . '<p>This code is valid for 10 minutes. If you did not request this, you can safely ignore this email.</p>'
+            . '</div>';
+    }
 
     return sendAppEmail($to, $subject, $text, $html);
 }

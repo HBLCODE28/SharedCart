@@ -2,20 +2,65 @@
   <html lang="he" dir="rtl">
   <head>
   <meta charset="UTF-8">
+  <meta name="trace-id" content="sharedcart-profile-20261213-1">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>סל שיתופי</title>
   <meta name="description" content="סל שיתופי לניהול רשימות קניות משותפות: מוסיפים יחד, מסמנים כשנקנה ונשארים מסודרים.">
+  <link rel="canonical" href="https://sharedcart.h1la.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="סל שיתופי">
+  <meta property="og:locale" content="he_IL">
+  <meta property="og:title" content="סל שיתופי — רשימת קניות משותפת בזמן אמת">
+  <meta property="og:description" content="סל שיתופי לניהול רשימות קניות משותפות: מוסיפים יחד, מסמנים כשנקנה ונשארים מסודרים.">
+  <meta property="og:url" content="https://sharedcart.h1la.com/">
+  <meta property="og:image" content="https://sharedcart.h1la.com/icons/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="סל שיתופי — רשימת קניות משותפת בזמן אמת">
+  <meta name="twitter:description" content="סל שיתופי לניהול רשימות קניות משותפות: מוסיפים יחד, מסמנים כשנקנה ונשארים מסודרים.">
+  <meta name="twitter:image" content="https://sharedcart.h1la.com/icons/icon-512.png">
   <meta name="theme-color" content="#bee9e8">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="סל שיתופי">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20260707-3">
   <link rel="alternate icon" href="favicon.ico?v=20260707-3">
-  <link rel="manifest" href="manifest.webmanifest?v=20261028-1">
+  <link rel="manifest" href="manifest.webmanifest?v=20261210-seo-1">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="/img/tabler-icons.svg" as="image" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261116-2">
+  <link rel="stylesheet" href="style.css?v=20261225-mobile-drawer-1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://sharedcart.h1la.com/#website",
+        "url": "https://sharedcart.h1la.com/",
+        "name": "סל שיתופי",
+        "alternateName": "SharedCart",
+        "inLanguage": "he"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://sharedcart.h1la.com/#app",
+        "name": "סל שיתופי (SharedCart)",
+        "url": "https://sharedcart.h1la.com/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "description": "סל שיתופי לניהול רשימות קניות משותפות: מוסיפים יחד, מסמנים כשנקנה ונשארים מסודרים.",
+        "inLanguage": ["he", "en", "zh", "hi", "es", "fr", "ar", "bn", "pt", "ru", "ur"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "ILS"
+        }
+      }
+    ]
+  }
+  </script>
   </head>
   <body>
 
@@ -27,7 +72,8 @@
     <div class="hdr-right">
       <button id="btnRenameGroup" class="hdr-text-btn hidden" aria-label="שנה את שם הקבוצה">שנה שם</button>
       <button id="btnGroupManage" class="hdr-text-btn hidden" type="button" aria-label="פתח ניהול קבוצה">ניהול קבוצה</button>
-      <button id="btnProfile" class="hdr-text-btn hdr-profile-btn" aria-label="פתח פרופיל">פרופיל</button>
+      <button id="btnAndroidApp" class="hdr-text-btn app-download-trigger" type="button" aria-label="הורדת אפליקציה לאנדרואיד" title="הורדת אפליקציה לאנדרואיד" aria-haspopup="dialog" aria-controls="androidAppAnnouncementModal"><svg class="icon icon-tabler icon-tabler-download tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-download"></use></svg><span class="app-download-trigger-label">אפליקציה</span></button>
+      <button id="btnProfile" class="hdr-icon profile-avatar" type="button" aria-label="פרופיל" aria-haspopup="dialog"><svg class="icon tabler-icon" aria-hidden="true"><use href="/img/tabler-icons.svg#tabler-user-check"></use></svg></button>
       <button id="btnAdminDashboard" class="hdr-text-btn admin-dashboard-btn hidden" type="button" aria-label="פתח לוח ניהול" title="לוח ניהול"><svg class="icon icon-tabler icon-tabler-layout-dashboard tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-layout-dashboard"></use></svg><span id="adminDashboardLabel">לוח ניהול</span></button>
       <button id="btnNotifications" class="hdr-icon hidden" aria-label="התראות">
         <svg class="icon icon-tabler icon-tabler-bell tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-bell"></use></svg><span id="notifBadge" class="badge hidden"></span>
@@ -38,6 +84,7 @@
   </header>
 
   <main id="main-content">
+    <div id="joinExpiryNotices" class="hidden" aria-live="polite"></div>
 
     <!-- AUTH -->
     <section id="screenAuth" class="screen">
@@ -48,13 +95,11 @@
         <section class="auth-benefits" aria-label="מה אפשר לעשות בסל שיתופי">
           <span>מוסיפים יחד</span><span>מסמנים כשנקנה</span><span>פחות הודעות</span>
         </section>
-        <div class="auth-demo" role="img" aria-label="דוגמה: נועה מוסיפה חלב, דן מסמן אותו כנקנה, והרשימה מתעדכנת">
-          <span class="auth-demo-list-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-shopping-cart tabler-icon" focusable="false"><use href="/img/tabler-icons.svg#tabler-shopping-cart"></use></svg></span>
-          <span class="auth-demo-step auth-demo-step-add" aria-hidden="true"><span class="auth-demo-avatar">נ</span><span>נועה הוסיפה חלב</span><span class="auth-demo-plus">+</span></span>
-          <span class="auth-demo-step auth-demo-step-check" aria-hidden="true"><span class="auth-demo-avatar second">ד</span><span>דן קנה חלב</span><span class="auth-demo-check">✓</span></span>
-          <span class="auth-demo-step auth-demo-step-next" aria-hidden="true"><span class="auth-demo-avatar third">מ</span><span>נשארו ביצים ולחם</span><span class="auth-demo-list-count">2</span></span>
+        <div class="auth-secondary-actions">
+          <a id="btnAbout" href="about.html" class="auth-about-button">מי אנחנו</a>
+          <button id="btnLanguageAuth" class="auth-language-trigger language-trigger" type="button" aria-label="בחירת שפה" aria-haspopup="dialog"><svg class="icon icon-tabler icon-tabler-language-hiragana tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-language-hiragana"></use></svg><span class="language-trigger-label">שפה</span></button>
+          <button id="btnAndroidAppAuth" class="auth-app-trigger app-download-trigger" type="button" aria-label="הורדת אפליקציה לאנדרואיד" title="הורדת אפליקציה לאנדרואיד" aria-haspopup="dialog" aria-controls="androidAppAnnouncementModal"><svg class="icon icon-tabler icon-tabler-download tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-download"></use></svg><span class="app-download-trigger-label">אפליקציה</span></button>
         </div>
-        <button id="btnAbout" type="button" class="auth-about-button" aria-haspopup="dialog">מי אנחנו</button>
 
         <div id="authError" class="msg-error hidden" role="alert"></div>
 
@@ -63,8 +108,12 @@
           <input type="text" id="loginEmail" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="שם משתמש או your@email.com" required aria-describedby="loginEmailError">
           <span id="loginEmailError" class="field-error hidden" role="alert"></span>
           <label for="loginPassword">סיסמה</label>
-          <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="לפחות 8 תווים" required aria-describedby="loginPasswordError">
+          <div class="password-field">
+            <input type="password" id="loginPassword" name="password" autocomplete="current-password" maxlength="256" placeholder="לפחות 8 תווים" required aria-describedby="loginPasswordError">
+            <button type="button" class="password-visibility-toggle" data-password-toggle="loginPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <span id="loginPasswordError" class="field-error hidden" role="alert"></span>
+          <div id="turnstileLogin" class="turnstile-slot"></div>
           <button id="btnLogin" type="submit" class="btn-primary">כניסה</button>
           <button id="btnShowForgotPassword" type="button" class="btn-ghost">שכחתי סיסמה</button>
         <button id="btnShowRegister" type="button" class="btn-ghost">אין לי חשבון - הרשמה</button>
@@ -78,11 +127,18 @@
           <input type="email" id="regEmail" autocomplete="email" maxlength="254" placeholder="your@email.com" required aria-describedby="regEmailError">
           <span id="regEmailError" class="field-error hidden" role="alert"></span>
           <label for="regPassword">סיסמה</label>
-          <input type="password" id="regPassword" autocomplete="new-password" maxlength="256" placeholder="לפחות 8 תווים" minlength="8" required aria-describedby="regPasswordError">
+          <div class="password-field">
+            <input type="password" id="regPassword" autocomplete="new-password" maxlength="256" placeholder="לפחות 8 תווים" minlength="8" required aria-describedby="regPasswordError">
+            <button type="button" class="password-visibility-toggle" data-password-toggle="regPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <span id="regPasswordError" class="field-error hidden" role="alert"></span>
           <label for="regPasswordConfirm">אימות סיסמה</label>
-          <input type="password" id="regPasswordConfirm" autocomplete="new-password" maxlength="256" placeholder="יש להזין את הסיסמה שוב" minlength="8" required aria-describedby="regPasswordConfirmError">
+          <div class="password-field">
+            <input type="password" id="regPasswordConfirm" autocomplete="new-password" maxlength="256" placeholder="יש להזין את הסיסמה שוב" minlength="8" required aria-describedby="regPasswordConfirmError">
+            <button type="button" class="password-visibility-toggle" data-password-toggle="regPasswordConfirm" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <span id="regPasswordConfirmError" class="field-error hidden" role="alert"></span>
+          <div id="turnstileRegister" class="turnstile-slot"></div>
           <button id="btnRegister" type="button" class="btn-primary">הרשמה</button>
           <button id="btnShowLogin" type="button" class="btn-ghost">יש לי חשבון - כניסה</button>
         </div>
@@ -90,6 +146,7 @@
         <div id="formForgotPassword" class="auth-card hidden">
           <label for="forgotEmail">אימייל</label>
           <input type="email" id="forgotEmail" autocomplete="email" maxlength="254" placeholder="your@email.com" required>
+          <div id="turnstileForgot" class="turnstile-slot"></div>
           <button id="btnSendResetCode" type="button" class="btn-primary">שלח קוד אימות</button>
           <button id="btnBackToLoginFromForgot" type="button" class="btn-ghost">חזרה לכניסה</button>
         </div>
@@ -107,9 +164,15 @@
           <p class="section-label" style="padding:0 0 10px">שינוי סיסמה</p>
           <p id="newPasswordHint" class="auth-sub" style="margin-bottom:10px">הקוד אומת. אפשר להגדיר סיסמה חדשה.</p>
           <label for="newPassword">סיסמה חדשה</label>
-          <input type="password" id="newPassword" autocomplete="new-password" maxlength="256" placeholder="לפחות 8 תווים" minlength="8" required>
+          <div class="password-field">
+            <input type="password" id="newPassword" autocomplete="new-password" maxlength="256" placeholder="לפחות 8 תווים" minlength="8" required>
+            <button type="button" class="password-visibility-toggle" data-password-toggle="newPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <label for="newPasswordConfirm">אימות סיסמה</label>
-          <input type="password" id="newPasswordConfirm" autocomplete="new-password" maxlength="256" placeholder="יש להזין את הסיסמה שוב" minlength="8" required>
+          <div class="password-field">
+            <input type="password" id="newPasswordConfirm" autocomplete="new-password" maxlength="256" placeholder="יש להזין את הסיסמה שוב" minlength="8" required>
+            <button type="button" class="password-visibility-toggle" data-password-toggle="newPasswordConfirm" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+          </div>
           <button id="btnResetPassword" type="button" class="btn-primary">שנה סיסמה</button>
           <button id="btnBackToLoginFromNewPassword" type="button" class="btn-ghost">חזרה לכניסה</button>
         </div>
@@ -119,16 +182,6 @@
 
     <!-- GROUPS -->
     <section id="screenGroups" class="screen hidden">
-      <div class="home-profile-panel">
-        <button id="btnHomeProfile" type="button" class="home-profile-button" aria-label="פתח פרופיל">
-          <span class="home-profile-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-user-check tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-user-check"></use></svg></span>
-          <span class="home-profile-copy">
-            <strong id="btnHomeProfileLabel">פרופיל</strong>
-            <small id="homeProfileName">הגדרות החשבון ושינוי סיסמה</small>
-          </span>
-          <span class="home-profile-arrow" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-chevron-left tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg?v=20261020-3#tabler-chevron-left"></use></svg></span>
-        </button>
-      </div>
       <p id="groupsListTitle" class="section-label">הקבוצות שלי</p>
       <ul id="groupList" class="group-list" aria-label="קבוצות"></ul>
 
@@ -140,13 +193,10 @@
       <p id="joinGroupTitle" class="section-label">הצטרף לקבוצה קיימת</p>
       <div class="form-card">
         <div class="input-row">
-          <input type="text" id="joinInviteLink" placeholder="הדבק קישור הצטרפות..." autocomplete="off">
+          <input type="text" id="joinInviteLink" maxlength="512" placeholder="הדבק קישור הצטרפות..." autocomplete="off">
           <button id="btnScanJoinQr" type="button" class="btn-outline join-qr-btn" aria-label="סרוק QR קוד להצטרפות"><svg class="icon icon-tabler icon-tabler-photo tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-photo"></use></svg><span>סרוק QR</span></button>
           <button id="btnJoinGroup" class="btn-outline">הצטרף</button>
         </div>
-      </div>
-      <div class="groups-logout-wrap">
-        <button id="btnGroupsLogout" type="button" class="btn-outline groups-logout-btn"><svg class="icon icon-tabler icon-tabler-arrow-back-up tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-arrow-back-up"></use></svg><span>יציאה מהחשבון</span></button>
       </div>
     </section>
 
@@ -183,7 +233,7 @@
     <section id="screenJoinPending" class="screen join-pending-screen hidden" aria-labelledby="joinPendingTitle">
       <div class="join-pending-card">
         <svg class="icon icon-tabler icon-tabler-user-check tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-user-check"></use></svg>
-        <h1 id="joinPendingTitle">מחכה לאישור מנהל</h1>
+        <h2 id="joinPendingTitle">מחכה לאישור מנהל</h2>
         <p id="joinPendingText">בקשת ההצטרפות נשלחה למנהל הקבוצה.</p>
         <button id="btnPendingBack" type="button" class="btn-primary">חזרה לקבוצות שלי</button>
       </div>
@@ -225,19 +275,65 @@
         </div>
       </div>
 
+      <div id="itemListTabs" class="item-list-tabs" role="tablist" aria-label="בחירת רשימה">
+        <button id="tabShopping" class="item-list-tab active" type="button" role="tab" aria-selected="true" aria-controls="itemList" data-item-list="shopping">
+          <span class="item-list-tab-title">לקנות</span><span class="item-list-tab-count" id="shoppingCount">0</span>
+        </button>
+        <button id="tabNotNeeded" class="item-list-tab" type="button" role="tab" aria-selected="false" aria-controls="itemList" data-item-list="not_needed" tabindex="-1">
+          <span class="item-list-tab-title">לא צריך</span><span class="item-list-tab-count" id="notNeededCount">0</span>
+        </button>
+      </div>
+      <div id="offlineSyncStatus" class="offline-sync-status hidden" role="status" aria-live="polite">
+        <span id="offlineSyncMessage"></span>
+        <div class="offline-sync-actions">
+          <button id="btnOfflineSyncRetry" class="offline-sync-retry hidden" type="button">נסה לסנכרן</button>
+          <button id="btnOfflineSyncDiscard" class="offline-sync-discard hidden" type="button">בטל פעולות שנכשלו</button>
+        </div>
+      </div>
       <div class="parchment">
         <ul id="itemList" class="item-list" aria-label="פריטים לקנייה"></ul>
-        <p id="emptyState" class="empty-state hidden"><span>הרשימה ריקה</span><svg class="icon icon-tabler icon-tabler-shopping-cart tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-shopping-cart"></use></svg></p>
+        <p id="emptyState" class="empty-state hidden"><span>ריק לי מידי...</span></p>
+      </div>
+
+      <div id="undoToast" class="undo-toast hidden" role="status" aria-live="polite">
+        <span id="undoToastText" class="undo-toast-text"></span>
+        <button id="btnUndoTransfer" type="button" class="undo-toast-btn">ביטול</button>
       </div>
 
       <form id="addItemForm" class="add-bar" aria-label="הוסף פריט">
-    <button type="submit" class="btn-primary add-btn" aria-label="הוסף פריט">הוסף פריט</button>
-        <input type="text" id="newItemName" list="itemSuggestions" placeholder="שם פריט (לא חובה עם תמונה)" maxlength="200" autocomplete="off" aria-label="שם פריט (לא חובה עם תמונה)">
-        <input type="number" id="newItemQty" value="1" min="1" max="999" aria-label="כמות" class="qty-input">
-        <input type="file" id="newItemImage" accept="image/*" class="hidden">
-        <label class="staple-toggle" for="newItemStaple"><input type="checkbox" id="newItemStaple" aria-label="מוצר ברזל; הסימון מתאפס אחרי יום"><span>מוצר ברזל</span></label>
-        <button type="button" id="btnPickItemImage" class="btn-outline add-img-btn" aria-label="הוסף תמונה"><svg class="icon icon-tabler icon-tabler-photo tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-photo"></use></svg></button>
-        
+        <div id="addBarExpanded" class="add-bar-expanded hidden">
+          <div class="add-bar-expanded-group">
+            <span class="add-bar-expanded-label">כמות:</span>
+            <div class="qty-stepper" id="newItemQtyStepper" role="group" aria-label="כמות">
+              <button type="button" id="btnQtyUp" class="qty-stepper-btn plus" aria-label="+">
+                <svg class="icon icon-tabler icon-tabler-plus tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <span id="newItemQtyValue" class="qty-stepper-value" aria-live="polite">1</span>
+              <button type="button" id="btnQtyDown" class="qty-stepper-btn minus" aria-label="-" disabled>
+                <svg class="icon icon-tabler icon-tabler-minus tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>
+              </button>
+              <input type="hidden" id="newItemQty" value="1">
+            </div>
+          </div>
+          <label class="staple-toggle" for="newItemStaple"><input type="checkbox" id="newItemStaple" aria-label="מוצר ברזל; הסימון מתאפס אחרי יום"><span>מוצר ברזל</span></label>
+        </div>
+        <div class="add-bar-main">
+          <button type="submit" id="btnAddItemSubmit" class="btn-primary add-btn" aria-label="הוסף פריט">
+            <svg class="icon icon-tabler icon-tabler-plus tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="add-input-wrap">
+            <input type="text" id="newItemName" list="itemSuggestions" placeholder="הוספת פריט חדש..." maxlength="200" autocomplete="off" aria-label="הוספת פריט חדש...">
+            <div id="newItemThumbWrap" class="add-thumb-preview hidden">
+              <img id="newItemThumbImg" src="" alt="תצוגה מקדימה">
+              <button type="button" id="btnRemoveNewItemImage" class="add-thumb-remove" aria-label="הסר תמונה">×</button>
+            </div>
+          </div>
+          <input type="file" id="newItemImage" accept="image/*" class="hidden">
+          <button type="button" id="btnPickItemImage" class="btn-outline add-img-btn" aria-label="הוסף תמונה"><svg class="icon icon-tabler icon-tabler-photo tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-photo"></use></svg></button>
+          <button type="button" id="btnToggleAddOptions" class="btn-outline add-expand-btn" aria-label="הגדרות נוספות" aria-expanded="false" aria-controls="addBarExpanded">
+            <svg class="icon icon-tabler icon-tabler-chevron-up tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 15l-6 -6l-6 6"/></svg>
+          </button>
+        </div>
       </form>
       <datalist id="itemSuggestions"></datalist>
 
@@ -250,7 +346,7 @@
     <section id="screenKitchen" class="screen kitchen-screen hidden" aria-labelledby="kitchenTitle">
       <div class="kitchen-screen-head">
         <div>
-          <p class="section-label kitchen-eyebrow"><svg class="icon icon-tabler icon-tabler-fridge tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg?v=20261019-1#tabler-fridge"></use></svg><span>מצב מטבח</span></p>
+          <p class="section-label kitchen-eyebrow"><svg class="icon icon-tabler icon-tabler-fridge tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-fridge"></use></svg><span>מצב מטבח</span></p>
           <h2 id="kitchenTitle">עדכון לפי אזור</h2>
         </div>
       </div>
@@ -299,20 +395,20 @@
 
       <div class="group-admin-card">
         <div class="group-admin-card-copy">
-          <h3 id="groupAdminEmailTitle">התראות במייל</h3>
-          <p id="groupAdminEmailDescription">שליחת מייל ליוצר הקבוצה בכל פעם שמשתתף אחר מסמן פריט כנלקח.</p>
+          <h3 id="groupAdminEmailTitle">התראות</h3>
+          <p id="groupAdminEmailDescription">שליחת התראה ליוצר הקבוצה בכל פעם שמשתתף אחר מסמן פריט כנלקח.</p>
         </div>
         <label class="group-admin-switch" for="groupEmailNotifications">
           <input id="groupEmailNotifications" type="checkbox">
           <span class="group-admin-switch-track" aria-hidden="true"></span>
-          <span id="groupEmailNotificationsLabel">קבלת התראות במייל</span>
+          <span id="groupEmailNotificationsLabel">קבלת התראות</span>
         </label>
         <p id="groupAdminEmailStatus" class="group-admin-status hidden" role="status"></p>
       </div>
       <div class="group-admin-card">
         <div class="group-admin-card-copy">
           <h3>מגבלת משתתפים</h3>
-          <p>השאירו 0 כדי לאפשר הצטרפות ללא הגבלה. קישורי ההזמנה נשארים פשוטים כמו ב־WhatsApp.</p>
+          <p>השאירו 0 כדי לאפשר הצטרפות ללא הגבלה.</p>
         </div>
         <label class="group-admin-limit" for="groupMemberLimit">מקסימום חברי קבוצה <input id="groupMemberLimit" type="number" min="0" max="1000" inputmode="numeric" value="0">
         </label>
@@ -344,6 +440,8 @@
 
   </main>
 
+  <div id="groupMenuBackdrop" class="group-menu-backdrop" aria-hidden="true"></div>
+
   <nav id="bottomNav" class="bottom-nav hidden" aria-label="ניווט">
     <button class="nav-btn active" data-tab="items" aria-current="page">
       <span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-shopping-cart tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-shopping-cart"></use></svg></span><span>רשימה</span>
@@ -352,7 +450,7 @@
       <span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-history tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-history"></use></svg></span><span>היסטוריה</span>
     </button>
     <button class="nav-btn kitchen-nav-btn" data-tab="kitchen">
-      <span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-fridge tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg?v=20261019-1#tabler-fridge"></use></svg></span><span>מצב מטבח</span>
+      <span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-fridge tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-fridge"></use></svg></span><span>מצב מטבח</span>
     </button>
     <button class="nav-btn" data-tab="members">
       <span id="memberCount" class="nav-symbol" aria-hidden="true">0</span><span>חברים</span>
@@ -366,17 +464,37 @@
       <button id="mobileMenuManage" type="button" class="mobile-menu-action hidden"><span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-shield-check tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-shield-check"></use></svg></span><span>ניהול קבוצה</span></button>
       <button id="mobileMenuLeave" type="button" class="mobile-menu-action danger hidden"><span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-users-group tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-users-group"></use></svg></span><span>עזוב קבוצה</span></button>
       <button id="mobileMenuBack" type="button" class="mobile-menu-action"><span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-arrow-back-up tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-arrow-back-up"></use></svg></span><span>חזרה לקבוצות</span></button>
-      <button id="mobileMenuLogout" type="button" class="mobile-menu-action danger"><span aria-hidden="true"><svg class="icon icon-tabler icon-tabler-arrow-back-up tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-arrow-back-up"></use></svg></span><span>יציאה</span></button>
     </div>
   </nav>
 
-  <div id="uiAlertModal" class="ui-alert-modal hidden" role="dialog" aria-modal="true" aria-labelledby="uiAlertTitle">
+  <div id="uiAlertModal" class="ui-alert-modal hidden" role="dialog" aria-modal="true" aria-labelledby="uiAlertTitle" aria-describedby="uiAlertText">
     <div class="ui-alert-card">
       <div id="uiAlertIcon" class="ui-alert-icon"><svg class="icon icon-tabler icon-tabler-alert-triangle tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-alert-triangle"></use></svg></div>
       <h2 id="uiAlertTitle" class="ui-alert-title">הודעה</h2>
       <p id="uiAlertText" class="ui-alert-text"></p>
       <div class="ui-alert-actions">
-        <button id="uiAlertOk" class="btn-primary">אישור</button>
+        <button id="uiAlertCancel" type="button" class="btn-ghost hidden">ביטול</button>
+        <button id="uiAlertOk" type="button" class="btn-primary">אישור</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="languageModal" class="language-modal hidden" role="dialog" aria-modal="true" aria-labelledby="languageTitle">
+    <div class="language-card">
+      <button id="languageClose" type="button" class="report-close" aria-label="סגור"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="languageTitle" class="language-title">בחירת שפה</h2>
+      <div class="language-list">
+        <button type="button" class="language-option" data-language="he">עברית</button>
+        <button type="button" class="language-option" data-language="en">English</button>
+        <button type="button" class="language-option" data-language="zh">中文</button>
+        <button type="button" class="language-option" data-language="hi">हिन्दी</button>
+        <button type="button" class="language-option" data-language="es">Español</button>
+        <button type="button" class="language-option" data-language="fr">Français</button>
+        <button type="button" class="language-option" data-language="ar">العربية</button>
+        <button type="button" class="language-option" data-language="bn">বাংলা</button>
+        <button type="button" class="language-option" data-language="pt">Português</button>
+        <button type="button" class="language-option" data-language="ru">Русский</button>
+        <button type="button" class="language-option" data-language="ur">اردو</button>
       </div>
     </div>
   </div>
@@ -386,51 +504,131 @@
     <div class="profile-card">
       <button id="profileClose" type="button" class="profile-close" aria-label="סגור פרופיל"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
       <h2 id="profileTitle" class="profile-title">פרופיל</h2>
-      <p class="profile-description">כאן אפשר לשנות את שם המשתמש שמופיע בקבוצות ובהערות.</p>
+      <div class="profile-photo-section">
+        <div class="profile-photo-wrap">
+          <button id="profilePhotoPreview" type="button" class="profile-avatar profile-photo-large" aria-label="תמונת פרופיל"><svg class="icon tabler-icon" aria-hidden="true"><use href="/img/tabler-icons.svg#tabler-user-check"></use></svg></button>
+          <button id="profilePhotoEdit" type="button" class="profile-photo-edit" aria-label="תמונת פרופיל" aria-expanded="false" aria-controls="profilePhotoActions"><svg class="icon tabler-icon" aria-hidden="true"><use href="/img/tabler-icons.svg#tabler-photo"></use></svg></button>
+        </div>
+        <div id="profilePhotoActions" class="profile-photo-actions hidden">
+          <button id="profilePhotoChoose" type="button" class="btn-outline">בחירה מהגלריה</button>
+          <button id="profilePhotoCamera" type="button" class="btn-outline">צילום תמונה</button>
+          <button id="profilePhotoRemove" type="button" class="btn-ghost hidden">הסרת תמונה</button>
+        </div>
+        <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <input id="profileCameraInput" type="file" accept="image/*" capture="user" hidden>
+      </div>
+      <button id="profileNameEdit" type="button" class="profile-setting-row profile-name-row" aria-expanded="false" aria-controls="profileNameFields">
+        <svg class="icon tabler-icon" aria-hidden="true"><use href="/img/tabler-icons.svg#tabler-user-check"></use></svg>
+        <span class="profile-name-copy"><small id="profileNameLabel">שם משתמש</small><strong id="profileDisplayName"></strong></span>
+        <svg class="icon tabler-icon" aria-hidden="true"><use href="/img/tabler-icons.svg#tabler-pencil"></use></svg>
+      </button>
+      <div id="profileNameFields" class="hidden">
       <label for="profileUsername" class="profile-label">שם משתמש</label>
       <input id="profileUsername" type="text" maxlength="50" autocomplete="username" placeholder="שם המשתמש שלך" aria-describedby="profileError profileMessage">
-      <p id="profileError" class="profile-feedback profile-error hidden" role="alert"></p>
-      <p id="profileMessage" class="profile-feedback profile-success hidden" role="status"></p>
       <div class="profile-actions">
         <button id="btnSaveProfile" type="button" class="btn-primary">שמור שינויים</button>
         <button id="btnCancelProfile" type="button" class="btn-ghost">ביטול</button>
       </div>
-      <div class="profile-password-section">
-        <p id="profilePasswordIntro" class="profile-password-intro">שינוי סיסמה מחייב קוד אימות שיישלח לאימייל של החשבון.</p>
-        <button id="btnStartProfilePasswordChange" type="button" class="btn-outline profile-password-button">שינוי סיסמה</button>
-
-        <div id="profilePasswordVerification" class="profile-password-step hidden">
-          <p id="profilePasswordEmailHint" class="profile-password-email-hint"></p>
-          <label id="profilePasswordCodeLabel" for="profilePasswordCode" class="profile-label">קוד אימות</label>
-          <input id="profilePasswordCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
-          <div class="profile-password-inline-actions">
-            <button id="btnVerifyProfilePasswordCode" type="button" class="btn-primary">אמת קוד</button>
-            <button id="btnResendProfilePasswordCode" type="button" class="btn-ghost">שלח שוב</button>
-          </div>
-        </div>
-
-        <div id="profilePasswordNewFields" class="profile-password-step hidden">
-          <label id="profileNewPasswordLabel" for="profileNewPassword" class="profile-label">סיסמה חדשה</label>
-          <input id="profileNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="לפחות 8 תווים">
-          <label id="profilePasswordConfirmLabel" for="profilePasswordConfirm" class="profile-label">אימות סיסמה חדשה</label>
-          <input id="profilePasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="יש להזין שוב את הסיסמה החדשה">
-          <button id="btnConfirmProfilePasswordChange" type="button" class="btn-primary profile-password-button">שמור סיסמה חדשה</button>
-        </div>
-
-        <p id="profilePasswordError" class="profile-feedback profile-error hidden" role="alert"></p>
-        <p id="profilePasswordMessage" class="profile-feedback profile-success hidden" role="status"></p>
       </div>
+      <p id="profileError" class="profile-feedback profile-error hidden" role="alert"></p>
+      <p id="profileMessage" class="profile-feedback profile-success hidden" role="status"></p>
+      <button id="profileLanguage" type="button" class="btn-outline profile-setting-row" aria-haspopup="dialog"></button>
+      <button id="btnOpenBrowserNotifications" type="button" class="profile-setting-row" aria-haspopup="dialog">
+        <svg class="icon tabler-icon" aria-hidden="true"><use href="/img/tabler-icons.svg#tabler-bell"></use></svg>
+        <span id="browserNotificationTitle">התראות דפדפן</span>
+      </button>
+      <div class="profile-password-section">
+        <p id="profilePasswordIntro" class="profile-password-intro hidden">שינוי סיסמה מחייב קוד אימות שיישלח לאימייל של החשבון.</p>
+        <button id="btnStartProfilePasswordChange" type="button" class="btn-outline profile-password-button">שינוי סיסמה</button>
+        <p id="profilePasswordError" class="profile-feedback profile-error hidden" role="alert"></p>
+      </div>
+      <div id="profileAndroidAppSection" class="profile-password-section profile-android-app">
+        <p id="profileAndroidAppDesc" class="profile-password-intro hidden">מהירה יותר, עבודה אופליין והתראות קופצות.</p>
+        <a id="profileAndroidAppLink" href="/downloads/SharedCart.apk" class="btn-outline profile-password-button profile-android-app-btn" download>הורדת אפליקציה לאנדרואיד</a>
+      </div>
+      <button id="profileLogout" type="button" class="btn-outline profile-setting-row"></button>
       <button id="btnDeleteMyAccount" type="button" class="btn-danger profile-password-button">מחיקת חשבון</button>
+    </div>
+  </div>
+
+  <div id="browserNotificationsModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="browserNotificationsModalTitle">
+    <div class="profile-card">
+      <button id="browserNotificationsModalClose" type="button" class="profile-close" aria-label="סגור"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="browserNotificationsModalTitle" class="profile-title">התראות דפדפן</h2>
+      <p id="browserNotificationDescription" class="browser-notification-description">קבלו התראה כשמשתתף אחר לוקח פריט שהוספתם.</p>
+      <p id="browserNotificationStatus" class="profile-feedback" role="status" aria-live="polite"></p>
+      <button id="btnEnableBrowserNotifications" type="button" class="btn-outline profile-password-button" aria-describedby="browserNotificationDescription browserNotificationStatus">הפעלת התראות בדפדפן</button>
+    </div>
+  </div>
+
+  <div id="profileCropModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileCropTitle">
+    <div class="profile-card profile-crop-card">
+      <button id="profileCropClose" type="button" class="profile-close" aria-label="סגור"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="profileCropTitle" class="profile-title">התאמת תמונת פרופיל</h2>
+      <div id="profileCropViewport" class="profile-crop-viewport">
+        <canvas id="profileCropCanvas" class="profile-crop-canvas" width="280" height="280"></canvas>
+        <div class="profile-crop-mask" aria-hidden="true"></div>
+      </div>
+      <div class="profile-crop-zoom-row">
+        <label id="profileCropZoomLabel" for="profileCropZoom" class="profile-crop-zoom-label">זום</label>
+        <input id="profileCropZoom" type="range" min="1" max="3" step="0.01" value="1" class="profile-crop-zoom-slider">
+      </div>
+      <div class="profile-actions">
+        <button id="profileCropSave" type="button" class="btn-primary">שמירה</button>
+        <button id="profileCropCancel" type="button" class="btn-ghost">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="profilePasswordModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profilePasswordModalTitle">
+    <div class="profile-card profile-password-modal-card">
+      <button id="profilePasswordModalClose" type="button" class="profile-close" aria-label="סגור"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="profilePasswordModalTitle" class="profile-title">שינוי סיסמה</h2>
+
+      <div id="profilePasswordVerification" class="profile-password-step hidden">
+        <p id="profilePasswordEmailHint" class="profile-password-email-hint"></p>
+        <p id="profilePasswordMessage" class="profile-feedback profile-success hidden" role="status"></p>
+        <label id="profilePasswordCodeLabel" for="profilePasswordCode" class="profile-label">קוד אימות</label>
+        <input id="profilePasswordCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+        <div class="profile-password-inline-actions">
+          <button id="btnVerifyProfilePasswordCode" type="button" class="btn-primary">אמת קוד</button>
+          <button id="btnResendProfilePasswordCode" type="button" class="btn-ghost">שלח שוב</button>
+        </div>
+      </div>
+
+      <div id="profilePasswordNewFields" class="profile-password-step hidden">
+        <label id="profileNewPasswordLabel" for="profileNewPassword" class="profile-label">סיסמה חדשה</label>
+        <div class="password-field">
+          <input id="profileNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="לפחות 8 תווים">
+          <button type="button" class="password-visibility-toggle" data-password-toggle="profileNewPassword" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+        </div>
+        <label id="profilePasswordConfirmLabel" for="profilePasswordConfirm" class="profile-label">אימות סיסמה חדשה</label>
+        <div class="password-field">
+          <input id="profilePasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="256" placeholder="יש להזין שוב את הסיסמה החדשה">
+          <button type="button" class="password-visibility-toggle" data-password-toggle="profilePasswordConfirm" aria-label="הצג סיסמה" aria-pressed="false"><svg class="icon icon-tabler tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-eye"></use></svg></button>
+        </div>
+        <button id="btnConfirmProfilePasswordChange" type="button" class="btn-primary profile-password-button">שמור סיסמה חדשה</button>
+      </div>
+
+      <p id="profilePasswordModalError" class="profile-feedback profile-error hidden" role="alert"></p>
+      <p id="profilePasswordNewMessage" class="profile-feedback profile-success hidden" role="status"></p>
     </div>
   </div>
 
   <div id="itemActionsModal" class="item-actions-modal hidden" role="dialog" aria-modal="true" aria-labelledby="itemActionsTitle">
     <div class="item-actions-card">
       <div class="item-actions-header">
-        <h2 id="itemActionsTitle" class="item-actions-title">פעולות לפריט</h2>
+        <div class="item-actions-heading">
+          <h2 id="itemActionsTitle" class="item-actions-title">פעולות לפריט</h2>
+          <p id="itemActionsMeta" class="item-actions-meta hidden"></p>
+        </div>
         <button id="itemActionsClose" type="button" class="item-actions-close" aria-label="סגור פעולות"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
       </div>
       <div class="item-actions-options">
+        <button id="btnItemActionMove" type="button" class="item-action-option">
+          <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-refresh tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-refresh"></use></svg></span>
+          <span id="itemActionMoveText" class="item-action-text">העבר ללא צריך</span>
+        </button>
         <button id="btnItemActionComments" type="button" class="item-action-option">
           <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-message-circle tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-message-circle"></use></svg></span>
           <span id="itemActionCommentsText" class="item-action-text">הוסף הערה</span>
@@ -448,10 +646,59 @@
           <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-trash tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-trash"></use></svg></span>
           <span class="item-action-text">מחק פריט</span>
         </button>
-        <button id="btnItemActionStapleInfo" type="button" class="item-action-option hidden">
+        <button id="btnItemActionType" type="button" class="item-action-option">
+          <span class="item-action-icon" aria-hidden="true"><svg class="icon tabler-icon" aria-hidden="true"><use href="/img/tabler-icons.svg?v=20261215-conversion-i18n-2#tabler-switch-horizontal"></use></svg></span>
+          <span id="itemActionTypeText" class="item-action-text"></span>
+        </button>
+        <button id="btnItemActionStapleMenu" type="button" class="item-action-option hidden" aria-haspopup="dialog" aria-controls="stapleActionsModal">
+          <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-package tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-package"></use></svg></span>
+          <span class="item-action-text">מוצר ברזל</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stapleActionsModal" class="item-actions-modal hidden" role="dialog" aria-modal="true" aria-labelledby="stapleActionsTitle">
+    <div class="item-actions-card">
+      <div class="item-actions-header">
+        <h2 id="stapleActionsTitle" class="item-actions-title">מוצר ברזל</h2>
+        <button id="stapleActionsBack" type="button" class="item-actions-close" aria-label="חזרה לפעולות הפריט"><svg class="icon icon-tabler icon-tabler-arrow-back-up tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-arrow-back-up"></use></svg></button>
+      </div>
+      <div class="item-actions-options">
+        <button id="btnItemActionStapleInfo" type="button" class="item-action-option">
           <span class="item-action-icon staple-info-icon" aria-hidden="true">?</span>
           <span class="item-action-text">הסבר על מוצר ברזל</span>
         </button>
+        <button id="btnItemActionStapleRepeat" type="button" class="item-action-option">
+          <span class="item-action-icon" aria-hidden="true"><svg class="icon icon-tabler icon-tabler-clock-edit tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-clock-edit"></use></svg></span>
+          <span class="item-action-text">תזמון הופעה מחדש</span>
+        </button>
+        <form id="stapleRepeatSettings" class="staple-repeat-settings hidden" novalidate>
+          <label for="stapleRepeatEvery">הפריט יסומן כלא נלקח פעם ב־</label>
+          <div class="staple-repeat-fields">
+            <input id="stapleRepeatEvery" type="number" min="1" max="365" inputmode="numeric" required aria-label="כל כמה זמן">
+            <select id="stapleRepeatUnit" aria-label="יחידת זמן">
+              <option value="days">ימים</option>
+              <option value="weeks">שבועות</option>
+            </select>
+            <button id="btnSaveStapleRepeat" type="submit" class="btn-primary">שמירה</button>
+          </div>
+          <p class="staple-repeat-hint">לאחר שהפריט מסומן כנלקח, הוא יחזור לרשימת הקניות בתום הזמן שנבחר.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="itemNoteReminderModal" class="note-reminder-modal hidden" role="dialog" aria-modal="true" aria-labelledby="itemNoteReminderTitle" aria-describedby="itemNoteReminderText">
+    <div class="note-reminder-card">
+      <span class="note-reminder-icon" aria-hidden="true"><svg class="icon icon-tabler tabler-icon"><use href="/img/tabler-icons.svg#tabler-message-circle"></use></svg></span>
+      <h2 id="itemNoteReminderTitle">שמתם לב להערות?</h2>
+      <p id="itemNoteReminderItem" class="note-reminder-item"></p>
+      <p id="itemNoteReminderText" class="note-reminder-text"></p>
+      <p id="itemNoteReminderMore" class="note-reminder-more hidden"></p>
+            <div class="note-reminder-actions">
+        <button id="btnItemNoteConfirm" class="btn-primary" type="button">שמתי לב</button>
+        <button id="btnItemNoteCancel" class="btn-ghost" type="button">לא שמתי לב</button>
       </div>
     </div>
   </div>
@@ -490,8 +737,7 @@
       <button id="reportClose" type="button" class="report-close" aria-label="סגור דיווח"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
       <h2 id="reportTitle" class="report-title">דיווח</h2>
       <p id="reportTarget" class="report-target"></p>
-      <label for="reportReason" class="report-label">סיבת הדיווח</label>
-      <textarea id="reportReason" class="report-reason" maxlength="500" rows="5" placeholder="תארו בקצרה מה הבעיה" aria-describedby="reportError"></textarea>
+      <textarea id="reportReason" class="report-reason" maxlength="500" rows="5" placeholder="תארו בקצרה מה הבעיה" aria-label="תיאור הדיווח" aria-describedby="reportError"></textarea>
       <p id="reportError" class="report-error hidden" role="alert"></p>
       <div class="report-actions">
         <button id="btnSubmitReport" type="button" class="btn-primary">שלח דיווח</button>
@@ -503,20 +749,12 @@
   <div id="imagePreviewModal" class="image-preview-modal hidden" role="dialog" aria-modal="true" aria-labelledby="imagePreviewTitle">
     <div class="image-preview-card">
       <button id="imagePreviewClose" type="button" class="image-preview-close" aria-label="סגור תמונה"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <button id="imagePreviewPrev" type="button" class="image-preview-nav image-preview-prev hidden" aria-label="Previous photo">&#8249;</button>
+      <button id="imagePreviewNext" type="button" class="image-preview-nav image-preview-next hidden" aria-label="Next photo">&#8250;</button>
       <img id="imagePreviewImage" class="image-preview-image" src="" alt="">
-      <p id="imagePreviewTitle" class="image-preview-title"></p>
-    </div>
-  </div>
-
-  <div id="aboutModal" class="report-modal about-modal hidden" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
-    <div class="report-card about-card">
-      <button id="aboutClose" type="button" class="report-close" aria-label="סגור"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
-      <h2 id="aboutTitle" class="report-title">מי אנחנו</h2>
-      <div class="about-copy">
-        <p>לא פעם ולא פעמיים רשימת הקניות נשלחת בקבוצת WhatsApp, נעלמת בין ההודעות, או ששיחת טלפון קצרה קוטעת בדיוק כשמנסים להיזכר מה חסר בבית.</p>
-        <p>סל שיתופי נותן לכל קבוצה מקום אחד ברור ונוח: מוסיפים פריטים, מסמנים מה כבר נקנה, ורואים היסטוריה כדי שלא יהיה ספק מי עדכן ומתי.</p>
-        <p>אפשר לשתף קבוצה בקישור או ב־QR, לאשר חברים חדשים, להבליט מוצרי ברזל שתמיד צריכים בבית, ולהשתמש במצב מטבח כדי לעדכן בתמונות מה באמת נשאר במקרר ובמזווה.</p>
-        <p>המטרה פשוטה: פחות הודעות, פחות בלבול, ויותר קניות משותפות שעובדות.</p>
+      <div class="image-preview-footer">
+        <p id="imagePreviewTitle" class="image-preview-title"></p>
+        <span id="imagePreviewCounter" class="image-preview-counter hidden"></span>
       </div>
     </div>
   </div>
@@ -541,9 +779,127 @@
     </div>
   </div>
 
+  <div id="recipeImportModal" class="report-modal hidden" role="dialog" aria-modal="true" aria-labelledby="recipeImportTitle" aria-describedby="recipeImportStatus">
+    <div class="report-card recipe-import-card">
+      <button id="recipeImportClose" type="button" class="report-close" aria-label="סגור ייבוא מתכון"><svg class="icon icon-tabler icon-tabler-x tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="recipeImportTitle" class="report-title">ייבוא מתכון</h2>
+      <p id="recipeImportStatus" class="report-target" role="status" aria-live="polite"></p>
+      <div id="recipeImportProgress" class="recipe-import-progress hidden">
+        <div id="recipeImportProgressBar" class="recipe-import-progress-track" role="progressbar" aria-label="התקדמות עיבוד המתכון" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <p id="recipeImportProgressText"></p>
+      </div>
+      <p id="recipeImportError" class="report-error hidden" role="alert"></p>
+      <div class="report-actions recipe-import-dismiss-action"><button id="btnDismissRecipeImport" type="button" class="recipe-import-return-button"><svg class="icon icon-tabler icon-tabler-arrow-right tabler-icon" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-arrow-right"></use></svg><span>חזרה לאפליקציה</span></button></div>
+      <div id="recipeImportGroupStep" class="hidden">
+        <label class="report-label" for="recipeImportGroup">קבוצה לייבא אליה</label>
+        <select id="recipeImportGroup"></select>
+        <div class="report-actions"><button id="btnStartRecipeImport" type="button" class="btn-primary">התחל ייבוא</button></div>
+      </div>
+      <div id="recipeImportReviewStep" class="hidden">
+        <p class="recipe-import-review-intro">בחרו מרכיבים, ערכו שם או כמות, וטפלו בכפילויות לפני ההוספה.</p>
+        <div id="recipeImportReviewRows"></div>
+        <div class="report-actions"><button id="btnConfirmRecipeImport" type="button" class="btn-primary">הוסף לרשימה</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recipeAnnouncementModal" class="recipe-announcement-modal hidden" role="dialog" aria-modal="true" aria-labelledby="recipeAnnouncementTitle" aria-describedby="recipeAnnouncementDescription">
+    <div class="recipe-announcement-card" dir="rtl">
+      <div class="recipe-announcement-scroll">
+      <div class="recipe-announcement-header">
+        <button id="recipeAnnouncementClose" type="button" class="recipe-announcement-close" aria-label="סגור הודעת עדכון"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      </div>
+      <span class="recipe-announcement-label"><span class="recipe-announcement-label-text" dir="auto" data-recipe-announcement="label">חדש בסל השיתופי</span><span class="recipe-announcement-label-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+      <div class="recipe-announcement-hero" aria-hidden="true">
+        <div class="recipe-hero-card recipe-hero-source">
+          <div class="recipe-hero-heading"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-list-details"></use></svg><span data-recipe-announcement="source">מתכון</span></div>
+          <div class="recipe-hero-line"><i></i><i></i></div>
+          <div class="recipe-hero-line"><i></i><i></i></div>
+          <div class="recipe-hero-line"><i></i><i></i></div>
+        </div>
+        <span class="recipe-hero-transfer"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-share"></use></svg></span>
+        <div class="recipe-hero-card recipe-hero-destination">
+          <div class="recipe-hero-heading"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-shopping-cart"></use></svg><span data-recipe-announcement="destination">רשימת קניות</span></div>
+          <div class="recipe-hero-item"><span data-recipe-announcement="tomatoes">עגבניות</span><b>4</b></div>
+          <div class="recipe-hero-item"><span data-recipe-announcement="pasta">פסטה</span><b>1</b></div>
+          <div class="recipe-hero-item"><span data-recipe-announcement="oliveOil">שמן זית</span><b>1</b></div>
+        </div>
+      </div>
+      <h2 id="recipeAnnouncementTitle" data-recipe-announcement="title">מהמתכון ישר לרשימת הקניות</h2>
+      <p id="recipeAnnouncementDescription" data-recipe-announcement="description">מצאתם מתכון שאהבתם? שתפו אותו עם SharedCart, והמערכת תזהה את המצרכים ותחשב את כמויות הקנייה עבורכם.</p>
+      <section class="recipe-announcement-steps" aria-labelledby="recipeAnnouncementHow">
+        <h3 id="recipeAnnouncementHow" data-recipe-announcement="how">איך זה עובד?</h3>
+        <div><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-share"></use></svg><span><strong data-recipe-announcement="step1Title">משתפים מתכון</strong><small data-recipe-announcement="step1Description">מאתרי מתכונים, TikTok, Instagram או Facebook.</small></span></div>
+        <div><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-users"></use></svg><span><strong data-recipe-announcement="step2Title">בוחרים את קבוצת הקניות</strong><small data-recipe-announcement="step2Description">המערכת תזהה את המצרכים ותחשב את כמויות הקנייה.</small></span></div>
+        <div><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-list-details"></use></svg><span><strong data-recipe-announcement="step3Title">מאשרים ומוסיפים לרשימה</strong><small data-recipe-announcement="step3Description">עורכים שמות, משנים כמויות ובוחרים מה להוסיף.</small></span></div>
+      </section>
+      <p id="recipeAnnouncementPlatform" class="recipe-announcement-platform hidden"></p>
+      <p class="recipe-announcement-reinstall" data-recipe-announcement="reinstall">חשוב: כדי ש-SharedCart יופיע בתפריט השיתוף בטלפון, יש להסיר את האפליקציה ולהתקין אותה מחדש לאחר העדכון.</p>
+      <button id="recipeAnnouncementOk" type="button" class="btn-primary recipe-announcement-ok" data-recipe-announcement="ok">הבנתי, מעולה!</button>
+      <small data-recipe-announcement="footer">SharedCart - קניות משותפות, פשוט יותר.</small>
+      </div>
+    </div>
+  </div>
+
+  <div id="appUpdateModal" class="report-modal hidden" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle" aria-describedby="appUpdateDescription">
+    <div class="report-card app-update-card">
+      <button id="appUpdateClose" type="button" class="report-close" aria-label="סגור הודעת עדכון"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="appUpdateTitle" class="report-title">נדרש עדכון ל־SharedCart</h2>
+      <p id="appUpdateDescription" class="app-update-description">כדי שהאפליקציה תעבוד כראוי, יש לעדכן אותה. לחצו על הכפתור כדי ש‑Chrome יציע את ההתקנה.</p>
+      <p id="appUpdateFallback" class="app-update-fallback hidden" role="status" aria-atomic="true"></p>
+      <div class="report-actions"><button id="btnInstallApp" type="button" class="btn-primary">עדכון / התקנת האפליקציה</button></div>
+    </div>
+  </div>
+
+  <div id="androidAppAnnouncementModal" class="report-modal hidden" role="dialog" aria-modal="true" aria-labelledby="androidAppAnnouncementTitle" aria-describedby="androidAppAnnouncementDesc">
+    <div class="report-card app-update-card">
+      <button id="androidAppAnnouncementClose" type="button" class="report-close" aria-label="סגור"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="androidAppAnnouncementTitle" class="report-title">אפליקציית סל שיתופי לאנדרואיד</h2>
+      <p id="androidAppAnnouncementDesc" class="app-update-description">מהירה יותר, עבודה אופליין והתראות קופצות.</p>
+      <p id="androidAppAnnouncementHint" class="android-app-announcement-hint">קובץ APK לאנדרואיד — אם תתבקשו, אשרו התקנה מהדפדפן.</p>
+      <div class="report-actions">
+        <a id="btnDownloadAndroidAppAnnouncement" href="/downloads/SharedCart.apk" class="btn-primary android-app-announcement-cta" download>הורדת אפליקציה לאנדרואיד</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="browserNotificationNotice" class="report-modal hidden" role="dialog" aria-modal="true" aria-labelledby="browserNotificationNoticeTitle" aria-describedby="browserNotificationNoticeDescription">
+    <div class="report-card app-update-card">
+      <button id="browserNotificationNoticeClose" type="button" class="report-close" aria-label="סגור הודעה"><svg class="icon tabler-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/img/tabler-icons.svg#tabler-x"></use></svg></button>
+      <h2 id="browserNotificationNoticeTitle" class="report-title">רוצים לקבל עדכונים?</h2>
+      <p id="browserNotificationNoticeDescription" class="app-update-description">הפעילו התראות בדפדפן כדי לקבל עדכון כשמישהו לוקח פריט שהוספתם.</p>
+      <div class="report-actions"><button id="btnOpenBrowserNotificationSettings" type="button" class="btn-primary">להפעלת התראות</button></div>
+      <button id="btnDismissBrowserNotificationNotice" type="button" class="btn-ghost">אולי אחר כך</button>
+    </div>
+  </div>
+
+  <div id="maintenanceOverlay" class="maintenance-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="maintenanceTitle" aria-describedby="maintenanceMessage">
+    <div class="maintenance-card">
+      <div class="maintenance-icon" aria-hidden="true">
+        <svg class="icon icon-tabler icon-tabler-tool tabler-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5"/></svg>
+      </div>
+      <h2 id="maintenanceTitle" class="maintenance-title">האתר בשיפוצים</h2>
+      <p id="maintenanceMessage" class="maintenance-message">האתר נמצא כרגע בשיפוצים ותחזוקה. לא ניתן להשתמש באתר כרגע, נחזור לפעילות בהקדם.</p>
+      <button id="btnMaintenanceRetry" type="button" class="btn-primary maintenance-retry">נסה שוב</button>
+    </div>
+  </div>
+
   <script src="vendor/jquery-3.7.1.min.js?v=3.7.1-full-1"></script>
   <script src="vendor/qrcode.min.js?v=1.0.0"></script>
   <script src="vendor/jsQR.js?v=1.4.0"></script>
-<script src="app.js?v=20261116-1"></script>
+  <script src="i18n/he.js?v=20261215-item-type-1"></script>
+  <script src="i18n/en.js?v=20261215-item-type-1"></script>
+  <script src="i18n/zh.js?v=20261215-item-type-1"></script>
+  <script src="i18n/hi.js?v=20261215-item-type-1"></script>
+  <script src="i18n/es.js?v=20261215-item-type-1"></script>
+  <script src="i18n/fr.js?v=20261215-item-type-1"></script>
+  <script src="i18n/ar.js?v=20261215-item-type-1"></script>
+  <script src="i18n/bn.js?v=20261215-item-type-1"></script>
+  <script src="i18n/pt.js?v=20261215-item-type-1"></script>
+  <script src="i18n/ru.js?v=20261215-item-type-1"></script>
+  <script src="i18n/ur.js?v=20261215-item-type-1"></script>
+  <script src="recipe-ingredient-translations.js?v=20261203-1"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="app.js?v=20261225-mobile-drawer-1"></script>
   </body>
   </html>
