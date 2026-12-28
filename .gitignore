@@ -9,3 +9,14 @@ build/
 __pycache__/
 .idea/
 .vscode/
+
+# Private migration scripts and local credentials
+/migrations/
+/migration-share.sql
+/_CODEX/
+github_token*
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.jks
+*.keystore
